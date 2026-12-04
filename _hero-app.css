@@ -109,6 +109,20 @@
 }
 .hero-screen::-webkit-scrollbar { display: none; }
 .hero-screen img { display: block; width: 100%; height: auto; }
+/* The orb on the home screen (round 9, founder, 5 Dec 2026: "when it zooms in, it should
+   zoom into the AI orb mascot on the home screen"). As on the app's Home it sits under the
+   greeting, 120 pt square with the sphere 72 pt across; the picture leaves its space at
+   141 x 214.4 pt (generic.html .orbslot), so it scrolls with the screen. The app's own orb
+   at 1152 px, so it stays sharp as the dive flies into it; the eyes are drawn, as on the
+   site's other orbs. aria-hidden: the picture's description names it. */
+.hero-orb {
+  position: absolute; left: calc(141 / 402 * 100%); top: calc(214.4 / 874 * 100%);
+  width: calc(120 / 402 * 100%); aspect-ratio: 1; pointer-events: none;
+  background: url("/img/orb-hd.webp") center / contain no-repeat;
+}
+.hero-orb i { position: absolute; top: 44%; width: 6.6%; height: 10.5%; border-radius: 50%; background: radial-gradient(circle at 64% 26%, #fff 0 20%, #fff0 22%), #24120A; }
+.hero-orb i:first-child { left: 39%; }
+.hero-orb i:last-child { right: 39%; }
 .hero-screen:focus-visible { outline: 3px solid #fff; outline-offset: calc(var(--hw) * .03 + 3px); }
 /* Status bar and tab bar stay put while the home screen moves under them. */
 .hero-screen-frame {
@@ -311,6 +325,10 @@
   .hero.hero--app .hero-play:hover { translate: 0 -2px; }
   .hero.hero--app .hero-play-disc::after { content: none; }
 
+  /* The orb on the home screen blinks now and then. */
+  .hero-orb i { animation: hero-orb-blink 5.2s 1.8s infinite; }
+  @keyframes hero-orb-blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
+
   /* 1. The words step back (--h-out). */
   .hero.is-stage .hero-scene > .wrap { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * -7vh); }
   .hero.is-stage .hero-scrim { opacity: calc(1 - var(--h-out, 0)); }
@@ -325,18 +343,29 @@
      rise the phone takes no pointer or wheel, so the page scroll is never caught in
      its own scrolling screen. */
   .hero.is-stage .hero-media { position: relative; z-index: 3; }
+  /* Into the orb (round 9): the phone grows around the orb's centre (--orb-o, measured;
+     --rise-y allows for it, so the phone still rises to the middle), and as the dive
+     starts the orb comes to the middle of the screen (--orb-d, --h-aim). Only opacity is
+     hinted, as on the clouds: a transform hint keeps the phone's pixels at the size it
+     was first drawn, so the orb would turn soft and square as it fills the screen. */
   .hero.is-stage .hero-phone {
     background: none;
-    translate: 0 calc(var(--rise-y, 0px) * var(--h-rise, 0));
+    transform-origin: 50% var(--orb-o, 50%);
+    translate: 0 calc(var(--rise-y, 0px) * var(--h-rise, 0) + var(--orb-d, 0px) * var(--h-aim, 0));
     scale: calc((1 + (var(--rise-s, 1) - 1) * var(--h-rise, 0)) * var(--h-dive, 1));
     opacity: calc(1 - var(--h-clear, 0));
-    will-change: translate, scale, opacity;
+    will-change: opacity;
   }
   .hero.is-stage .hero-phone::before {
     content: ""; position: absolute; inset: calc(var(--hw) * .03); border-radius: calc(var(--hw) * .148); pointer-events: none;
     box-shadow: 0 0 0 calc(var(--hw) * .03 + 1px) #0F0C16, inset 0 0 0 1px #FFFFFF14;
   }
-  .hero.is-stage :is(.hero-screen, .hero-screen-frame) { opacity: calc(1 - var(--h-open, 0)); }
+  /* The screen clears to the sky around the orb, which stays; it closes its eyes as it
+     fills the screen, then they fade (--h-blink: shut by .5, gone by 1), and you pass
+     through it as the phone fades (--h-clear). */
+  .hero.is-stage :is(.hero-screen > img, .hero-screen-frame) { opacity: calc(1 - var(--h-open, 0)); }
+  .hero.is-stage .hero-screen { background-color: rgb(251 250 255 / calc(1 - var(--h-open, 0))); }
+  .hero.is-stage.is-rising .hero-orb i { animation: none; scale: 1 calc(1 - .9 * min(1, 2 * var(--h-blink, 0))); opacity: calc(2 - 2 * var(--h-blink, 0)); }
   .hero.is-stage.is-rising .hero-app { pointer-events: none; }
   .hero.is-stage.is-dived .hero-media { visibility: hidden; }
 

@@ -20,7 +20,13 @@
 //    of the screen and grows to most of its height (--h-rise, towards --rise-y and
 //    --rise-s, measured here), holds for a beat, then you dive into it (--h-dive): its
 //    screen clears to the sky behind it (--h-open) and the frame flies past you
-//    (--h-clear) as the sky turns to the features' morning. Phones and tablets whose
+//    (--h-clear) as the sky turns to the features' morning.
+//    Into the orb (founder, 5 Dec 2026: "when it zooms in, it should zoom into the AI orb
+//    mascot on the home screen"): as the phone rises its home screen glides back to the
+//    top, where the orb sits under the greeting; the dive brings the orb to the middle
+//    of the screen (--h-aim) and grows the phone around it until the sphere covers the
+//    screen, the rest of the screen clearing to the sky around it; the orb closes its
+//    eyes (--h-blink) and you pass through it. Phones and tablets whose
 //    screen holds the words and a third of the phone get the same held opening, with
 //    motion only: under Reduce Motion they keep the whole phone in view.
 //    Reduce Motion: nothing moves by itself. Also marks the hero .is-away off screen,
@@ -29,6 +35,7 @@
   const hero = document.querySelector('.hero--app');
   const screen = hero && hero.querySelector('.hero-screen');
   if (!screen || !('IntersectionObserver' in window)) return;
+  const orb = screen.querySelector('.hero-orb');
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1069px)');
@@ -74,7 +81,7 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
   const smooth = t => t * t * (3 - 2 * t);
-  let raf = 0, last = -1, near = true, went = false;
+  let raf = 0, last = -1, near = true, went = false, homing = false, diveK = .88;
 
   // One screen holds the words with at least a third of the phone showing above its
   // bottom edge. Layout sizes only: the opening's own entrance moves are transforms.
@@ -90,8 +97,19 @@
     for (let el = phone; el && el !== stage; el = el.offsetParent) y += el.offsetTop;
     const h = phone.offsetHeight, H = stage.clientHeight;
     const s = Math.max(1, Math.min(H * .8 / h, innerWidth * .92 / phone.offsetWidth));
-    hero.style.setProperty('--rise-y', `${Math.round(H / 2 - (y + h / 2))}px`);
+    // The phone grows around the orb's centre (oy, from the phone's top, with its screen at
+    // the top), so the rise allows for that to bring the phone's centre to the middle; then
+    // the dive moves the orb itself to the middle (d) and grows it until the sphere (60% of
+    // the orb) covers the screen's diagonal (diveK, the d / (d - s) curve's end).
+    // Exact, not rounded: at 30 times its size a third of a pixel here is 10 on screen.
+    const px = (el, prop) => parseFloat(getComputedStyle(el)[prop]) || 0;
+    const oy = orb ? px(phone, 'paddingTop') + px(orb, 'top') + px(orb, 'height') / 2 : h / 2;
+    hero.style.setProperty('--rise-y', `${(H / 2 - (y + h / 2) - (s - 1) * (h / 2 - oy)).toFixed(1)}px`);
     hero.style.setProperty('--rise-s', s.toFixed(3));
+    hero.style.setProperty('--orb-o', `${oy.toFixed(1)}px`);
+    hero.style.setProperty('--orb-d', `${(s * (h / 2 - oy)).toFixed(1)}px`);
+    const sphere = (orb ? orb.offsetWidth * .6 : phone.offsetWidth) * s;
+    diveK = 1 - 1 / Math.max(2, Math.hypot(innerWidth, H) * 1.1 / sphere);
   }
 
   function setStage() {
@@ -141,15 +159,23 @@
       s.setProperty('--h-come', seg(p, .36, 1).toFixed(4));
       s.setProperty('--h-pin', smooth(seg(p, .42, .6)).toFixed(4));
       s.setProperty('--h-veil', smooth(seg(p, .74, .98)).toFixed(4));
-      // The phone: up to the middle (p .03 to .3), a beat, then the dive (.4 to .84),
-      // growing as d / (d - s) like the arch; its screen clears (.5 to .64), and the
-      // frame, by then reaching the edges of the screen, fades (.63 to .78).
+      // The phone: up to the middle (p .03 to .3), its home screen gliding back to the top
+      // for the orb; a beat; the orb comes to the middle (.37 to .5) as the dive starts
+      // (.38 to .74), growing as d / (d - s) like the arch until the sphere covers the
+      // screen; the screen clears to the sky around the orb (.46 to .58); the orb closes
+      // its eyes (.6 to .64), they fade (.64 to .68) and you pass through it as the phone
+      // fades (.69 to .74).
       s.setProperty('--h-rise', smooth(seg(p, .03, .3)).toFixed(4));
-      s.setProperty('--h-dive', (1 / (1 - .88 * smooth(seg(p, .4, .84)))).toFixed(4));
-      s.setProperty('--h-open', smooth(seg(p, .5, .64)).toFixed(4));
-      s.setProperty('--h-clear', smooth(seg(p, .63, .78)).toFixed(4));
+      s.setProperty('--h-aim', smooth(seg(p, .37, .5)).toFixed(4));
+      s.setProperty('--h-dive', (1 / (1 - diveK * smooth(seg(p, .38, .74)))).toFixed(4));
+      s.setProperty('--h-open', smooth(seg(p, .46, .58)).toFixed(4));
+      s.setProperty('--h-blink', seg(p, .6, .68).toFixed(4));
+      s.setProperty('--h-clear', smooth(seg(p, .69, .74)).toFixed(4));
+      if (p > .02 && !homing) { homing = true; if (screen.scrollTop > 0) screen.scrollTo({top: 0, behavior: 'smooth'}); }
+      else if (p <= .02) homing = false;
+      if (p > .36 && screen.scrollTop > 0) screen.scrollTop = 0;
       hero.classList.toggle('is-rising', p > .02);
-      hero.classList.toggle('is-dived', p > .83);
+      hero.classList.toggle('is-dived', p > .74);
       hero.classList.toggle('is-faded', p > .2);
       hero.classList.toggle('is-through', p > .365);
       hero.classList.toggle('is-dusk', p > .355);

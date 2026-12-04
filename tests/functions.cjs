@@ -16,6 +16,10 @@
 // screen clears to the sky behind and it is gone; phones with motion hold the opening too. Below the
 // features, the numbers count up to the real numbers, the glass leans toward the mouse, and the
 // sections' slow motion runs only near the screen.
+// Round 9 (founder, 5 Dec 2026: "when it zooms in, it should zoom into the AI orb mascot on the
+// home screen"): the orb sits on the phone's home screen under the greeting; as the phone rises
+// the screen glides back to its top, and the dive flies into the orb, which comes to the middle
+// of the screen, closes its eyes and grows until you pass through it.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -258,6 +262,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const stageTop = () => page.locator('.hero-stage').evaluate(s => Math.round(s.getBoundingClientRect().top));
       const nearScale = () => page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale) || 1);
       const start = await nearScale();
+      await page.locator('.hero-screen').evaluate(s => { s.scrollTop = 400; });
       // The arch frames the first screen, and you fly through it.
       assert(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-2400.webp')), 'The wide arch');
       const arch = () => page.locator('.hero-arch').evaluate(a => ({scale: parseFloat(getComputedStyle(a).scale) || 1, opacity: +getComputedStyle(a).opacity}));
@@ -267,11 +272,15 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const out = await v('--h-out');
       assert(out > .2 && out < 1, 'The words step back as you scroll');
       assert.equal(await page.locator('.hero-app').evaluate(a => getComputedStyle(a).pointerEvents), 'none', 'The rising phone takes no clicks or wheel, so the page always scrolls');
+      await page.waitForFunction(() => document.querySelector('.hero-screen').scrollTop === 0, null, {timeout: 3000});
       await at(.36);
       assert.equal(await stageTop(), 0, 'Still held, deep in the clouds');
       const centred = await page.locator('.hero-phone').boundingBox();
       assert(Math.abs(centred.y + centred.height / 2 - 450) < 4 && Math.abs(centred.x + centred.width / 2 - 720) < 4, `The phone rises to the middle of the screen (${Math.round(centred.x)},${Math.round(centred.y)})`);
       assert(Math.abs(centred.height - 720) < 8, `The phone stands at most of the screen's height (${Math.round(centred.height)})`);
+      const orb = () => page.locator('.hero-orb').evaluate(o => { const r = o.getBoundingClientRect(), i = getComputedStyle(o.querySelector('i')); return {x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, eyes: parseFloat(i.scale.split(' ')[1] || i.scale), eyesShown: +i.opacity}; });
+      const risen = await orb();
+      assert(risen.y > centred.y && risen.y < centred.y + centred.height / 2 && Math.abs(risen.x - 720) < 2, 'Its home screen is back at the top, with the orb under the greeting');
       assert(await nearScale() > start + .5, 'The near clouds come at you');
       const through = await arch();
       assert(through.scale > 2 && through.opacity < .05, 'Through the arch and into the clouds');
@@ -280,7 +289,16 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await at(.62);
       const into = await page.locator('.hero-phone').boundingBox();
       assert(into.height > 900 * 1.3, 'You fly into the phone');
-      assert(+(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).opacity)) < .1, 'Its screen clears to the sky behind');
+      const flying = await orb();
+      assert(Math.abs(flying.x - 720) < 3 && Math.abs(flying.y - 450) < 3, `You fly into the orb, in the middle of the screen (${Math.round(flying.x)},${Math.round(flying.y)})`);
+      assert(flying.w > risen.w * 3, 'The orb grows as you fly in');
+      assert(+(await page.locator('.hero-screen > img').evaluate(i => getComputedStyle(i).opacity)) < .1, 'The screen around it clears to the sky behind');
+      assert.equal(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).backgroundColor), 'rgba(251, 250, 255, 0)', 'with no screen left behind it');
+      await at(.66);
+      assert((await orb()).eyes < .2, 'The orb closes its eyes as it fills the screen');
+      await at(.7);
+      const close = await orb();
+      assert(close.eyesShown === 0 && close.w > 1200 && Math.abs(close.y - 450) < 4, 'and you pass into it, still in the middle');
       assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
       await at(.7);
       assert.equal(await v('--h-dusk'), 1, 'The sky has cleared to the pastel morning');
@@ -381,7 +399,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(Math.abs(box.height - H * .8) < 8 || Math.abs(box.width - 390 * .92) < 8, `And stands at most of it (${Math.round(box.width)}x${Math.round(box.height)})`);
       assert.equal(await sideways(page), false, 'No sideways scroll as the phone rises');
       await at(.62);
-      assert(+(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).opacity)) < .1, 'On a phone too, its screen clears to the sky');
+      assert(+(await page.locator('.hero-screen > img').evaluate(i => getComputedStyle(i).opacity)) < .1, 'On a phone too, its screen clears to the sky');
+      assert(await page.locator('.hero-orb').evaluate((o, H) => { const r = o.getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - 195) < 3 && Math.abs(r.y + r.height / 2 - H / 2) < 3; }, H), 'and you fly into the orb in the middle of the screen');
       assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
       await at(.86);
       assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
@@ -465,6 +484,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await screen.locator('img').evaluate(img => img.decode());
       const dims = await screen.evaluate(s => ({tall: s.scrollHeight, view: s.clientHeight}));
       assert(dims.tall > dims.view * 2.5, 'The home screen is several screens tall');
+      assert(await page.locator('.hero-orb').evaluate(o => { const r = o.getBoundingClientRect(), s = o.closest('.hero-screen').getBoundingClientRect(); return o.getAttribute('aria-hidden') === 'true' && Math.abs(r.x + r.width / 2 - (s.x + s.width / 2)) < 1 && r.top > s.top + s.height * .2 && r.bottom < s.top + s.height * .45 && Math.abs(r.width - s.width * 120 / 402) < 1; }), `The orb sits on the home screen under the greeting (${reducedMotion})`);
       if (reducedMotion === 'reduce') {
         await page.waitForTimeout(4500);
         assert.equal(await screen.evaluate(s => s.scrollTop), 0, 'It never moves by itself under Reduce Motion');
@@ -598,7 +618,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await context.close();
       }
     }
-    console.log('PASS: functions section, the eight live phone screens, full-screen opening and the dive into the phone, the lower page, opening phone and orb mascot.');
+    console.log('PASS: functions section, the eight live phone screens, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();
