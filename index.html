@@ -24,11 +24,13 @@
 <link rel="stylesheet" href="/_illustrations.css">
 <link rel="stylesheet" href="/_functions.css">
 <link rel="stylesheet" href="/_mascot.css">
+<link rel="stylesheet" href="/_hero-app.css">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/promo.js" defer></script>
 <script src="/motion.js" defer></script>
 <script src="/functions.js" defer></script>
 <script src="/mascot.js" defer></script>
+<script src="/hero-app.js" defer></script>
 </head><body>
 
 <!-- One icon set, drawn once and reused with <use>. Line icons, 24px grid. -->
@@ -73,9 +75,11 @@
 
 <main id="main">
 
-  <!-- Original service illustrations, not app screenshots. All copy remains
+  <!-- The opening: the app itself, scrollable, on an orange and purple glow
+       (founder, 4 Dec 2026: "the opening hero screen should show the app scrollable
+       as well. make the background orange and purple ai colour"). All copy remains
        native HTML, so it scales and can be read by assistive technology. -->
-  <section class="hero hero--illustrated" aria-labelledby="hero-title">
+  <section class="hero hero--illustrated hero--app" aria-labelledby="hero-title">
     <div class="wrap">
       <div class="hero-copy">
         <p class="hero-kicker"><span aria-hidden="true"></span>Your medicine assistant</p>
@@ -95,23 +99,28 @@
         </div>
       </div>
     </div>
+    <!-- GENERIC stand-in screens until the new app screens are done: replace
+         img/screens/00-home-scroll-*.webp (the tall page that scrolls inside the
+         phone) and 00-home-frame-*.webp (status bar and tab bar over it) under the
+         same names. hero-app.js scrolls it gently on its own; hover, touch, wheel or
+         keyboard hand it to the visitor; Reduce Motion leaves it still. The film
+         button sits under the phone. Without JavaScript the link opens the MP4. -->
     <div class="hero-media">
-        <!-- The illustration stays until someone presses play; the film is
-             only fetched then. Without JavaScript the link opens the MP4. -->
-        <div class="hero-play-layer">
+      <div class="hero-app">
+        <div class="hero-phone">
+          <div class="hero-screen" tabindex="0" role="region" aria-label="PharmaSNAP AI app preview, scrollable">
+            <img src="/img/screens/00-home-scroll-660.webp" srcset="/img/screens/00-home-scroll-330.webp 330w, /img/screens/00-home-scroll-660.webp 660w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="3712" fetchpriority="high" decoding="async" alt="Illustration of the PharmaSNAP AI home screen: a box to ask a question, today’s medicine reminders, an allergen check, pharmacies near you with listed online prices, your medicines, saved chats and your health details.">
+          </div>
+          <img class="hero-screen-frame" src="/img/screens/00-home-frame-660.webp" srcset="/img/screens/00-home-frame-330.webp 330w, /img/screens/00-home-frame-660.webp 660w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" alt="" decoding="async">
+        </div>
+        <div class="hero-app-actions">
+          <span class="hero-scroll-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></svg>Scroll the app</span>
           <a class="hero-play" href="/media/pharmasnap-promo.mp4" data-promo-open aria-haspopup="dialog">
             <span class="hero-play-disc" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
             <span class="hero-play-label">Watch the video <span class="hero-play-time">1:05</span></span>
           </a>
         </div>
-        <picture class="hero-shot">
-          <source media="(min-width: 1069px)" srcset="/img/features/hero-medicine-world-960.webp 960w, /img/features/hero-medicine-world-1672.webp 1672w" sizes="100vw">
-          <img src="/img/features/hero-medicine-world-mobile-960.webp"
-               srcset="/img/features/hero-medicine-world-mobile-480.webp 480w, /img/features/hero-medicine-world-mobile-960.webp 960w"
-               sizes="100vw"
-               width="1122" height="941" fetchpriority="high" decoding="async"
-               alt="Illustration of the PharmaSNAP sphere beside a phone with speech waves, medicine packaging and a leaflet under a magnifier, a reminder clock, vitamins and a nearby pharmacy. The screen and neighbourhood are illustrative.">
-        </picture>
+      </div>
     </div>
     <div class="hero-highlights" aria-label="PharmaSNAP features">
       <div><span class="hero-highlight-number" aria-hidden="true"><svg><use href="#i-camera"/></svg></span><span>Snap and talk to AI about your medicines</span></div>
@@ -143,7 +152,7 @@
       <div class="calm-stage">
         <div class="calm-sky" aria-hidden="true"><span class="calm-puff calm-puff--a"></span><span class="calm-puff calm-puff--b"></span><span class="calm-puff calm-puff--c"></span><span class="calm-puff calm-puff--d"></span><span class="calm-puff calm-puff--e"></span></div>
         <div class="calm-head">
-          <h2 id="features-title"><span class="calm-ln">Medicine questions,</span> <span class="calm-ln">reminders <span class="calm-pill" aria-hidden="true"><span class="calm-paren">(</span><span class="calm-thumb"><img src="/img/features/02-talk-480.webp" width="480" height="360" alt="" decoding="async"></span><span class="calm-paren">)</span></span> and</span> <span class="calm-ln">nearby pharmacies.</span></h2>
+          <h2 id="features-title"><span class="calm-ln">Medicine questions,</span> <span class="calm-ln">reminders and</span> <span class="calm-ln">nearby pharmacies.</span></h2>
           <p class="calm-sub"><span class="calm-w">Inside</span> <span class="calm-w">PharmaSNAP:</span></p>
         </div>
         <div class="calm-deck">

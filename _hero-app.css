@@ -1,0 +1,105 @@
+/* ══ THE OPENING: THE APP, SCROLLABLE, ON AN ORANGE AND PURPLE GLOW ══════════
+   Founder, 4 Dec 2026: "the opening hero screen should show the app scrollable as
+   well. make the background orange and purple ai colour." Loaded after
+   _illustrations.css and keeps its hero layout (copy left and the phone right on
+   desktop; copy, then the phone, below 1069px). The illustration made way for a
+   phone whose screen scrolls (hero-app.js). The words sit on the deep purple side
+   and the orange glows behind the phone, so white text keeps its contrast.
+   Base styles are the finished page; the glow drifts only under
+   prefers-reduced-motion: no-preference. */
+
+.hero.hero--app {
+  background:
+    radial-gradient(44% 66% at 75% 36%, #FF7A1AD9 0%, #FF7A1A00 72%),
+    radial-gradient(36% 52% at 99% 98%, #FFB0478C 0%, #FFB04700 70%),
+    radial-gradient(44% 58% at 54% 106%, #D93D9AB3 0%, #D93D9A00 72%),
+    linear-gradient(112deg, #170833 0%, #2A0F5E 30%, #4C1D9A 52%, #8A2BB0 67%, #E0521F 88%, #F57A22 100%);
+}
+/* Two soft lights that drift: orange behind the phone, violet low on the left. */
+.hero.hero--app::before, .hero.hero--app::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; pointer-events: none;
+}
+.hero.hero--app::before { left: 56%; top: -16vmax; width: 60vmax; height: 60vmax; background: radial-gradient(closest-side, #FF8A2A80, #FF8A2A00); }
+.hero.hero--app::after { left: -18vmax; top: 30%; width: 56vmax; height: 56vmax; background: radial-gradient(closest-side, #7C4DFF6B, #7C4DFF00); }
+.hero--app .hero-media::after { display: none; }
+
+/* ── The phone ──────────────────────────────────────────────────────────── */
+.hero-app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
+.hero-phone {
+  --hw: clamp(236px, 19.5vw, 284px);
+  position: relative; flex: none; width: var(--hw); padding: calc(var(--hw) * .03);
+  border-radius: calc(var(--hw) * .175);
+  background: linear-gradient(150deg, #514566 0%, #18131F 20%, #0C0A12 58%, #2D2539 100%);
+  box-shadow: inset 0 0 0 1px #FFFFFF2E, 0 0 0 1px #0000004D, 0 54px 90px -40px #0D0420F2, 0 0 110px -24px #FF7A1A99;
+}
+/* The Dynamic Island, above the screen and its frame. */
+.hero-phone::after {
+  content: ""; position: absolute; z-index: 2; left: 50%; top: calc(var(--hw) * .055); translate: -50% 0;
+  width: calc(var(--hw) * .295); height: calc(var(--hw) * .087); border-radius: 99px; background: #05040A;
+}
+/* The screen scrolls: a tall picture of the home screen inside a 402 x 874 window. */
+.hero-screen {
+  position: relative; display: block; aspect-ratio: 402 / 874; overflow-x: hidden; overflow-y: auto;
+  border-radius: calc(var(--hw) * .148); background: #FBFAFF;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+}
+.hero-screen::-webkit-scrollbar { display: none; }
+.hero-screen img { display: block; width: 100%; height: auto; }
+.hero-screen:focus-visible { outline: 3px solid #fff; outline-offset: calc(var(--hw) * .03 + 3px); }
+/* Status bar and tab bar stay put while the home screen moves under them. */
+.hero-screen-frame {
+  position: absolute; z-index: 1; left: calc(var(--hw) * .03); top: calc(var(--hw) * .03);
+  width: calc(100% - var(--hw) * .06); height: auto; border-radius: calc(var(--hw) * .148); pointer-events: none;
+}
+
+/* ── Under the phone: a hint and the film ───────────────────────────────── */
+.hero-app-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; }
+.hero-scroll-hint {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border-radius: 99px;
+  background: #1E0B40B3; box-shadow: inset 0 0 0 1px #FFFFFF38; color: #fff;
+  font-size: 13px; font-weight: 650; letter-spacing: -.005em; white-space: nowrap;
+}
+.hero-scroll-hint svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.hero.hero--app .hero-play {
+  position: relative; left: auto; top: auto; translate: none;
+  flex-direction: row; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 4px; border-radius: 99px;
+  background: #1E0B40B3; box-shadow: inset 0 0 0 1px #FFFFFF38;
+}
+.hero.hero--app .hero-play:hover { background: #2C1258D9; }
+.hero.hero--app .hero-play-disc { width: 36px; height: 36px; background: #F25A0A; box-shadow: 0 6px 14px -6px #5A1F04CC; }
+.hero.hero--app .hero-play-disc svg { width: 16px; height: 16px; margin-left: 2px; }
+.hero.hero--app .hero-play:hover .hero-play-disc { scale: 1.06; background: #FF6A1A; }
+.hero.hero--app .hero-play-label { padding: 0; background: none; box-shadow: none; font-size: 13px; }
+
+/* The feature strip under the hero: deep purple glass so its words read anywhere. */
+.hero.hero--app .hero-highlights { background: #14072CE6; border-top-color: #FFFFFF2E; }
+
+@media (min-width: 1069px) {
+  .hero.hero--app .hero-media {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
+    justify-self: center; width: min(1360px, 90%);
+  }
+  .hero--app .hero-app { grid-column: 2; justify-self: center; padding: 34px 0 30px; }
+}
+@media (max-width: 1068px) {
+  .hero.hero--app {
+    background:
+      radial-gradient(90% 30% at 50% 64%, #FF7A1AD9 0%, #FF7A1A00 72%),
+      radial-gradient(70% 26% at 100% 84%, #E0459A8C 0%, #E0459A00 70%),
+      linear-gradient(180deg, #170833 0%, #2A0F5E 28%, #4C1D9A 44%, #8A2BB0 58%, #E0521F 80%, #F57A22 100%);
+  }
+  .hero.hero--app::before { left: 50%; top: 48%; width: 110vw; height: 110vw; translate: -50% 0; }
+  .hero.hero--app::after { left: -40vw; top: 18%; width: 100vw; height: 100vw; }
+  .hero.hero--app .hero-media { display: flex; justify-content: center; aspect-ratio: auto; padding: 6px 24px 40px; }
+  .hero-phone { --hw: clamp(220px, 58vw, 300px); }
+  .hero.hero--app .hero-highlights { background: #14072C; }
+}
+
+/* ── Motion: the two lights drift (transforms only; paused off screen) ───── */
+@media (prefers-reduced-motion: no-preference) {
+  .hero.hero--app::before { animation: hero-glow-a 16s ease-in-out infinite alternate; }
+  .hero.hero--app::after { animation: hero-glow-b 21s ease-in-out infinite alternate; }
+  .hero.hero--app.is-away::before, .hero.hero--app.is-away::after { animation-play-state: paused; }
+  @keyframes hero-glow-a { from { transform: none; } to { transform: translate(-7vmax, 5vmax) scale(1.14); } }
+  @keyframes hero-glow-b { from { transform: none; } to { transform: translate(9vmax, -4vmax) scale(1.1); } }
+}

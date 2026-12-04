@@ -4,6 +4,8 @@
 // Tabbing into a card brings it on show. The orb watches the mouse and rests behind the film.
 // The sky: our cloud layers load and fly towards you as you scroll (still under Reduce Motion).
 // Each card shows a phone screen (generic for now) rising out of the card's bottom edge.
+// The opening: the app's home screen scrolls inside the hero phone, on its own with motion
+// (holding still under the pointer), never by itself under Reduce Motion; the visitor can always scroll it.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -55,6 +57,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
       }));
       assert.deepEqual(phones, Array(7).fill(true), 'Seven phone screens with alt text');
+      assert.equal(await page.locator('#features-title img').count(), 0, 'No picture in the heading');
       await page.close();
     }
     // Desktop, motion on: one card at a time, in order, the deck holding still.
@@ -115,6 +118,39 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await sideways(page), false);
       assert.deepEqual(await phoneInCard(page, 'saved-chats'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
       await page.waitForFunction(() => { const i = document.querySelector('#saved-chats .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
+      await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+      const hero = await page.locator('.hero-phone').boundingBox();
+      assert(hero.x >= 0 && hero.x + hero.width <= 390, 'The opening phone fits on a phone');
+      await page.close();
+    }
+    // The opening phone: the home screen scrolls inside it.
+    for (const reducedMotion of ['reduce', 'no-preference']) {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base);
+      const screen = page.locator('.hero-screen');
+      await screen.locator('img').evaluate(img => img.decode());
+      const dims = await screen.evaluate(s => ({tall: s.scrollHeight, view: s.clientHeight}));
+      assert(dims.tall > dims.view * 2.5, 'The home screen is several screens tall');
+      if (reducedMotion === 'reduce') {
+        await page.waitForTimeout(4500);
+        assert.equal(await screen.evaluate(s => s.scrollTop), 0, 'It never moves by itself under Reduce Motion');
+      } else {
+        await page.waitForFunction(() => document.querySelector('.hero-screen').scrollTop > 40, null, {timeout: 8000});
+        const box = await screen.boundingBox();
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {steps: 3});
+        await page.waitForTimeout(900);
+        const held = await screen.evaluate(s => s.scrollTop);
+        await page.waitForTimeout(3400);
+        assert.equal(await screen.evaluate(s => s.scrollTop), held, 'It holds still under the pointer');
+      }
+      const box = await screen.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height * .4);
+      const from = await screen.evaluate(s => s.scrollTop);
+      await page.mouse.wheel(0, 500);
+      await page.waitForFunction(f => document.querySelector('.hero-screen').scrollTop > f + 100, from, {timeout: 3000});
+      assert.deepEqual(errors, []);
       await page.close();
     }
     // The orb: its eyes follow the mouse, and it holds still while the film plays.
@@ -140,7 +176,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('PASS: functions section and orb mascot.');
+    console.log('PASS: functions section, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();

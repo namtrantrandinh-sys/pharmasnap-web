@@ -39,7 +39,8 @@
   font-family: var(--calm-font); letter-spacing: -.012em;
 }
 
-/* ── The sky: a sunset full of cumulus that dissolves into the lavender stage ──
+/* ── The sky: dusk under the hero's purple strip, a sunset full of cumulus,
+   dissolving into the lavender stage ──
    Four layers we rendered for this page (img/clouds: wisps, far, middle, near;
    seeded noise in a small volumetric cloud renderer, not traced from any
    picture). Portrait versions for phones. The layers are one screen tall and
@@ -47,10 +48,12 @@
 .calm-clouds {
   position: relative; z-index: 0; overflow: clip;
   height: clamp(560px, 100vh, 1040px); height: clamp(560px, 100svh, 1040px);
-  background: linear-gradient(180deg, #EE6A1C 0%, #F08A4B 5%, #F6B49A 14%, #F2C0D2 27%, #C7C9F2 40%, #A6CBF0 54%, #A9B4EC 72%, #8587D9 100%);
+  background: linear-gradient(180deg, #1C0B33 0%, #4A1A6E 4%, #9B3A86 8.5%, #E0645A 13%, #F39466 17%, #F6B49A 22%, #F2C0D2 30%, #C7C9F2 41%, #A6CBF0 55%, #A9B4EC 72%, #8587D9 100%);
 }
 .calm-cloud { position: absolute; top: 0; bottom: 0; left: -3%; right: -3%; display: block; pointer-events: none; transform-origin: 50% 100%; }
 .calm-cloud img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* The high wisps fade in from the top, so no edge shows as the layer moves down. */
+.calm-cloud--sky img { -webkit-mask-image: linear-gradient(180deg, #0000 0%, #000 24%); mask-image: linear-gradient(180deg, #0000 0%, #000 24%); }
 /* The cloud bank dissolves into the lavender sky below it: no seam. */
 .calm-clouds::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(#8587D900, #8587D926 22%, #8587D980 50%, #8587D9D9 76%, #8587D9 100%); pointer-events: none; }
 
@@ -65,7 +68,7 @@
 .calm-puff--d { right: 6%; bottom: -14%; width: 36vw; height: 36vw; background: radial-gradient(closest-side, #9479C8B3, #9479C800); }
 .calm-puff--e { left: 2%; bottom: -16%; width: 40vw; height: 40vw; background: radial-gradient(closest-side, #6A7ED3B3, #6A7ED300); }
 
-/* ── Heading: three centred lines, a picture in brackets ─────────────────── */
+/* ── Heading: three centred lines ──────────────────────────────────────── */
 .calm-head { position: relative; z-index: 1; width: min(1120px, calc(100% - 40px)); margin: 0 auto; text-align: center; }
 #features.calm h2 {
   margin: 0; color: #fff; font-family: var(--calm-font); font-weight: 500;
@@ -73,13 +76,6 @@
   line-height: 1.02; letter-spacing: -.048em; text-wrap: balance;
 }
 .calm-ln { display: block; }
-.calm-pill { display: inline-flex; align-items: center; gap: .04em; margin: 0 .02em; vertical-align: -.1em; }
-.calm-paren { font-weight: 300; letter-spacing: 0; }
-.calm-thumb {
-  display: block; width: .9em; height: .9em; overflow: hidden; border-radius: .2em;
-  background: #FC7918; box-shadow: 0 .08em .24em -.04em #2A2C8F59, inset 0 0 0 1px #FFFFFF66;
-}
-.calm-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 30% 72%; }
 .calm-sub { margin: calc(clamp(18px, 3.4vh, 48px) * var(--calm-fit, 1)) 0 0; color: #fff; font-size: 24px; line-height: 1.3; font-weight: 450; letter-spacing: -.018em; }
 
 /* ── The cards ─────────────────────────────────────────────────────────── */
