@@ -110,6 +110,63 @@
   content: ""; position: absolute; left: 50%; top: calc(var(--pw) * .052); translate: -50% 0;
   width: calc(var(--pw) * .295); height: calc(var(--pw) * .087); border-radius: 99px; background: #0B0A12;
 }
+/* ── The Journal card's screen is live (founder, 4 Dec 2026: "when the journal is
+   pressed the orb animates into a writting written pattern animation and the
+   words spokens comes down onto the page"). The generic stand-in, drawn in HTML
+   so it can move; journal.js plays it. Sizes are the app's points: --u is one
+   point of the 402 x 874 screen at this phone's width. These base styles are the
+   finished page with the words written: all you see without journal.js or under
+   Reduce Motion. ── */
+.calm-phone.jr { --u: calc(var(--pw) * .948 / 402); }
+.jr-screen {
+  position: relative; overflow: hidden; aspect-ratio: 402 / 874; border-radius: calc(var(--pw) * .14);
+  background: radial-gradient(130% 55% at 0% 0%, #FFE2CC 0%, #FFE2CC00 62%), radial-gradient(120% 70% at 100% 34%, #E9E3FF 0%, #E9E3FF00 66%), #FBFAFF;
+  color: #22183A; font-family: var(--calm-font); font-weight: 400; letter-spacing: -.01em; text-align: left; -webkit-font-smoothing: antialiased;
+}
+.jr-ui { position: absolute; inset: 0; }
+.jr-ui p { margin: 0; }
+.jr-sb { position: absolute; inset: 0 0 auto; height: calc(var(--u) * 54); }
+.jr-time { position: absolute; left: calc(var(--u) * 50); top: calc(var(--u) * 17); font-size: calc(var(--u) * 17); line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.jr-sb svg { position: absolute; top: calc(var(--u) * 20); height: calc(var(--u) * 12); fill: currentColor; }
+.jr-sb .jr-sig { right: calc(var(--u) * 84); width: calc(var(--u) * 19); }
+.jr-sb .jr-wifi { right: calc(var(--u) * 60); width: calc(var(--u) * 17); }
+.jr-sb .jr-bat { right: calc(var(--u) * 22); width: calc(var(--u) * 29); height: calc(var(--u) * 13); }
+.jr-pad { position: absolute; left: calc(var(--u) * 22); right: calc(var(--u) * 22); top: calc(var(--u) * 62); }
+.jr-top { display: flex; align-items: center; justify-content: space-between; height: calc(var(--u) * 36); }
+.jr-label { color: #6F6688; font-size: calc(var(--u) * 15); font-weight: 560; }
+.jr-help { display: inline-flex; align-items: center; height: 100%; padding: 0 calc(var(--u) * 15); border-radius: 99px; background: #FFEBDD; color: #A43F00; font-size: calc(var(--u) * 14); font-weight: 600; }
+.jr-ui .jr-title { margin-top: calc(var(--u) * 12); font-size: calc(var(--u) * 34); line-height: 1.02; font-weight: 520; letter-spacing: -.045em; }
+.jr-ui .jr-hint { margin-top: calc(var(--u) * 8); color: #6F6688; font-size: calc(var(--u) * 14); line-height: 1.35; white-space: nowrap; }
+/* The sphere on its glow. */
+.jr-orb-area { position: relative; display: grid; place-items: center; height: calc(var(--u) * 124); margin-top: calc(var(--u) * 3); }
+.jr-glow { position: absolute; left: 50%; top: 50%; width: calc(var(--u) * 158); height: calc(var(--u) * 158); margin: calc(var(--u) * -79) 0 0 calc(var(--u) * -79); border-radius: 50%; background: radial-gradient(closest-side, #FFB27A80, #FFB27A00); }
+.jr-orb { position: relative; display: block; width: calc(var(--u) * 100); height: calc(var(--u) * 100); }
+.calm-phone .jr-orb img { width: 100%; height: 100%; border-radius: 0; background: none; }
+.jr-orb i { position: absolute; top: 44%; width: 6.6%; height: 10.5%; border-radius: 50%; background: radial-gradient(circle at 64% 26%, #fff 0 20%, #fff0 22%), #24120A; }
+.jr-orb i:first-of-type { left: 39%; }
+.jr-orb i:last-of-type { right: 39%; }
+/* The page: a ruled card the words land on, "Listening" under them. */
+.jr-page { position: relative; margin-top: calc(var(--u) * 4); padding: calc(var(--u) * 13) calc(var(--u) * 16) calc(var(--u) * 14); border-radius: calc(var(--u) * 20); background: #fff; box-shadow: 0 calc(var(--u) * 14) calc(var(--u) * 30) calc(var(--u) * -22) #3A2A7A55, inset 0 0 0 1px #E9E3F5; }
+.jr-ui .jr-status { display: flex; align-items: center; gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 8); color: #C4520C; font-size: calc(var(--u) * 13); line-height: 1.4; font-weight: 600; }
+.jr-dot { width: calc(var(--u) * 8); height: calc(var(--u) * 8); border-radius: 50%; background: #F26B1D; box-shadow: 0 0 0 calc(var(--u) * 4) #F26B1D2E; }
+.jr-ui :is(.jr-words, .jr-empty) { font-size: calc(var(--u) * 16.5); line-height: calc(var(--u) * 23.5); letter-spacing: -.016em; }
+.jr-ui .jr-words {
+  min-height: calc(var(--u) * 70.5);
+  background: repeating-linear-gradient(180deg, #EFEAF900 0 calc(var(--u) * 23.5 - max(1px, var(--u))), #EFEAF9 0 calc(var(--u) * 23.5));
+}
+.jr-w { display: inline-block; transform-origin: 50% 57%; } /* the middle of the letters */
+.jr-caret { display: inline-block; width: max(1px, calc(var(--u) * 2)); height: calc(var(--u) * 18); margin-left: calc(var(--u) * 3); vertical-align: calc(var(--u) * -3); border-radius: 1px; background: #F26B1D; }
+.jr-ui .jr-empty { position: absolute; left: calc(var(--u) * 16); right: calc(var(--u) * 16); top: calc(var(--u) * 13); color: #8E86A6; opacity: 0; }
+.jr-ui .jr-mood-label { margin: calc(var(--u) * 16) calc(var(--u) * 2) 0; color: #6F6688; font-size: calc(var(--u) * 14.5); line-height: 1.3; font-weight: 600; }
+.jr-moods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: calc(var(--u) * 7); margin-top: calc(var(--u) * 9); }
+.jr-moods span { display: grid; place-items: center; height: calc(var(--u) * 40); border-radius: calc(var(--u) * 13); background: #fff; box-shadow: inset 0 0 0 1px #E9E3F5; font-size: calc(var(--u) * 13); font-weight: 560; white-space: nowrap; }
+.jr-done { display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 54); margin-top: calc(var(--u) * 16); border-radius: calc(var(--u) * 18); background: linear-gradient(180deg, #FF8A3D, #F26B1D); color: #fff; font-size: calc(var(--u) * 17); font-weight: 600; letter-spacing: -.015em; box-shadow: 0 calc(var(--u) * 10) calc(var(--u) * 22) calc(var(--u) * -12) #F26B1DAA, inset 0 1px 0 #FFFFFF55; }
+/* The pen and its ink, in the screen's own points (journal.js draws them). */
+.jr-ink { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; pointer-events: none; }
+.jr-line { fill: none; stroke: url(#jr-ink-grad); stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+/* Pressing the screen plays it. journal.js shows this only when motion is welcome. */
+.jr-play { position: absolute; z-index: 3; inset: calc(var(--pw) * .026); margin: 0; padding: 0; border: 0; border-radius: calc(var(--pw) * .14); background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.jr-play:focus-visible { outline: 3px solid var(--calm-ink); outline-offset: 4px; }
 /* #features in front: the old ".service-copy p" rule would otherwise win. */
 #features .calm-eyebrow {
   display: flex; justify-content: space-between; gap: 12px; margin: 0 0 auto;
@@ -339,4 +396,21 @@
       inset 0 1px 0 #FFFFFF, inset 0 -1px 0 #FFFFFFB3, inset 0 -10px 16px -12px #8F93E68C,
       0 0 0 1px #D2D5F5, 0 1px 2px #23268A1F, 0 18px 28px -16px #23268AB3;
   }
+
+  /* The Journal card's screen (journal.js adds .is-live, then .is-idle, .is-playing
+     or .is-done). Before the first press the page waits for words and the glow
+     breathes under the sphere; while it plays the dot pulses; afterwards the caret
+     blinks. All of it rests off screen, behind other cards and behind the film. */
+  .jr.is-live :is(.jr-status, .jr-empty, .jr-caret) { transition: opacity .35s ease; }
+  .jr.is-idle :is(.jr-w, .jr-caret, .jr-status), .jr.is-playing :is(.jr-w, .jr-caret) { opacity: 0; }
+  .jr.is-idle .jr-empty { opacity: 1; }
+  .jr.is-live .jr-orb { transition: scale .35s var(--calm-ease); }
+  .jr.is-idle:hover .jr-orb { scale: 1.06; }
+  #features.calm.is-near .jr.is-idle .jr-glow { animation: jr-breathe 2.8s ease-in-out infinite; }
+  #features.calm.is-near .jr.is-playing .jr-dot { animation: jr-pulse 1.1s ease-in-out infinite; }
+  #features.calm.is-near .jr.is-done .jr-caret { animation: jr-blink 1.1s steps(1, end) infinite; }
+  #features.calm.is-pinned .service-card:not(.is-active) .jr :is(.jr-glow, .jr-dot, .jr-caret) { animation-play-state: paused; }
+  @keyframes jr-breathe { 0%, 100% { scale: .88; opacity: .75; } 50% { scale: 1.1; opacity: 1; } }
+  @keyframes jr-pulse { 0%, 100% { scale: .8; } 50% { scale: 1.2; } }
+  @keyframes jr-blink { 50% { opacity: 0; } }
 }

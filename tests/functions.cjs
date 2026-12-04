@@ -4,6 +4,9 @@
 // Tabbing into a card brings it on show. The orb watches the mouse and rests behind the film.
 // The sky: our cloud layers load and fly towards you as you scroll (still under Reduce Motion).
 // Each card shows a phone screen (generic for now) rising out of the card's bottom edge.
+// The Journal card's screen is live: pressed, the sphere becomes a pen that writes each word in
+// joined-up script, each word pops up on its script and the lines come down onto the page; no word
+// ever covers another. Under Reduce Motion it is the finished page with no button.
 // The opening: the app's home screen scrolls inside the hero phone, on its own with motion
 // (holding still under the pointer), never by itself under Reduce Motion; the visitor can always scroll it.
 // On a desktop with motion the opening holds the screen while you scroll: the words step back, you fly
@@ -61,10 +64,17 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(await page.locator('.hero-arch').evaluate(a => [getComputedStyle(a).scale, a.getAnimations().length]), ['none', 0], 'The arch holds still under Reduce Motion');
       assert.deepEqual(await page.locator('.hero-clouds .hero-cloud').evaluateAll(ls => ls.map(l => getComputedStyle(l).scale)), Array(4).fill('none'), 'The opening clouds hold still under Reduce Motion');
       const phones = await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => {
+        const live = c.querySelector('.calm-phone.jr .jr-screen[role="img"]');
+        if (live) return live.getAttribute('aria-label').startsWith('Illustration of ') && 'live';
         const img = c.querySelector('.calm-phone img');
         return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
       }));
-      assert.deepEqual(phones, Array(9).fill(true), 'Nine phone screens with alt text');
+      assert.deepEqual(phones, [true, true, true, true, true, true, true, 'live', true], 'Nine phone screens with alt text, the Journal one drawn live');
+      assert.deepEqual(await page.locator('.calm-phone.jr').evaluate(p => ({
+        words: [...p.querySelectorAll('.jr-w')].map(w => w.textContent).join(' '),
+        written: [...p.querySelectorAll('.jr-w, .jr-status, .jr-caret')].every(w => getComputedStyle(w).opacity === '1'),
+        button: p.querySelector('.jr-play').hidden, live: p.classList.contains('is-live'),
+      })), {words: 'Went for a long walk after lunch and finished my book. Feeling a bit calmer than this morning.', written: true, button: true, live: false}, 'Under Reduce Motion the journal is the finished page, with no button');
       // The two cards for features not in the App Store yet say so, in words a screen reader reads.
       assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => c.querySelector('.calm-eyebrow').textContent.includes('Coming soon'))), [false, false, false, false, false, false, false, true, true], 'Journal and Apple Health are marked Coming soon');
       assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 9}, (_, i) => `0${i + 1} / 09`), 'The counts run 01 to 09');
@@ -107,6 +117,70 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await frames(page);
       const box = await page.locator('#nearby-products').boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, `Focused card is on screen at ${width}`);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+    // The Journal card plays when pressed (founder, 4 Dec 2026: "when the journal is pressed the orb
+    // animates into a writting written pattern animation and the words spokens comes down onto the page",
+    // then "don't cover words with words. you can make more animation words popping up on the scrits").
+    {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base + '#journal');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-active'), null, {timeout: 5000});
+      const jr = page.locator('.calm-phone.jr');
+      const look = () => jr.evaluate(p => {
+        const css = sel => getComputedStyle(p.querySelector(sel));
+        return {state: ['is-idle', 'is-playing', 'is-done'].filter(c => p.classList.contains(c)).join(),
+          orb: +css('.jr-orb').opacity, pen: +css('.jr-nib').opacity, ink: +css('.jr-ink').opacity,
+          words: [...p.querySelectorAll('.jr-w')].map(w => +getComputedStyle(w).opacity), moved: [...p.querySelectorAll('.jr-w')].filter(w => getComputedStyle(w).transform !== 'none').length};
+      });
+      const before = await look();
+      assert.equal(before.state, 'is-idle', 'The journal waits for a press');
+      assert(before.words.every(o => o === 0) && before.orb === 1, 'Before the press: the sphere, and the page waits for words');
+      assert.equal(await page.locator('.jr-play').isVisible(), true, 'The screen is a button');
+      await page.locator('.jr-play').click();
+      await page.waitForFunction(() => {
+        const css = sel => getComputedStyle(document.querySelector(sel));
+        return +css('.calm-phone.jr .jr-orb').opacity < .2 && +css('.calm-phone.jr .jr-nib').opacity > .8;
+      }, null, {timeout: 3000});
+      assert.equal((await look()).state, 'is-playing', 'Pressed: the sphere turns into the pen');
+      assert.deepEqual(await page.locator('.jr-strokes').evaluate(g => [g.children.length, [...g.children].reduce((n, p) => n + p.getAttribute('d').length, 0) > 5000]), [19, true], 'The pen writes each word in joined-up script');
+      await page.waitForFunction(() => [...document.querySelectorAll('.calm-phone.jr .jr-w')].some(w => +getComputedStyle(w).opacity > .5 && getComputedStyle(w).transform !== 'none'), null, {timeout: 4000});
+      // Founder: "don't cover words with words". Until it is done, no word's letters ever touch
+      // another's, or "Listening", the hint or the title (glyph boxes, less a sliver of their height).
+      const covered = [];
+      for (let i = 0; i < 120; i++) {
+        const now = await page.evaluate(() => {
+          const p = document.querySelector('.calm-phone.jr');
+          const glyph = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
+          const shown = el => +getComputedStyle(el).opacity > .05;
+          const ws = [...p.querySelectorAll('.jr-w')].filter(shown).map(w => [w.textContent, glyph(w)]);
+          const fixed = [...p.querySelectorAll('.jr-status, .jr-hint, .jr-title, .jr-empty')].filter(shown).map(el => [el.className, glyph(el)]);
+          const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .12 * Math.min(a.height, b.height);
+          const hits = [];
+          ws.forEach(([n, a], i) => ws.slice(i + 1).concat(fixed).forEach(([m, b]) => { if (over(a, b)) hits.push(`${n}|${m}`); }));
+          return {done: p.classList.contains('is-done'), hits};
+        });
+        covered.push(...now.hits);
+        if (now.done) break;
+        await page.waitForTimeout(60);
+      }
+      assert.deepEqual(covered, [], 'No word ever covers another word');
+      await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-done'), null, {timeout: 9000});
+      // The pen is drawn in the ink layer, so the hidden layer hides it too.
+      const {pen, ...after} = await look();
+      assert.deepEqual(after, {state: 'is-done', orb: 1, ink: 0, words: Array(18).fill(1), moved: 0}, 'The words are on the page, the ink and pen gone and the sphere back');
+      assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.jr') && !(a.animationName === 'jr-blink')).length), 0, 'Nothing left running but the caret');
+      // Words sit on the page, in reading order.
+      assert(await jr.evaluate(p => {
+        const page = p.querySelector('.jr-page').getBoundingClientRect();
+        const ws = [...p.querySelectorAll('.jr-w')].map(w => w.getBoundingClientRect());
+        return ws.every(r => r.top >= page.top && r.bottom <= page.bottom && r.left >= page.left && r.right <= page.right)
+          && ws.every((r, i) => !i || r.top > ws[i - 1].top + 1 || r.left > ws[i - 1].left);
+      }), 'Every word lands on the page');
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -193,6 +267,15 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await sideways(page), false);
       assert.deepEqual(await phoneInCard(page, 'saved-chats'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
       await page.waitForFunction(() => { const i = document.querySelector('#saved-chats .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
+      // The Journal screen on a phone: the whole page the words land on shows above the card's
+      // edge, and a tap plays it through to the written page.
+      await page.evaluate(() => document.querySelector('#journal').scrollIntoView({block: 'center', behavior: 'instant'}));
+      await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-in'), null, {timeout: 3000});
+      assert(await page.locator('#journal').evaluate(c => c.querySelector('.jr-page').getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom - 4), 'The journal page shows in full on a phone');
+      await page.locator('.jr-play').click();
+      await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-playing'), null, {timeout: 2000});
+      await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-done'), null, {timeout: 9000});
+      assert(await page.locator('.calm-phone.jr').evaluate(p => [...p.querySelectorAll('.jr-w')].every(w => getComputedStyle(w).opacity === '1' && getComputedStyle(w).transform === 'none')), 'The words land on the page on a phone');
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
       const hero = await page.locator('.hero-phone').boundingBox();
       assert(hero.x >= 0 && hero.x + hero.width <= 390, 'The opening phone fits on a phone');
