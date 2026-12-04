@@ -6,6 +6,9 @@
 // Each card shows a phone screen (generic for now) rising out of the card's bottom edge.
 // The opening: the app's home screen scrolls inside the hero phone, on its own with motion
 // (holding still under the pointer), never by itself under Reduce Motion; the visitor can always scroll it.
+// On a desktop with motion the opening holds the screen while you scroll: the words step back, you fly
+// into its clouds, the sky clears and melts into the features' lavender, and the features' own cloud
+// band steps aside. Short screens, phones and Reduce Motion get an ordinary opening and keep the band.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -52,6 +55,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.locator('.calm-clouds').scrollIntoViewIfNeeded();
       await skyLoaded(page);
       assert.deepEqual(await sky(page), Array(4).fill({scale: 'none', translate: 'none'}), 'The clouds hold still under Reduce Motion');
+      assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, 'An ordinary opening under Reduce Motion');
+      assert.deepEqual(await page.locator('.hero-clouds .hero-cloud').evaluateAll(ls => ls.map(l => getComputedStyle(l).scale)), Array(4).fill('none'), 'The opening clouds hold still under Reduce Motion');
       const phones = await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => {
         const img = c.querySelector('.calm-phone img');
         return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
@@ -69,18 +74,9 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(200);
       assert(await page.locator('#features').evaluate((s, m) => s.classList.contains('is-pinned') && (m !== 'is-deck' || s.classList.contains('is-deck')), mode), `${mode} at ${width}x${height}`);
-      // Flying into the clouds: the near bank grows and the far layers lag as the sky passes.
-      const skyTop = await page.locator('.calm-clouds').evaluate(c => c.getBoundingClientRect().top + scrollY);
-      const skyTall = await page.locator('.calm-clouds').evaluate(c => c.offsetHeight);
-      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(skyTop - height * .8));
-      await skyLoaded(page);
-      await frames(page);
-      const before = await sky(page);
-      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(skyTop + skyTall * .6));
-      await frames(page);
-      const after = await sky(page);
-      assert(parseFloat(after[3].scale) > parseFloat(before[3].scale || 1) + .1, `The near clouds grow as you scroll at ${width}`);
-      assert.notEqual(after[1].translate, before[1].translate, `The far clouds lag behind at ${width}`);
+      // These screens hold the whole opening, so it carries the sky and the band steps aside.
+      assert(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), `The opening holds the screen at ${width}x${height}`);
+      assert.equal(await page.locator('.calm-clouds').evaluate(c => getComputedStyle(c).display), 'none', `The features cloud band steps aside at ${width}`);
       const top = await page.locator('.calm-track').evaluate(t => t.getBoundingClientRect().top + scrollY);
       const length = await page.locator('.calm-track').evaluate(t => t.offsetHeight);
       const seen = [], held = new Set();
@@ -108,6 +104,72 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(errors, []);
       await page.close();
     }
+    // The full-screen opening (desktop, motion on).
+    {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      const hero = page.locator('.hero');
+      assert(await page.evaluate(() => document.documentElement.classList.contains('hero-staged')), 'The page knows the opening holds the screen');
+      const run = await hero.evaluate(h => h.offsetHeight - innerHeight);
+      assert(run > 900, 'The opening holds for a stretch of scrolling');
+      const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await frames(page); };
+      const v = name => hero.evaluate((h, n) => parseFloat(h.style.getPropertyValue(n)), name);
+      const stageTop = () => page.locator('.hero-stage').evaluate(s => Math.round(s.getBoundingClientRect().top));
+      const nearScale = () => page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale) || 1);
+      const start = await nearScale();
+      await at(.15);
+      assert.equal(await stageTop(), 0, 'The stage holds the screen');
+      const out = await v('--h-out');
+      assert(out > .2 && out < 1, 'The words step back as you scroll');
+      await at(.36);
+      assert.equal(await stageTop(), 0, 'Still held, deep in the clouds');
+      assert(await nearScale() > start + .5, 'The near clouds come at you');
+      assert.equal(await page.locator('.hero-copy').evaluate(c => getComputedStyle(c).pointerEvents), 'none', 'Stepped-back words take no clicks');
+      assert.equal(await sideways(page), false, 'No sideways scroll in the clouds');
+      await at(.7);
+      assert.equal(await v('--h-dusk'), 1, 'The sky has cleared to the pastel morning');
+      await page.waitForFunction(() => [...document.querySelectorAll('.hero-pastel img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+      await at(1);
+      assert.equal(await v('--h-veil'), 1, 'Lavender fills the screen');
+      assert.equal(await page.locator('#features').evaluate(f => getComputedStyle(f).backgroundColor), 'rgb(133, 135, 217)', 'The features begin in the same lavender');
+      assert.equal(await sideways(page), false, 'No sideways scroll at the hand-over');
+      // Tabbing from the bar into the stepped-back words brings the opening back to the top.
+      await at(.5);
+      await page.locator('.bar-get').focus();
+      for (let i = 0; i < 4 && !(await page.evaluate(() => !!document.activeElement.closest('.hero-copy'))); i++) await page.keyboard.press('Tab');
+      assert(await page.evaluate(() => !!document.activeElement.closest('.hero-copy')), 'Tab reaches the words');
+      await page.waitForFunction(() => scrollY < 2, null, {timeout: 3000});
+      await frames(page);
+      assert.equal(await v('--h-out'), 0, 'The words are back in plain view');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+    // A short desktop screen: an ordinary opening, and the features keep their cloud band,
+    // which flies at you as you scroll (the near bank grows, the far layers lag).
+    {
+      const [width, height] = [1280, 600];
+      const page = await browser.newPage({viewport: {width, height}, reducedMotion: 'no-preference'});
+      await page.goto(base);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, 'An ordinary opening when the screen is too short');
+      const skyTop = await page.locator('.calm-clouds').evaluate(c => c.getBoundingClientRect().top + scrollY);
+      const skyTall = await page.locator('.calm-clouds').evaluate(c => c.offsetHeight);
+      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(skyTop - height * .8));
+      await skyLoaded(page);
+      await frames(page);
+      const before = await sky(page);
+      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(skyTop + skyTall * .6));
+      await frames(page);
+      const after = await sky(page);
+      assert(parseFloat(after[3].scale) > parseFloat(before[3].scale || 1) + .1, `The near clouds grow as you scroll at ${width}`);
+      assert.notEqual(after[1].translate, before[1].translate, `The far clouds lag behind at ${width}`);
+      await page.close();
+    }
     // Phone: the list; each card settles in as it arrives.
     {
       const page = await browser.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'no-preference'});
@@ -121,6 +183,11 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
       const hero = await page.locator('.hero-phone').boundingBox();
       assert(hero.x >= 0 && hero.x + hero.width <= 390, 'The opening phone fits on a phone');
+      assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, 'An ordinary opening on a phone');
+      assert.equal(await page.locator('.hero-cloud--near img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-near-t-1100.webp')), true, 'The tall phone sky');
+      await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
+      await frames(page);
+      assert(await page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale)) > 1.05, 'The opening clouds come closer as it scrolls away');
       await page.close();
     }
     // The opening phone: the home screen scrolls inside it.
@@ -176,7 +243,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    console.log('PASS: functions section, opening phone and orb mascot.');
+    console.log('PASS: functions section, full-screen opening, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();
