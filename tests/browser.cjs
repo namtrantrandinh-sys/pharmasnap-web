@@ -38,7 +38,7 @@ for(const [mode,translations] of Object.entries(samples)) {
   }
 }
 assert.equal(Object.keys(manifest).length,languages.length*Object.keys(samples).length);
-const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.mp4':'video/mp4','.jpg':'image/jpeg'};
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.mp3':'audio/mpeg','.mp4':'video/mp4','.jpg':'image/jpeg','.woff2':'font/woff2'};
 const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname;
   const filename=path.join(root,pathname==='/'?'index.html':pathname);

@@ -22,8 +22,13 @@
 <link rel="stylesheet" href="/_home.css">
 <link rel="stylesheet" href="/_preview.css">
 <link rel="stylesheet" href="/_illustrations.css">
+<link rel="stylesheet" href="/_functions.css">
+<link rel="stylesheet" href="/_mascot.css">
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/promo.js" defer></script>
 <script src="/motion.js" defer></script>
+<script src="/functions.js" defer></script>
+<script src="/mascot.js" defer></script>
 </head><body>
 
 <!-- One icon set, drawn once and reused with <use>. Line icons, 24px grid. -->
@@ -61,6 +66,9 @@
       <a class="bar-get" href="https://apps.apple.com/app/id6800983602">Get the app</a>
     </nav>
   </div>
+  <!-- The orb, keeping an eye on things (founder, 4 Dec 2026). Decorative only:
+       mascot.js turns its eyes toward the pointer and has it look around. -->
+  <div class="mascot" aria-hidden="true"><div class="mascot-body"><img src="/img/orb-mascot.png" width="224" height="224" alt="" decoding="async"><span class="mascot-eyes"><i></i><i></i></span></div></div>
 </header>
 
 <main id="main">
@@ -113,26 +121,171 @@
     </div>
   </section>
 
-  <section class="service-stories" id="features" aria-labelledby="features-title">
-    <div class="wrap">
-      <div class="service-intro">
-        <p class="service-kicker">Inside PharmaSNAP</p>
-        <h2 id="features-title">Medicine questions, reminders and <span class="accent">nearby pharmacies.</span></h2>
-        <p>Ask in your own words. Keep your medicines organised. Find a pharmacy and compare online prices.</p>
+  <!-- THE FUNCTIONS, CALM SCROLL (founder, 4 Dec 2026: rebuild the features "in the
+       style of" a Dribbble mindfulness landing page: its scroll, animated sky, type,
+       cards and buttons). Layout and motion follow that reference; every word and
+       picture here is ours. The claims are the vetted card copy, word for word.
+       Base styles are the finished page: without functions.js, or under Reduce
+       Motion, this is a plain list of cards. With motion, functions.js pins the
+       heading and one card at a time on screens tall enough to hold a whole card,
+       and the cards change as you scroll. -->
+  <section class="service-stories calm" id="features" aria-labelledby="features-title">
+    <div class="calm-clouds" aria-hidden="true">
+      <svg class="calm-cloud calm-cloud--back" viewBox="0 0 1600 360" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="calm-cl-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE3EA"/><stop offset=".6" stop-color="#E7C3E2"/><stop offset="1" stop-color="#B9A7E6"/></linearGradient>
+          <filter id="calm-soft" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+        </defs>
+        <g fill="url(#calm-cl-back)" filter="url(#calm-soft)">
+          <circle cx="60" cy="250" r="90"/><circle cx="190" cy="210" r="110"/><circle cx="330" cy="240" r="95"/><circle cx="470" cy="200" r="120"/>
+          <circle cx="630" cy="235" r="100"/><circle cx="780" cy="190" r="125"/><circle cx="940" cy="230" r="105"/><circle cx="1090" cy="205" r="118"/>
+          <circle cx="1240" cy="240" r="98"/><circle cx="1390" cy="200" r="122"/><circle cx="1540" cy="235" r="104"/>
+          <rect x="0" y="250" width="1600" height="110"/>
+        </g>
+      </svg>
+      <svg class="calm-cloud calm-cloud--mid" viewBox="0 0 1600 360" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="calm-cl-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F3E2F1"/><stop offset="1" stop-color="#A9A5E6"/></linearGradient>
+        </defs>
+        <g fill="url(#calm-cl-mid)" filter="url(#calm-soft)">
+          <circle cx="-20" cy="290" r="100"/><circle cx="120" cy="250" r="120"/><circle cx="280" cy="285" r="95"/><circle cx="420" cy="240" r="135"/>
+          <circle cx="600" cy="290" r="105"/><circle cx="760" cy="260" r="115"/><circle cx="930" cy="295" r="100"/><circle cx="1080" cy="245" r="138"/>
+          <circle cx="1260" cy="285" r="108"/><circle cx="1420" cy="250" r="125"/><circle cx="1590" cy="290" r="100"/>
+          <rect x="0" y="290" width="1600" height="70"/>
+        </g>
+      </svg>
+      <svg class="calm-cloud calm-cloud--front" viewBox="0 0 1600 360" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="calm-cl-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E9E3FA"/><stop offset="1" stop-color="#8587D9"/></linearGradient>
+        </defs>
+        <g fill="url(#calm-cl-front)" filter="url(#calm-soft)">
+          <circle cx="40" cy="330" r="110"/><circle cx="230" cy="300" r="125"/><circle cx="410" cy="335" r="100"/><circle cx="560" cy="310" r="120"/>
+          <circle cx="740" cy="340" r="110"/><circle cx="900" cy="305" r="130"/><circle cx="1080" cy="335" r="105"/><circle cx="1240" cy="300" r="128"/>
+          <circle cx="1420" cy="330" r="112"/><circle cx="1600" cy="305" r="120"/>
+          <rect x="0" y="330" width="1600" height="30"/>
+        </g>
+      </svg>
+    </div>
+    <div class="calm-track">
+      <div class="calm-stage">
+        <div class="calm-sky" aria-hidden="true"><span class="calm-puff calm-puff--a"></span><span class="calm-puff calm-puff--b"></span><span class="calm-puff calm-puff--c"></span><span class="calm-puff calm-puff--d"></span><span class="calm-puff calm-puff--e"></span></div>
+        <div class="calm-head">
+          <h2 id="features-title"><span class="calm-ln">Medicine questions,</span> <span class="calm-ln">reminders <span class="calm-pill" aria-hidden="true"><span class="calm-paren">(</span><span class="calm-thumb"><img src="/img/features/02-talk-480.webp" width="480" height="360" alt="" decoding="async"></span><span class="calm-paren">)</span></span> and</span> <span class="calm-ln">nearby pharmacies.</span></h2>
+          <p class="calm-sub"><span class="calm-w">Inside</span> <span class="calm-w">PharmaSNAP:</span></p>
+        </div>
+        <div class="calm-deck">
+          <article class="service-card" id="voice-questions">
+            <div class="service-art">
+              <img src="/img/features/02-talk-960.webp" srcset="/img/features/02-talk-480.webp 480w, /img/features/02-talk-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of the listening PharmaSNAP sphere with flowing sound ribbons and speech bubbles.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Voice and text</span><span class="calm-count" aria-hidden="true">01 / 07</span></p>
+              <h3>Talk to AI about your medicines.</h3>
+              <p class="service-lead">Type or speak, then keep asking follow-up questions.</p>
+              <ul class="service-chips" role="list"><li>24 spoken languages</li><li>30 display languages</li><li>Voice off any time</li></ul>
+              <p class="service-fine">Choose text in 30 display languages and speech in 24 spoken languages. Switch Voice off whenever you prefer to read; it stays off until you turn it on.</p>
+              <a class="calm-btn" href="#languages">Explore spoken languages</a>
+            </div>
+          </article>
+          <article class="service-card" id="ingredients">
+            <div class="service-art">
+              <img src="/img/features/03-ingredients-960.webp" srcset="/img/features/03-ingredients-480.webp 480w, /img/features/03-ingredients-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of a magnifying glass over a medicine leaflet, watched by the curious PharmaSNAP sphere.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Allergen check</span><span class="calm-count" aria-hidden="true">02 / 07</span></p>
+              <h3>Check medicine ingredients and allergens.</h3>
+              <p class="service-lead">Choose several allergens or dietary concerns, such as gluten, lactose, gelatin or vegan ingredients, and get a result for each.</p>
+              <ul class="service-chips" role="list"><li>Gluten</li><li>Lactose</li><li>Gelatin</li><li>Vegan</li></ul>
+              <p class="service-fine">Pick a suggested product or enter your own name. Answers need evidence for that exact product; missing ingredients do not prove absence or allergy suitability.</p>
+            </div>
+          </article>
+          <!-- PRICES, TRUE CLAIMS ONLY (2026-11-06). Online prices are the ones the
+               supported chains' own storefronts show, read in src/lib/retailerPrice.ts;
+               only pharmacies inside the chosen distance are compared and the lowest is
+               only a price actually found (src/lib/priceCompare.ts rules 1-8). A sponsor
+               gets a labelled slot and keeps its true place in the list, which is what
+               privacy.html promises. Pharmacies with no online listing are left out.
+               Every sentence of the 6 Nov card is still here, word for word. -->
+          <article class="service-card" id="nearby-products">
+            <div class="service-art">
+              <img src="/img/features/04-nearby-960.webp" srcset="/img/features/04-nearby-480.webp 480w, /img/features/04-nearby-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustrated neighbourhood with a pharmacy and the PharmaSNAP sphere inside a location pin. This is not a live map.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Price compare</span><span class="calm-count" aria-hidden="true">03 / 07</span></p>
+              <h3>Check availability and compare prices at nearby pharmacies.</h3>
+              <p class="service-lead">Find nearby pharmacies in Australia.</p>
+              <ul class="service-chips" role="list"><li>Lowest online price found</li><li>Your chosen distance</li><li>Sponsors labelled</li></ul>
+              <p class="service-fine">For eligible non-prescription medicines and supplements, look for pharmacy website listings and the online prices they show, with the lowest online price found within your chosen distance. Sponsored pharmacies are labelled. Pharmacies without online listings are not compared. Listings do not guarantee stock, and the price in store can differ. Ask the pharmacy about availability.</p>
+              <a class="calm-btn" href="#pharmacies">See the pharmacy finder</a>
+            </div>
+          </article>
+          <article class="service-card" id="medicine-reminders">
+            <div class="service-art">
+              <img src="/img/features/05-reminders-960.webp" srcset="/img/features/05-reminders-480.webp 480w, /img/features/05-reminders-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an ivory alarm clock, medicine packaging and the cheeky PharmaSNAP sphere winking above a bell.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Reminders</span><span class="calm-count" aria-hidden="true">04 / 07</span></p>
+              <h3>Set reminders to take your medicine.</h3>
+              <p class="service-lead">Choose your times and a calm voice, a cheeky voice or a chime.</p>
+              <ul class="service-chips" role="list"><li>Calm voice</li><li>Cheeky voice</li><li>Chime</li></ul>
+              <p class="service-fine">Record a dose and see it in Cabinet and the calendar, or edit and remove a reminder. Built-in sounds work offline; a chime may play if a spoken recording is unavailable.</p>
+            </div>
+          </article>
+          <article class="service-card" id="save-medicines">
+            <div class="service-art">
+              <img src="/img/features/06-cabinet-960.webp" srcset="/img/features/06-cabinet-480.webp 480w, /img/features/06-cabinet-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an organised medicine cabinet, a dose-record checklist and the PharmaSNAP sphere peeking from a shelf.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Cabinet</span><span class="calm-count" aria-hidden="true">05 / 07</span></p>
+              <h3>Save your medicines.<br>Keep track of doses.</h3>
+              <p class="service-lead">Search generic and brand names, or add a custom medicine.</p>
+              <ul class="service-chips" role="list"><li>Strength and your directions</li><li>Dose records</li><li>Reminders</li></ul>
+              <p class="service-fine">Save its strength and your own directions, record doses, and choose reminders. Edit or delete medicines when your list changes. Relevant saved medicines can help answer your questions.</p>
+            </div>
+          </article>
+          <article class="service-card" id="saved-chats">
+            <div class="service-art">
+              <img src="/img/features/08-saved-chats-960.webp" srcset="/img/features/08-saved-chats-480.webp 480w, /img/features/08-saved-chats-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of conversation shapes organised in an ivory archive tray, with the PharmaSNAP sphere looking on.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Saved chats</span><span class="calm-count" aria-hidden="true">06 / 07</span></p>
+              <h3>Return to your saved chats.</h3>
+              <p class="service-lead">Search and reopen earlier questions and answers.</p>
+              <ul class="service-chips" role="list"><li>Search</li><li>Reopen</li><li>Dated details</li></ul>
+              <p class="service-fine">With your permission, recent user-written details about a clearly named person can help later conversations. Historical details keep their dates and stay separate from your own Health records. Reading saved text creates no new AI answer; saving and loading need a connection.</p>
+            </div>
+          </article>
+          <article class="service-card" id="health-details">
+            <div class="service-art">
+              <img src="/img/features/10-health-details-960.webp" srcset="/img/features/10-health-details-480.webp 480w, /img/features/10-health-details-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an ivory health organiser with turquoise dividers, abstract cards, a medicine bottle and the attentive PharmaSNAP sphere. No personal records are shown.">
+            </div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Health details</span><span class="calm-count" aria-hidden="true">07 / 07</span></p>
+              <h3>Keep your health details together.</h3>
+              <p class="service-lead">Save allergies, reactions, conditions and dated readings.</p>
+              <ul class="service-chips" role="list"><li>Allergies</li><li>Conditions</li><li>Readings</li></ul>
+              <p class="service-fine">With your permission, relevant Health details and current Cabinet medicines help answer medicine and health questions, including questions about a new medicine photo or a chosen saved health document. Keep your list current and say whose medicines you mean.</p>
+            </div>
+          </article>
+        </div>
       </div>
-      <!-- Every number here is already claimed elsewhere on this page: 24 spoken
-           and 30 display languages (voice card), up to four photos as one set
-           (documents tile), calm voice, cheeky voice or chime (reminders card). -->
+    </div>
+    <!-- The same overview as before, now as a bento in the calm palette. Every
+         number here is already claimed elsewhere on this page: 24 spoken and 30
+         display languages (voice card), up to four photos as one set (documents
+         tile), calm voice, cheeky voice or chime (reminders card). -->
+    <div class="wrap calm-more">
+      <p class="calm-intro">Ask in your own words. Keep your medicines organised. Find a pharmacy and compare online prices.</p>
       <ul class="stat-strip" role="list" aria-label="PharmaSNAP in numbers">
-        <li class="stat stat--orange"><strong>24</strong><span>languages read out loud</span></li>
-        <li class="stat stat--night"><strong>30</strong><span>languages on screen</span></li>
-        <li class="stat stat--white"><strong>4</strong><span>photos in one question</span></li>
-        <li class="stat stat--mint"><strong>3</strong><span>reminder sounds: calm, cheeky or chime</span></li>
+        <li class="calm-stat calm-stat--violet"><strong>24</strong><span>languages read out loud</span></li>
+        <li class="calm-stat calm-stat--night"><strong>30</strong><span>languages on screen</span></li>
+        <li class="calm-stat calm-stat--white"><strong>4</strong><span>photos in one question</span></li>
+        <li class="calm-stat calm-stat--mist"><strong>3</strong><span>reminder sounds: calm, cheeky or chime</span></li>
       </ul>
       <div class="feature-overview" aria-labelledby="feature-overview-title">
         <h3 id="feature-overview-title">What you can do in the app</h3>
-        <ul class="feature-tiles" role="list">
-          <li class="feature-tile--lead"><span class="fi" aria-hidden="true"><svg><use href="#i-chat"/></svg></span><strong>Ask, and keep asking</strong><span>Ask by text or voice, read the sources and keep the conversation going.</span></li>
+        <ul class="calm-tiles" role="list">
+          <li class="calm-tile--lead"><span class="fi" aria-hidden="true"><svg><use href="#i-chat"/></svg></span><strong>Ask, and keep asking</strong><span>Ask by text or voice, read the sources and keep the conversation going.</span></li>
           <li><span class="fi" aria-hidden="true"><svg><use href="#i-camera"/></svg></span><strong>Snap a pack or a page</strong><span>Read medicine photos, prescriptions and health documents, including readable printed doses and directions.</span></li>
           <li><span class="fi" aria-hidden="true"><svg><use href="#i-id"/></svg></span><strong>Answers that use what you saved</strong><span>Use relevant saved Cabinet medicines, allergies and Health details with your permission when asking questions.</span></li>
           <li><span class="fi" aria-hidden="true"><svg><use href="#i-check"/></svg></span><strong>Many concerns, one check</strong><span>Check several ingredient or dietary concerns together for a selected or custom product.</span></li>
@@ -141,103 +294,6 @@
           <li><span class="fi" aria-hidden="true"><svg><use href="#i-sliders"/></svg></span><strong>You stay in control</strong><span>Reopen chats, choose Voice off, report a problem in Profile, manage or restore your plan, and delete your account.</span></li>
         </ul>
         <p class="feature-fine">Medicine links can include supported same-ingredient findings and label warnings. They are not a complete check of every interaction. A first document reading may show only what is printed; ask a follow-up to connect relevant saved details.</p>
-      </div>
-      <!-- Each card: one lead line, quick facts as chips, then the limits in
-           small print. The small print is the original card copy, kept whole. -->
-      <div class="service-grid">
-        <article class="service-card" id="voice-questions">
-          <div class="service-art">
-            <img src="/img/features/02-talk-960.webp" srcset="/img/features/02-talk-480.webp 480w, /img/features/02-talk-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), (max-width: 1068px) 44vw, 620px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of the listening PharmaSNAP sphere with flowing sound ribbons and speech bubbles.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-wave"/></svg>Voice and text</span>
-          </div>
-          <div class="service-copy">
-            <h3>Talk to AI about your medicines.</h3>
-            <p class="service-lead">Type or speak, then keep asking follow-up questions.</p>
-            <ul class="service-chips" role="list"><li>24 spoken languages</li><li>30 display languages</li><li>Voice off any time</li></ul>
-            <p class="service-fine">Choose text in 30 display languages and speech in 24 spoken languages. Switch Voice off whenever you prefer to read; it stays off until you turn it on.</p>
-            <a href="#languages">Explore spoken languages</a>
-          </div>
-        </article>
-        <article class="service-card" id="ingredients">
-          <div class="service-art">
-            <img src="/img/features/03-ingredients-960.webp" srcset="/img/features/03-ingredients-480.webp 480w, /img/features/03-ingredients-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), (max-width: 1068px) 44vw, 620px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of a magnifying glass over a medicine leaflet, watched by the curious PharmaSNAP sphere.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-check"/></svg>Allergen check</span>
-          </div>
-          <div class="service-copy">
-            <h3>Check medicine ingredients and allergens.</h3>
-            <p class="service-lead">Choose several allergens or dietary concerns, such as gluten, lactose, gelatin or vegan ingredients, and get a result for each.</p>
-            <ul class="service-chips" role="list"><li>Gluten</li><li>Lactose</li><li>Gelatin</li><li>Vegan</li></ul>
-            <p class="service-fine">Pick a suggested product or enter your own name. Answers need evidence for that exact product; missing ingredients do not prove absence or allergy suitability.</p>
-          </div>
-        </article>
-        <!-- PRICES, TRUE CLAIMS ONLY (2026-11-06). Online prices are the ones the
-             supported chains' own storefronts show, read in src/lib/retailerPrice.ts;
-             only pharmacies inside the chosen distance are compared and the lowest is
-             only a price actually found (src/lib/priceCompare.ts rules 1-8). A sponsor
-             gets a labelled slot and keeps its true place in the list, which is what
-             privacy.html promises. Pharmacies with no online listing are left out.
-             Every sentence of the 6 Nov card is still here, word for word. -->
-        <article class="service-card" id="nearby-products">
-          <div class="service-art">
-            <img src="/img/features/04-nearby-960.webp" srcset="/img/features/04-nearby-480.webp 480w, /img/features/04-nearby-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), (max-width: 1068px) 44vw, 620px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustrated neighbourhood with a pharmacy and the PharmaSNAP sphere inside a location pin. This is not a live map.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-tag"/></svg>Price compare</span>
-          </div>
-          <div class="service-copy">
-            <h3>Check availability and compare prices at nearby pharmacies.</h3>
-            <p class="service-lead">Find nearby pharmacies in Australia.</p>
-            <ul class="service-chips" role="list"><li>Lowest online price found</li><li>Your chosen distance</li><li>Sponsors labelled</li></ul>
-            <p class="service-fine">For eligible non-prescription medicines and supplements, look for pharmacy website listings and the online prices they show, with the lowest online price found within your chosen distance. Sponsored pharmacies are labelled. Pharmacies without online listings are not compared. Listings do not guarantee stock, and the price in store can differ. Ask the pharmacy about availability.</p>
-            <a href="#pharmacies">See the pharmacy finder</a>
-          </div>
-        </article>
-        <article class="service-card" id="medicine-reminders">
-          <div class="service-art">
-            <img src="/img/features/05-reminders-960.webp" srcset="/img/features/05-reminders-480.webp 480w, /img/features/05-reminders-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), (max-width: 1068px) 44vw, 620px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an ivory alarm clock, medicine packaging and the cheeky PharmaSNAP sphere winking above a bell.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-bell"/></svg>Reminders</span>
-          </div>
-          <div class="service-copy">
-            <h3>Set reminders to take your medicine.</h3>
-            <p class="service-lead">Choose your times and a calm voice, a cheeky voice or a chime.</p>
-            <ul class="service-chips" role="list"><li>Calm voice</li><li>Cheeky voice</li><li>Chime</li></ul>
-            <p class="service-fine">Record a dose and see it in Cabinet and the calendar, or edit and remove a reminder. Built-in sounds work offline; a chime may play if a spoken recording is unavailable.</p>
-          </div>
-        </article>
-        <article class="service-card service-card--wide" id="save-medicines">
-          <div class="service-art">
-            <img src="/img/features/06-cabinet-960.webp" srcset="/img/features/06-cabinet-480.webp 480w, /img/features/06-cabinet-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), (max-width: 1068px) 44vw, 620px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an organised medicine cabinet, a dose-record checklist and the PharmaSNAP sphere peeking from a shelf.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-pill"/></svg>Cabinet</span>
-          </div>
-          <div class="service-copy">
-            <h3>Save your medicines.<br>Keep track of doses.</h3>
-            <p class="service-lead">Search generic and brand names, or add a custom medicine.</p>
-            <ul class="service-chips" role="list"><li>Strength and your directions</li><li>Dose records</li><li>Reminders</li></ul>
-            <p class="service-fine">Save its strength and your own directions, record doses, and choose reminders. Edit or delete medicines when your list changes. Relevant saved medicines can help answer your questions.</p>
-          </div>
-        </article>
-        <article class="service-card" id="saved-chats">
-          <div class="service-art">
-            <img src="/img/features/08-saved-chats-960.webp" srcset="/img/features/08-saved-chats-480.webp 480w, /img/features/08-saved-chats-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), 44vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of conversation shapes organised in an ivory archive tray, with the PharmaSNAP sphere looking on.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-chats"/></svg>Saved chats</span>
-          </div>
-          <div class="service-copy">
-            <h3>Return to your saved chats.</h3>
-            <p class="service-lead">Search and reopen earlier questions and answers.</p>
-            <ul class="service-chips" role="list"><li>Search</li><li>Reopen</li><li>Dated details</li></ul>
-            <p class="service-fine">With your permission, recent user-written details about a clearly named person can help later conversations. Historical details keep their dates and stay separate from your own Health records. Reading saved text creates no new AI answer; saving and loading need a connection.</p>
-          </div>
-        </article>
-        <article class="service-card" id="health-details">
-          <div class="service-art">
-            <img src="/img/features/10-health-details-960.webp" srcset="/img/features/10-health-details-480.webp 480w, /img/features/10-health-details-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), 44vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an ivory health organiser with turquoise dividers, abstract cards, a medicine bottle and the attentive PharmaSNAP sphere. No personal records are shown.">
-            <span class="art-tag"><svg aria-hidden="true"><use href="#i-heart"/></svg>Health details</span>
-          </div>
-          <div class="service-copy">
-            <h3>Keep your health details together.</h3>
-            <p class="service-lead">Save allergies, reactions, conditions and dated readings.</p>
-            <ul class="service-chips" role="list"><li>Allergies</li><li>Conditions</li><li>Readings</li></ul>
-            <p class="service-fine">With your permission, relevant Health details and current Cabinet medicines help answer medicine and health questions, including questions about a new medicine photo or a chosen saved health document. Keep your list current and say whose medicines you mean.</p>
-          </div>
-        </article>
       </div>
       <p class="service-limit">PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.</p>
     </div>

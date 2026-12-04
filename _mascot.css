@@ -1,0 +1,61 @@
+/* THE ORB MASCOT (founder, 4 Dec 2026: the AI orb "static on top right corner
+   looking around and move with cursor"). It lives in the sticky bar, so it stays
+   in the top right corner while the page scrolls. The eyes are the brand
+   sphere's own: dark, glossy, a white glint (see the feature illustrations).
+   mascot.js writes --mx / --my (where it looks, -1 to 1) and --ax (how far
+   sideways, for the turn of the eyes). Decorative only: aria-hidden, and it
+   never takes a click. Without JavaScript, or under Reduce Motion, it is a
+   still orb looking straight out. */
+.mascot {
+  --size: 132px;
+  position: absolute; top: -20px; right: 4px; z-index: 1;
+  width: var(--size); height: var(--size);
+  pointer-events: none;
+  overflow: clip;  /* leaning never pokes past the screen edge (no sideways scroll) */
+}
+.mascot-body { position: absolute; inset: 0; }
+.mascot-body img { display: block; width: 100%; height: 100%; }
+.mascot-eyes {
+  position: absolute; left: 50%; top: 49%;
+  display: flex; justify-content: space-between;
+  width: 22%; height: 9%;
+  translate: calc(-50% + var(--mx, 0) * var(--size) * .12) calc(-50% + var(--my, 0) * var(--size) * .1);
+}
+.mascot-eyes i {
+  position: relative; display: block; width: 27%; height: 100%;
+  border-radius: 50%; background: #24120A;
+  box-shadow: 0 0 0 calc(var(--size) * .006) #FFFFFF33;
+  scale: calc(1 - var(--ax, 0) * .25) 1;
+}
+/* The glint. */
+.mascot-eyes i::after {
+  content: ""; position: absolute; top: 15%; right: 14%;
+  width: 40%; height: 30%; border-radius: 50%; background: #fff;
+}
+/* Happy: the eyes close into two little arcs. */
+.mascot-eyes i::before {
+  content: ""; position: absolute; left: -40%; right: -40%; top: 18%; height: 80%;
+  border: calc(var(--size) * .02) solid transparent; border-top-color: #24120A; border-radius: 50%;
+  opacity: 0;
+}
+.mascot.is-happy .mascot-eyes i { background: transparent; box-shadow: none; }
+.mascot.is-happy .mascot-eyes i::after { opacity: 0; }
+.mascot.is-happy .mascot-eyes i::before { opacity: 1; }
+
+/* Narrower than the bar plus a corner for the orb: it hangs just under the bar. */
+@media (max-width: 1299px) { .mascot { --size: 100px; top: 54px; right: 2px; } }
+@media (max-width: 734px) { .mascot { --size: 76px; top: 56px; right: 0; } }
+@media print { .mascot { display: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* It floats a little, and leans the way it looks. */
+  .mascot-body {
+    rotate: calc(var(--mx, 0) * 8deg);
+    translate: calc(var(--mx, 0) * var(--size) * .04) calc(var(--my, 0) * var(--size) * .03);
+    animation: mascot-float 5.6s ease-in-out infinite alternate;
+  }
+  @keyframes mascot-float { from { transform: translateY(-3%); } to { transform: translateY(3%); } }
+  .mascot-eyes { transition: scale .07s ease-out; }
+  .mascot.is-blink .mascot-eyes { scale: 1 .1; }
+  .mascot-eyes i, .mascot-eyes i::before, .mascot-eyes i::after { transition: opacity .15s ease, background-color .15s ease; }
+}

@@ -2,7 +2,7 @@
   "name": "pharmasnap-web",
   "private": true,
   "scripts": {
-    "test": "node tests/browser.cjs",
+    "test": "node tests/browser.cjs && node tests/functions.cjs",
     "build:recovery": "node scripts/build-recovery.mjs",
     "test:recovery": "node tests/password-reset.cjs"
   },
