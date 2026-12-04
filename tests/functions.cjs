@@ -74,6 +74,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
       }));
       assert.deepEqual(phones, [true, true, true, true, true, true, true, 'live', true], 'Nine phone screens with alt text, the Journal one drawn live');
+      assert.equal(await page.locator('.calm-live').count(), 0, 'Under Reduce Motion no screen is drawn over its picture');
+      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(8).fill('1'), 'and every picture shows');
       assert.deepEqual(await page.locator('.calm-phone.jr').evaluate(p => ({
         words: [...p.querySelectorAll('.jr-w')].map(w => w.textContent).join(' '),
         written: [...p.querySelectorAll('.jr-w, .jr-status, .jr-caret')].every(w => getComputedStyle(w).opacity === '1'),
@@ -121,6 +123,57 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await frames(page);
       const box = await page.locator('#nearby-products').boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, `Focused card is on screen at ${width}`);
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+    // The other eight phone screens are drawn live over their pictures and play as their card arrives
+    // (round 9, founder, 5 Dec 2026: "update phone screen for website, include animation in there if we can").
+    {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base + '#ingredients');
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForFunction(() => document.querySelectorAll('#features .calm-phone.has-live').length === 8, null, {timeout: 5000});
+      const ids = ['voice-questions', 'ingredients', 'nearby-products', 'medicine-reminders', 'save-medicines', 'saved-chats', 'health-details', 'apple-health'];
+      assert.deepEqual(await page.evaluate(ids => ids.map(id => {
+        const ph = document.querySelector(`#${id} .calm-phone`), host = ph.querySelector('.calm-live'), img = ph.querySelector(':scope > img');
+        const r = host.getBoundingClientRect(), sr = host.shadowRoot.querySelector('.screen').getBoundingClientRect();
+        return host.getAttribute('aria-hidden') === 'true' && getComputedStyle(img).opacity === '0' && img.alt.startsWith('Illustration of ') && Math.abs(sr.width - r.width) < 1 && Math.abs(sr.height - r.height) < 2;
+      }), ids), Array(8).fill(true), 'Eight screens drawn over their pictures at the phone size, the pictures still described for screen readers');
+      // The Allergen check: the two concerns start unticked, tick in turn and the button counts them.
+      await page.waitForFunction(() => document.querySelector('#ingredients').classList.contains('is-active'), null, {timeout: 5000});
+      const screen = () => document.querySelector('#ingredients .calm-live').shadowRoot;
+      await page.waitForFunction(s => (0, eval)(s)().querySelector('.screen').getAnimations({subtree: true}).length > 0, `(${screen})`, {timeout: 3000});
+      const chips = () => page.evaluate(s => [...(0, eval)(s)().querySelectorAll('.pick')].map(c => getComputedStyle(c).backgroundColor), `(${screen})`);
+      assert.deepEqual(await chips(), ['rgb(255, 255, 255)', 'rgb(255, 255, 255)'], 'The concerns start unticked');
+      await page.waitForFunction(s => (0, eval)(s)().querySelector('.screen').getAnimations({subtree: true}).every(a => a.playState === 'finished'), `(${screen})`, {timeout: 9000});
+      assert.deepEqual(await chips(), ['rgb(255, 235, 221)', 'rgb(255, 235, 221)'], 'then both are ticked');
+      assert.equal(await page.evaluate(s => getComputedStyle((0, eval)(s)().querySelector('.go .now')).opacity, `(${screen})`), '1', 'and the button reads Check 2 concerns');
+      // A tap plays it again.
+      await page.locator('#ingredients .calm-live').click();
+      assert(await page.evaluate(s => (0, eval)(s)().querySelector('.screen').getAnimations({subtree: true}).some(a => a.playState === 'running'), `(${screen})`), 'A tap plays the screen again');
+      // Reduce Motion turned on mid-visit puts the pictures back.
+      await page.emulateMedia({reducedMotion: 'reduce'});
+      await page.waitForFunction(() => !document.querySelector('.calm-live'), null, {timeout: 3000});
+      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(8).fill('1'), 'Reduce Motion mid-visit puts the pictures back');
+      assert.deepEqual(errors, []);
+      await page.close();
+    }
+    // The first screen waits until enough of it shows: not while its card is still rising from
+    // the bottom of the screen, then once the card is in place.
+    {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base);
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => scrollTo({top: document.querySelector('#features .calm-deck').getBoundingClientRect().top + scrollY - innerHeight * .8, behavior: 'instant'}));
+      await page.waitForFunction(() => document.querySelector('#voice-questions').classList.contains('is-active') && document.querySelector('#voice-questions .calm-phone.has-live'), null, {timeout: 5000});
+      await page.waitForTimeout(1000);
+      assert.equal(await page.evaluate(() => document.querySelector('#voice-questions .calm-live').shadowRoot.querySelector('.screen').getAnimations({subtree: true}).length), 0, 'The first screen waits while little of it shows');
+      await page.evaluate(() => { location.hash = '#voice-questions'; });
+      await page.waitForFunction(() => document.querySelector('#voice-questions .calm-live').shadowRoot.querySelector('.screen').getAnimations({subtree: true}).length > 0, null, {timeout: 4000});
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -282,6 +335,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await sideways(page), false);
       assert.deepEqual(await phoneInCard(page, 'saved-chats'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
       await page.waitForFunction(() => { const i = document.querySelector('#saved-chats .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
+      await page.waitForFunction(() => document.querySelectorAll('#features .calm-phone.has-live').length === 8, null, {timeout: 5000});
+      await page.waitForFunction(() => document.querySelector('#saved-chats .calm-live').shadowRoot.querySelector('.screen').getAnimations({subtree: true}).length > 0, null, {timeout: 3000});
       // The Journal screen on a phone: the whole page the words land on shows above the card's
       // edge, and a tap plays it through to the written page.
       await page.evaluate(() => document.querySelector('#journal').scrollIntoView({block: 'center', behavior: 'instant'}));
@@ -292,6 +347,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-done'), null, {timeout: 9000});
       assert(await page.locator('.calm-phone.jr').evaluate(p => [...p.querySelectorAll('.jr-w')].every(w => getComputedStyle(w).opacity === '1' && getComputedStyle(w).transform === 'none')), 'The words land on the page on a phone');
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+      // The opening hears it is back on screen a frame or two after the jump (its observer), then settles.
+      await page.waitForFunction(() => !document.querySelector('.hero').classList.contains('is-rising'), null, {timeout: 3000});
       await frames(page);
       const hero = await page.locator('.hero-phone').boundingBox();
       assert(hero.x >= 0 && hero.x + hero.width <= 390, `The opening phone fits on a phone (${Math.round(hero.x)}, ${Math.round(hero.width)})`);
@@ -541,7 +598,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await context.close();
       }
     }
-    console.log('PASS: functions section, full-screen opening and the dive into the phone, the lower page, opening phone and orb mascot.');
+    console.log('PASS: functions section, the eight live phone screens, full-screen opening and the dive into the phone, the lower page, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();

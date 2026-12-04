@@ -31,6 +31,7 @@
 <script src="/motion.js" defer></script>
 <script src="/functions.js" defer></script>
 <script src="/journal.js" defer></script>
+<script src="/screens.js" defer></script>
 <script src="/mascot.js" defer></script>
 <script src="/hero-app.js" defer></script>
 <script src="/lower.js" defer></script>
@@ -99,19 +100,19 @@
       <div class="hero-scene">
         <div class="hero-sky" aria-hidden="true">
           <div class="hero-clouds">
-            <picture class="hero-cloud hero-cloud--sky"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-sky-t-550.webp"><img src="/img/clouds/hero-sky-1600.webp" width="1600" height="867" alt="" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--far"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-far-t-1100.webp"><img src="/img/clouds/hero-far-2400.webp" srcset="/img/clouds/hero-far-1200.webp 1200w, /img/clouds/hero-far-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--mid"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-mid-t-1100.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
-            <picture class="hero-arch"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-arch-t-1100.webp" width="1100" height="6400"><img src="/img/clouds/hero-arch-2400.webp" srcset="/img/clouds/hero-arch-1200.webp 1200w, /img/clouds/hero-arch-2400.webp 2400w" sizes="100vw" width="2400" height="1300" alt="" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--near"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-near-t-1100.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--sky"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-sky-t-1100.webp"><img src="/img/clouds/hero-sky-1600.webp" srcset="/img/clouds/hero-sky-1600.webp 1600w, /img/clouds/hero-sky-2400.webp 2400w, /img/clouds/hero-sky-3840.webp 3840w" sizes="112vw" width="1600" height="867" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--far"><source media="(max-width: 734px) and (max-resolution: 3.2dppx), (max-width: 734px) and (-webkit-max-device-pixel-ratio: 3.2)" srcset="/img/clouds/hero-far-t-1100.webp"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-far-t-2200.webp"><img src="/img/clouds/hero-far-2400.webp" srcset="/img/clouds/hero-far-1200.webp 1200w, /img/clouds/hero-far-2400.webp 2400w, /img/clouds/hero-far-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--mid"><source media="(max-width: 734px) and (max-resolution: 3.2dppx), (max-width: 734px) and (-webkit-max-device-pixel-ratio: 3.2)" srcset="/img/clouds/hero-mid-t-1100.webp"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-mid-t-2200.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w, /img/clouds/hero-mid-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-arch"><source media="(max-width: 734px) and (max-resolution: 3.2dppx), (max-width: 734px) and (-webkit-max-device-pixel-ratio: 3.2)" srcset="/img/clouds/hero-arch-t-1100.webp" width="1100" height="6400"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-arch-t-1650.webp" width="1100" height="6400"><img src="/img/clouds/hero-arch-2400.webp" srcset="/img/clouds/hero-arch-1200.webp 1200w, /img/clouds/hero-arch-2400.webp 2400w, /img/clouds/hero-arch-3840.webp 3840w" sizes="100vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--near"><source media="(max-width: 734px) and (max-resolution: 3.2dppx), (max-width: 734px) and (-webkit-max-device-pixel-ratio: 3.2)" srcset="/img/clouds/hero-near-t-1100.webp"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-near-t-2200.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w, /img/clouds/hero-near-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
           </div>
           <div class="hero-scrim"></div>
           <!-- The features' morning sky, shown only while the opening holds the screen. -->
           <div class="hero-pastel">
-            <picture class="hero-cloud hero-cloud--p-sky"><img src="/img/clouds/sky-1200.webp" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--p-far"><img src="/img/clouds/far-2400.webp" srcset="/img/clouds/far-1200.webp 1200w, /img/clouds/far-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--p-mid"><img src="/img/clouds/mid-2400.webp" srcset="/img/clouds/mid-1200.webp 1200w, /img/clouds/mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--p-near"><img src="/img/clouds/near-2400.webp" srcset="/img/clouds/near-1200.webp 1200w, /img/clouds/near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--p-sky"><img src="/img/clouds/sky-1200.webp" srcset="/img/clouds/sky-1200.webp 1200w, /img/clouds/sky-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--p-far"><img src="/img/clouds/far-2400.webp" srcset="/img/clouds/far-1200.webp 1200w, /img/clouds/far-2400.webp 2400w, /img/clouds/far-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--p-mid"><img src="/img/clouds/mid-2400.webp" srcset="/img/clouds/mid-1200.webp 1200w, /img/clouds/mid-2400.webp 2400w, /img/clouds/mid-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--p-near"><img src="/img/clouds/near-2400.webp" srcset="/img/clouds/near-1200.webp 1200w, /img/clouds/near-2400.webp 2400w, /img/clouds/near-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
           </div>
           <div class="hero-veil"></div>
         </div>
@@ -172,10 +173,10 @@
          small cloud renderer; not traced from any picture), over a sunset that
          turns lavender. They come towards you as you scroll (_functions.css). -->
     <div class="calm-clouds" aria-hidden="true">
-      <picture class="calm-cloud calm-cloud--sky"><source media="(max-width: 734px)" srcset="/img/clouds/sky-m-550.webp"><img src="/img/clouds/sky-1200.webp" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-      <picture class="calm-cloud calm-cloud--far"><source media="(max-width: 734px)" srcset="/img/clouds/far-m-1100.webp"><img src="/img/clouds/far-2400.webp" srcset="/img/clouds/far-1200.webp 1200w, /img/clouds/far-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-      <picture class="calm-cloud calm-cloud--mid"><source media="(max-width: 734px)" srcset="/img/clouds/mid-m-1100.webp"><img src="/img/clouds/mid-2400.webp" srcset="/img/clouds/mid-1200.webp 1200w, /img/clouds/mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-      <picture class="calm-cloud calm-cloud--near"><source media="(max-width: 734px)" srcset="/img/clouds/near-m-1100.webp"><img src="/img/clouds/near-2400.webp" srcset="/img/clouds/near-1200.webp 1200w, /img/clouds/near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--sky"><source media="(max-width: 734px)" srcset="/img/clouds/sky-m-550.webp"><img src="/img/clouds/sky-1200.webp" srcset="/img/clouds/sky-1200.webp 1200w, /img/clouds/sky-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--far"><source media="(max-width: 734px)" srcset="/img/clouds/far-m-1100.webp"><img src="/img/clouds/far-2400.webp" srcset="/img/clouds/far-1200.webp 1200w, /img/clouds/far-2400.webp 2400w, /img/clouds/far-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--mid"><source media="(max-width: 734px)" srcset="/img/clouds/mid-m-1100.webp"><img src="/img/clouds/mid-2400.webp" srcset="/img/clouds/mid-1200.webp 1200w, /img/clouds/mid-2400.webp 2400w, /img/clouds/mid-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--near"><source media="(max-width: 734px)" srcset="/img/clouds/near-m-1100.webp"><img src="/img/clouds/near-2400.webp" srcset="/img/clouds/near-1200.webp 1200w, /img/clouds/near-2400.webp 2400w, /img/clouds/near-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
     </div>
     <div class="calm-track">
       <div class="calm-stage">
@@ -840,9 +841,9 @@
        again (decorative; the browser already has them from the opening). -->
   <section class="closing" aria-labelledby="h-close">
     <div class="closing-sky" aria-hidden="true">
-      <picture class="closing-cloud closing-cloud--sky"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-sky-t-550.webp"><img src="/img/clouds/hero-sky-1600.webp" width="1600" height="867" alt="" loading="lazy" decoding="async"></picture>
-      <picture class="closing-cloud closing-cloud--mid"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-mid-t-1100.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
-      <picture class="closing-cloud closing-cloud--near"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-near-t-1100.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="closing-cloud closing-cloud--sky"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-sky-t-1100.webp"><img src="/img/clouds/hero-sky-1600.webp" srcset="/img/clouds/hero-sky-1600.webp 1600w, /img/clouds/hero-sky-2400.webp 2400w, /img/clouds/hero-sky-3840.webp 3840w" sizes="112vw" width="1600" height="867" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="closing-cloud closing-cloud--mid"><source media="(max-width: 734px) and (max-resolution: 3.2dppx), (max-width: 734px) and (-webkit-max-device-pixel-ratio: 3.2)" srcset="/img/clouds/hero-mid-t-1100.webp"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-mid-t-2200.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w, /img/clouds/hero-mid-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="closing-cloud closing-cloud--near"><source media="(max-width: 734px) and (max-resolution: 3.2dppx), (max-width: 734px) and (-webkit-max-device-pixel-ratio: 3.2)" srcset="/img/clouds/hero-near-t-1100.webp"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-near-t-2200.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w, /img/clouds/hero-near-3840.webp 3840w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
     </div>
     <div class="wrap">
       <img class="mark" src="/img/pharmasnap-logo.png" width="512" height="512" alt="">

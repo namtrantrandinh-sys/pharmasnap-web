@@ -298,7 +298,12 @@
   @media (max-width: 1068px) { .hero.hero--app.is-stage { height: calc(100vh + 180vh); height: calc(100vh + 180svh); } }
   .hero.is-stage .hero-stage { position: sticky; top: 0; }
   .hero.is-stage .hero-pastel, .hero.is-stage .hero-veil { display: block; position: absolute; }
-  .hero.is-stage :is(.hero-cloud, .hero-arch) { will-change: transform, translate, scale, opacity; }
+  /* Round 9 (founder, 5 Dec 2026: "zooming fix for the clouds it becomes squares and
+     bugging"): only opacity is hinted. A transform hint keeps a layer's pixels at the
+     size it was first drawn, so a cloud bank scaled up as you fly in showed its
+     pixels as squares. Without it the banks are redrawn sharp as they grow, from
+     pictures big enough for that (img/clouds, up to 3840 wide). */
+  .hero.is-stage :is(.hero-cloud, .hero-arch) { will-change: opacity; }
 
   /* The film button: it lifts a little under the pointer; the base pulse ring
      around the play disc stays off, for calm. */

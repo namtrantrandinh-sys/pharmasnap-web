@@ -167,6 +167,19 @@
 /* Pressing the screen plays it. journal.js shows this only when motion is welcome. */
 .jr-play { position: absolute; z-index: 3; inset: calc(var(--pw) * .026); margin: 0; padding: 0; border: 0; border-radius: calc(var(--pw) * .14); background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .jr-play:focus-visible { outline: 3px solid var(--calm-ink); outline-offset: 4px; }
+/* ── The other screens, live (round 9, founder, 5 Dec 2026: "update phone screen for
+   website, include animation in there if we can"). screens.js draws each picture's
+   screen in HTML in a shadow root (.calm-live) over the picture and plays it when its
+   card arrives; tap it to play it again. The picture stays under it at opacity 0 so
+   screen readers keep its description. Without screens.js, or under Reduce Motion,
+   the pictures show as before. ── */
+.calm-live {
+  position: absolute; display: block; left: calc(var(--pw) * .026); right: calc(var(--pw) * .026); top: calc(var(--pw) * .026);
+  aspect-ratio: 402 / 874; overflow: hidden; border-radius: calc(var(--pw) * .14); background: #FBFAFF;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.calm-phone:not(.has-live) > .calm-live { visibility: hidden; }
+.calm-phone.has-live > img { opacity: 0; }
 /* #features in front: the old ".service-copy p" rule would otherwise win. */
 #features .calm-eyebrow {
   display: flex; justify-content: space-between; gap: 12px; margin: 0 0 auto;
