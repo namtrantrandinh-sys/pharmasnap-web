@@ -75,27 +75,31 @@
 
 <main id="main">
 
-  <!-- The opening: the app, scrollable, over our own sunset cloud sky (founder, 4 Dec
-       2026: "background should be cloudy with orange tinge and purple", "the landing
-       hero section page needs to be the animation of the clouds and zoom in", and the
-       scroll "stays as one full screen. it changes the animation of the page as you
-       scroll"). The clouds ease in towards you when the page opens and drift. On a
-       desktop with motion the opening then holds the screen while you scroll: the
-       words step back, you fly into the clouds, the sky clears to the features'
-       pastel morning and melts into their lavender (hero-app.js, _hero-app.css).
-       Phones, short screens and Reduce Motion get the same opening as an ordinary
-       section. The clouds are our own renders (img/clouds/hero-*: seeded noise in a
-       small volumetric cloud renderer), not taken or traced from any picture. All
-       copy remains native HTML, so it scales and can be read by assistive technology. -->
+  <!-- The opening: an entrance through a marble arch into our own orange and purple
+       cloud sky, the words and the app in front (founder, 4 Dec 2026: "do something like
+       this but better as the first screen. Do the entry to heavenly arches and calming
+       with the phone and minialistic titles at the front", after "background should be
+       cloudy with orange tinge and purple" and the scroll that "stays as one full
+       screen"). The arch glides into place and the clouds rise when the page opens.
+       On a desktop whose screen holds the opening, it is one full screen with the phone
+       rising from below; with motion it then holds the screen while you scroll: the
+       words step back, you fly through the arch and the clouds, the sky clears to the
+       features' pastel morning and melts into their lavender (hero-app.js,
+       _hero-app.css). Phones and tablets: the arch's columns run down the sides of the
+       whole opening. The arch, the sky and the clouds are our own renders
+       (img/clouds/hero-*: a signed-distance marble arch and a small volumetric cloud
+       renderer), not taken or traced from any picture. All copy remains native HTML,
+       so it scales and can be read by assistive technology. -->
   <section class="hero hero--illustrated hero--app" aria-labelledby="hero-title">
     <div class="hero-stage">
       <div class="hero-scene">
         <div class="hero-sky" aria-hidden="true">
           <div class="hero-clouds">
-            <picture class="hero-cloud hero-cloud--sky"><source media="(max-width: 734px)" srcset="/img/clouds/hero-sky-t-550.webp"><img src="/img/clouds/hero-sky-1600.webp" width="1600" height="867" alt="" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--far"><source media="(max-width: 734px)" srcset="/img/clouds/hero-far-t-1100.webp"><img src="/img/clouds/hero-far-2400.webp" srcset="/img/clouds/hero-far-1200.webp 1200w, /img/clouds/hero-far-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--mid"><source media="(max-width: 734px)" srcset="/img/clouds/hero-mid-t-1100.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
-            <picture class="hero-cloud hero-cloud--near"><source media="(max-width: 734px)" srcset="/img/clouds/hero-near-t-1100.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--sky"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-sky-t-550.webp"><img src="/img/clouds/hero-sky-1600.webp" width="1600" height="867" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--far"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-far-t-1100.webp"><img src="/img/clouds/hero-far-2400.webp" srcset="/img/clouds/hero-far-1200.webp 1200w, /img/clouds/hero-far-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--mid"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-mid-t-1100.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-arch"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-arch-t-1100.webp" width="1100" height="6400"><img src="/img/clouds/hero-arch-2400.webp" srcset="/img/clouds/hero-arch-1200.webp 1200w, /img/clouds/hero-arch-2400.webp 2400w" sizes="100vw" width="2400" height="1300" alt="" decoding="async"></picture>
+            <picture class="hero-cloud hero-cloud--near"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-near-t-1100.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" decoding="async"></picture>
           </div>
           <div class="hero-scrim"></div>
           <!-- The features' morning sky, shown only while the opening holds the screen. -->
@@ -116,7 +120,7 @@
                  Khmer, Burmese, Sinhala and Samoan are shown on screen and have no
                  voice. src/lib/__tests__/spokenLanguageClaim.test.ts holds this number
                  to the code. -->
-            <p class="lede">Get clear answers about medicines and health documents. Check medication ingredients and allergens, set medicine reminders, and check availability and online prices of pharmacy products and vitamins at nearby pharmacies.</p>
+            <p class="lede">Get clear answers about medicines and health documents.</p>
             <p class="hero-methods">Talk, type or share a photo. Hear answers in <span class="nw">24 languages</span>.</p>
             <!-- Apple's own badge artwork (developer.apple.com, unaltered). The
                  listing goes live when 1.0 is released in App Store Connect. -->

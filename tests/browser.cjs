@@ -47,6 +47,11 @@ const server=http.createServer((req,res)=>{
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${server.address().port}`;
+  const playByPhone=async(page,size,when)=>{
+    const play=await page.locator('.hero-play-disc').boundingBox(),art=await page.locator('.hero-media').boundingBox(),app=await page.locator('.hero-phone').boundingBox();
+    if(await page.locator('.hero').evaluate(hero=>hero.classList.contains('is-screen'))) assert(play.x>=app.x+app.width&&play.y>=app.y&&play.y+play.height<=Math.min(app.y+app.height,size.height),`Play button beside the app preview${when} at ${size.width}`);
+    else assert(play.x>=art.x&&play.x+play.width<=art.x+art.width&&play.y>=app.y+app.height&&play.y+play.height<=art.y+art.height,`Play button under the app preview${when} at ${size.width}`);
+  };
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
     const page=await browser.newPage({viewport:{width:1440,height:1000},reducedMotion:'reduce'});
@@ -57,7 +62,7 @@ const server=http.createServer((req,res)=>{
       assert((await page.locator('.lede').textContent()).includes('medicines and health documents'));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       assert.equal(await page.locator('.hero-screen img').getAttribute('src'),'/img/screens/00-home-scroll-660.webp');
-      const phone=await page.locator('.hero-phone').boundingBox(),copy=await page.locator('.hero-copy').boundingBox();assert(phone.x>=0&&phone.x+phone.width<=size.width,`The app preview fits at ${size.width}`);if(size.width<=1068) assert(phone.y>=copy.y+copy.height-1); else assert(phone.x>=copy.x+copy.width,`The app preview sits beside the words at ${size.width}`);
+      const phone=await page.locator('.hero-phone').boundingBox(),copy=await page.locator('.hero-copy').boundingBox();assert(phone.x>=0&&phone.x+phone.width<=size.width,`The app preview fits at ${size.width}`);assert(phone.y>=copy.y+copy.height-1,`The app preview sits under the words at ${size.width}`);assert(Math.abs(phone.x+phone.width/2-size.width/2)<=2,`The app preview is centred at ${size.width}`);
       assert((await page.locator('#ingredients').textContent()).includes('Choose several allergens'));
       assert((await page.locator('#ingredients').textContent()).includes('enter your own name'));
       assert.equal(await page.locator('.feature-overview li').count(),7);
@@ -76,9 +81,9 @@ const server=http.createServer((req,res)=>{
       assert(storeLinks.every(href=>href==='https://apps.apple.com/app/id6800983602'),storeLinks.join());
       assert(await page.locator('.hero-copy .store-badge img').isVisible());
       assert(await page.locator('.bar-get').isVisible(),`Get the app visible at ${size.width}`);
-      // The play button sits under the app preview, and nothing of the film loads before a press.
-      const play=await page.locator('.hero-play-disc').boundingBox(),art=await page.locator('.hero-media').boundingBox(),app=await page.locator('.hero-phone').boundingBox();
-      assert(play.x>=art.x&&play.x+play.width<=art.x+art.width&&play.y>=app.y+app.height&&play.y+play.height<=art.y+art.height,`Play button under the app preview at ${size.width}`);
+      // The play button sits under the app preview (beside it when the opening is one
+      // full screen, the phone rising from below), and nothing of the film loads before a press.
+      await playByPhone(page,size,'');
       assert.equal(await page.locator('.promo-video').getAttribute('src'),null);
       assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(entry=>entry.name.includes('/media/'))),false);
       if(output) await page.screenshot({path:path.join(output,`homepage-v2-${size.width}.png`)});
@@ -93,8 +98,7 @@ const server=http.createServer((req,res)=>{
         assert(await moving.evaluate(()=>document.getAnimations().some(a=>a.animationName==='m2-enter')),'Hero opening runs');
         await moving.waitForFunction(()=>document.getAnimations().filter(a=>['m2-enter','m2-pop','m2-art'].includes(a.animationName)).every(a=>a.playState==='finished'),null,{timeout:5000});
         assert.equal(await moving.locator('.hero--illustrated .lede').evaluate(el=>getComputedStyle(el).opacity),'1');
-        const play=await moving.locator('.hero-play-disc').boundingBox(),art=await moving.locator('.hero-media').boundingBox(),app=await moving.locator('.hero-phone').boundingBox();
-        assert(play.x>=art.x&&play.x+play.width<=art.x+art.width&&play.y>=app.y+app.height&&play.y+play.height<=art.y+art.height,`Play button under the app preview after the opening at ${size.width}`);
+        await playByPhone(moving,size,' after the opening');
         for(const sel of ['.stat-strip','.lang-lists','.service-card','.t-lineup','.docs-lens-host','.t-map','.closing']) {
           await moving.locator(sel).first().scrollIntoViewIfNeeded();
           assert.equal(await moving.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`No sideways scroll with motion at ${sel} ${size.width}`);

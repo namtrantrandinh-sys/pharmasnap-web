@@ -5,16 +5,17 @@
 //    keys or keyboard focus hand it to the visitor; the page carries on scrolling
 //    past either end of it. It rests while the phone is off screen, the tab is
 //    hidden, the film plays or the opening is scrolling away.
-// 2. The sky ("the landing hero section page needs to be the animation of the clouds
-//    and zoom in", and the scroll "stays as one full screen. it changes the
-//    animation of the page as you scroll"). On a desktop whose screen holds the whole
-//    opening, the section becomes a screen plus a stretch of scrolling with its stage
-//    held in place (.is-stage), and this writes how far you are as --h-* custom
-//    properties: the words step back, you fly into the clouds, the sky clears to the
-//    features' pastel morning and melts into their lavender (_hero-app.css). Anywhere
-//    else it writes --hp, the opening scrolled away, so the clouds come a little
-//    closer. Reduce Motion: nothing moves by itself and the opening is an ordinary
-//    section. Also marks the hero .is-away off screen, which pauses its drifting sky.
+// 2. The arch and the sky ("Do the entry to heavenly arches and calming with the
+//    phone and minialistic titles at the front", and the scroll that "stays as one
+//    full screen"). On a desktop whose screen holds the words and enough of the phone,
+//    the opening is one full screen (.is-screen). With motion the section then becomes
+//    a screen plus a stretch of scrolling with its stage held in place (.is-stage), and
+//    this writes how far you are as --h-* custom properties: the words step back, you
+//    fly through the arch and the clouds, the sky clears to the features' pastel
+//    morning and melts into their lavender (_hero-app.css). Anywhere else it writes
+//    --hp, the opening scrolled away, so the arch and the clouds come a little closer.
+//    Reduce Motion: nothing moves by itself. Also marks the hero .is-away off screen,
+//    which pauses its drifting sky.
 (() => {
   const hero = document.querySelector('.hero--app');
   const screen = hero && hero.querySelector('.hero-screen');
@@ -57,20 +58,17 @@
 
   /* ── 2. The sky ───────────────────────────────────────────────────────── */
   const bar = document.querySelector('.bar');
-  const wrap = hero.querySelector('.hero-scene > .wrap');
   const media = hero.querySelector('.hero-media');
-  const copy = hero.querySelector('.hero-copy');
-  const app = hero.querySelector('.hero-app');
+  const phone = hero.querySelector('.hero-phone');
   const next = document.querySelector('#features .calm-track') || hero.nextElementSibling;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
   const smooth = t => t * t * (3 - 2 * t);
   let raf = 0, last = -1, near = true, went = false;
 
-  // The whole opening (words, phone, strip) fits on the held screen. Layout sizes
-  // only: the opening's own entrance moves are transforms and must not count.
-  const inner = el => { const cs = getComputedStyle(el); return el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom); };
-  const fits = () => copy.offsetHeight <= inner(wrap) + 1 && app.offsetHeight <= inner(media) + 1;
+  // One screen holds the words with at least a third of the phone showing above the
+  // strip. Layout sizes only: the opening's own entrance moves are transforms.
+  const fits = () => media.clientHeight >= phone.offsetHeight * .36;
 
   // The pastel morning's pictures load once the visitor starts down, or soon after the page.
   const going = () => { if (!went) { went = true; hero.classList.add('is-going'); } };
@@ -81,12 +79,12 @@
     const past = hero.getBoundingClientRect().bottom <= 0 && next;
     const before = past ? next.getBoundingClientRect().top : 0;
     root.style.overflowAnchor = 'none';
-    const want = !reduce.matches && wide.matches;
-    hero.classList.toggle('is-stage', want);
-    if (want && !fits()) hero.classList.remove('is-stage');
+    hero.classList.toggle('is-screen', wide.matches);
+    if (wide.matches && !fits()) hero.classList.remove('is-screen');
+    hero.classList.toggle('is-stage', hero.classList.contains('is-screen') && !reduce.matches);
     staged = hero.classList.contains('is-stage');
     root.classList.toggle('hero-staged', staged);
-    if (!staged) hero.classList.remove('is-faded', 'is-dusk', 'is-dawn', 'is-veiled');
+    if (!staged) hero.classList.remove('is-faded', 'is-through', 'is-dusk', 'is-dawn', 'is-veiled');
     if (past) {
       const shift = next.getBoundingClientRect().top - before;
       if (Math.abs(shift) > 1) scrollBy({top: shift, behavior: 'instant'});
@@ -105,18 +103,23 @@
       const q = run > 0 ? clamp(-r.top / run, 0, 1) : 0;
       if (q === last) return;
       last = p = q;
-      s.setProperty('--h-out', smooth(seg(p, .02, .26)).toFixed(4));
+      s.setProperty('--h-out', smooth(seg(p, .02, .22)).toFixed(4));
+      // The arch: a picture of something at distance d seen from d - s is d / (d - s)
+      // times larger, so it swells slowly, then fast as you reach it.
+      s.setProperty('--h-arch', (1 / (1 - .62 * smooth(seg(p, .03, .36)))).toFixed(4));
+      s.setProperty('--h-arch-gone', smooth(seg(p, .24, .36)).toFixed(4));
       s.setProperty('--h-zoom', (seg(p, 0, .7) ** 1.5).toFixed(4));
-      s.setProperty('--h-near', smooth(seg(p, .2, .44)).toFixed(4));
-      s.setProperty('--h-mid', smooth(seg(p, .3, .56)).toFixed(4));
-      s.setProperty('--h-far', smooth(seg(p, .42, .62)).toFixed(4));
-      s.setProperty('--h-dusk', smooth(seg(p, .34, .62)).toFixed(4));
-      s.setProperty('--h-come', seg(p, .34, 1).toFixed(4));
-      s.setProperty('--h-pin', smooth(seg(p, .4, .6)).toFixed(4));
+      s.setProperty('--h-near', smooth(seg(p, .12, .32)).toFixed(4));
+      s.setProperty('--h-mid', smooth(seg(p, .32, .56)).toFixed(4));
+      s.setProperty('--h-far', smooth(seg(p, .44, .64)).toFixed(4));
+      s.setProperty('--h-dusk', smooth(seg(p, .36, .62)).toFixed(4));
+      s.setProperty('--h-come', seg(p, .36, 1).toFixed(4));
+      s.setProperty('--h-pin', smooth(seg(p, .42, .6)).toFixed(4));
       s.setProperty('--h-veil', smooth(seg(p, .74, .98)).toFixed(4));
       hero.classList.toggle('is-faded', p > .2);
-      hero.classList.toggle('is-dusk', p > .335);
-      hero.classList.toggle('is-dawn', p > .625);
+      hero.classList.toggle('is-through', p > .365);
+      hero.classList.toggle('is-dusk', p > .355);
+      hero.classList.toggle('is-dawn', p > .645);
       hero.classList.toggle('is-veiled', p > .735);
       if (p > 0) going();
     } else {

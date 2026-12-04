@@ -56,6 +56,9 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await skyLoaded(page);
       assert.deepEqual(await sky(page), Array(4).fill({scale: 'none', translate: 'none'}), 'The clouds hold still under Reduce Motion');
       assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, 'An ordinary opening under Reduce Motion');
+      // Still the one full screen of the arch, holding still.
+      assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-screen')), true, 'One full screen under Reduce Motion');
+      assert.deepEqual(await page.locator('.hero-arch').evaluate(a => [getComputedStyle(a).scale, a.getAnimations().length]), ['none', 0], 'The arch holds still under Reduce Motion');
       assert.deepEqual(await page.locator('.hero-clouds .hero-cloud').evaluateAll(ls => ls.map(l => getComputedStyle(l).scale)), Array(4).fill('none'), 'The opening clouds hold still under Reduce Motion');
       const phones = await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => {
         const img = c.querySelector('.calm-phone img');
@@ -121,13 +124,19 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const stageTop = () => page.locator('.hero-stage').evaluate(s => Math.round(s.getBoundingClientRect().top));
       const nearScale = () => page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale) || 1);
       const start = await nearScale();
+      // The arch frames the first screen, and you fly through it.
+      assert(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-2400.webp')), 'The wide arch');
+      const arch = () => page.locator('.hero-arch').evaluate(a => ({scale: parseFloat(getComputedStyle(a).scale) || 1, opacity: +getComputedStyle(a).opacity}));
       await at(.15);
+      assert((await arch()).scale > 1.1, 'The arch comes closer as you scroll');
       assert.equal(await stageTop(), 0, 'The stage holds the screen');
       const out = await v('--h-out');
       assert(out > .2 && out < 1, 'The words step back as you scroll');
       await at(.36);
       assert.equal(await stageTop(), 0, 'Still held, deep in the clouds');
       assert(await nearScale() > start + .5, 'The near clouds come at you');
+      const through = await arch();
+      assert(through.scale > 2 && through.opacity < .05, 'Through the arch and into the clouds');
       assert.equal(await page.locator('.hero-copy').evaluate(c => getComputedStyle(c).pointerEvents), 'none', 'Stepped-back words take no clicks');
       assert.equal(await sideways(page), false, 'No sideways scroll in the clouds');
       await at(.7);
@@ -185,6 +194,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(hero.x >= 0 && hero.x + hero.width <= 390, 'The opening phone fits on a phone');
       assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, 'An ordinary opening on a phone');
       assert.equal(await page.locator('.hero-cloud--near img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-near-t-1100.webp')), true, 'The tall phone sky');
+      assert.equal(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-t-1100.webp')), true, 'The long phone arch');
       await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
       await frames(page);
       assert(await page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale)) > 1.05, 'The opening clouds come closer as it scrolls away');
@@ -205,8 +215,10 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         assert.equal(await screen.evaluate(s => s.scrollTop), 0, 'It never moves by itself under Reduce Motion');
       } else {
         await page.waitForFunction(() => document.querySelector('.hero-screen').scrollTop > 40, null, {timeout: 8000});
+        // The phone rises from behind the strip: point at the part above it.
         const box = await screen.boundingBox();
-        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {steps: 3});
+        const shown = Math.min(box.y + box.height, await page.locator('.hero-highlights').evaluate(s => s.getBoundingClientRect().top));
+        await page.mouse.move(box.x + box.width / 2, (box.y + shown) / 2, {steps: 3});
         await page.waitForTimeout(900);
         const held = await screen.evaluate(s => s.scrollTop);
         await page.waitForTimeout(3400);
