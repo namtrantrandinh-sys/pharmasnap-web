@@ -66,8 +66,8 @@
   const smooth = t => t * t * (3 - 2 * t);
   let raf = 0, last = -1, near = true, went = false;
 
-  // One screen holds the words with at least a third of the phone showing above the
-  // strip. Layout sizes only: the opening's own entrance moves are transforms.
+  // One screen holds the words with at least a third of the phone showing above its
+  // bottom edge. Layout sizes only: the opening's own entrance moves are transforms.
   const fits = () => media.clientHeight >= phone.offsetHeight * .36;
 
   // The pastel morning's pictures load once the visitor starts down, or soon after the page.

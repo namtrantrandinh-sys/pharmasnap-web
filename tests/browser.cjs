@@ -47,10 +47,16 @@ const server=http.createServer((req,res)=>{
 (async()=>{
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${server.address().port}`;
-  const playByPhone=async(page,size,when)=>{
-    const play=await page.locator('.hero-play-disc').boundingBox(),art=await page.locator('.hero-media').boundingBox(),app=await page.locator('.hero-phone').boundingBox();
-    if(await page.locator('.hero').evaluate(hero=>hero.classList.contains('is-screen'))) assert(play.x>=app.x+app.width&&play.y>=app.y&&play.y+play.height<=Math.min(app.y+app.height,size.height),`Play button beside the app preview${when} at ${size.width}`);
-    else assert(play.x>=art.x&&play.x+play.width<=art.x+art.width&&play.y>=app.y+app.height&&play.y+play.height<=art.y+art.height,`Play button under the app preview${when} at ${size.width}`);
+  // The film button sits in the opening's button row with the App Store badge, as tall
+  // as the badge: beside it, or under it where a narrow phone wraps the row.
+  const playBesideBadge=async(page,size,when)=>{
+    const play=await page.locator('.hero-copy .ctas .hero-play').boundingBox(),badge=await page.locator('.hero-copy .ctas .store-badge').boundingBox();
+    assert(play&&badge,`Film button and badge in the opening${when} at ${size.width}`);
+    assert(Math.abs(play.height-badge.height)<=1,`Film button as tall as the badge${when} at ${size.width} (${play.height}, ${badge.height})`);
+    const beside=Math.abs((play.y+play.height/2)-(badge.y+badge.height/2))<=1&&play.x>=badge.x+badge.width;
+    const under=play.y>=badge.y+badge.height&&Math.abs((play.x+play.width/2)-(badge.x+badge.width/2))<=1;
+    assert(beside||under,`Film button beside or under the badge${when} at ${size.width}`);
+    assert(play.x>=0&&play.x+play.width<=size.width&&play.y+play.height<=await page.evaluate(()=>scrollY+innerHeight),`Film button on the first screen${when} at ${size.width}`);
   };
   const browser=await chromium.launch({channel:'chrome',headless:true});
   try {
@@ -81,9 +87,9 @@ const server=http.createServer((req,res)=>{
       assert(storeLinks.every(href=>href==='https://apps.apple.com/app/id6800983602'),storeLinks.join());
       assert(await page.locator('.hero-copy .store-badge img').isVisible());
       assert(await page.locator('.bar-get').isVisible(),`Get the app visible at ${size.width}`);
-      // The play button sits under the app preview (beside it when the opening is one
-      // full screen, the phone rising from below), and nothing of the film loads before a press.
-      await playByPhone(page,size,'');
+      // The film button sits with the badge, it is glass, and nothing of the film loads before a press.
+      await playBesideBadge(page,size,'');
+      assert.notEqual(await page.locator('.hero-play').evaluate(a=>getComputedStyle(a).backdropFilter),'none',`The film button is glass at ${size.width}`);
       assert.equal(await page.locator('.promo-video').getAttribute('src'),null);
       assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').some(entry=>entry.name.includes('/media/'))),false);
       if(output) await page.screenshot({path:path.join(output,`homepage-v2-${size.width}.png`)});
@@ -98,7 +104,7 @@ const server=http.createServer((req,res)=>{
         assert(await moving.evaluate(()=>document.getAnimations().some(a=>a.animationName==='m2-enter')),'Hero opening runs');
         await moving.waitForFunction(()=>document.getAnimations().filter(a=>['m2-enter','m2-pop','m2-art'].includes(a.animationName)).every(a=>a.playState==='finished'),null,{timeout:5000});
         assert.equal(await moving.locator('.hero--illustrated .lede').evaluate(el=>getComputedStyle(el).opacity),'1');
-        await playByPhone(moving,size,' after the opening');
+        await playBesideBadge(moving,size,' after the opening');
         for(const sel of ['.stat-strip','.lang-lists','.service-card','.t-lineup','.docs-lens-host','.t-map','.closing']) {
           await moving.locator(sel).first().scrollIntoViewIfNeeded();
           assert.equal(await moving.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`No sideways scroll with motion at ${sel} ${size.width}`);
@@ -155,9 +161,10 @@ const server=http.createServer((req,res)=>{
     await page.getByRole('button',{name:'Español'}).click();
     assert.equal(await page.locator('.lang-say-text').textContent(),'Hola');
     assert.equal(await page.locator('.spark, .glare, .spot, .ripple, .closing h2 .w').count(),0,'No interactive motion under Reduce Motion');
-    // The highlight strip leads with the core feature.
-    assert.equal(await page.locator('.hero-highlights > div').count(),4);
-    assert.equal((await page.locator('.hero-highlights > div').first().textContent()).trim(),'Snap and talk to AI about your medicines');
+    // The opening stays simple (round 6): the title, one line, two buttons and the app.
+    assert.equal(await page.locator('.hero-highlights, .hero-kicker, .hero-methods, .hero-explore, .hero-scroll-hint').count(),0,'Nothing else in the opening');
+    assert.equal(await page.locator('.hero-copy .ctas > a').count(),2,'Two buttons in the opening');
+    assert.equal(await page.locator('.hero-copy p').count(),1,'One line under the title');
     // Pressing play opens the film over the page; Escape closes and pauses it.
     await page.setViewportSize({width:1440,height:1000});await page.goto(base);
     await page.locator('.hero-play').click();

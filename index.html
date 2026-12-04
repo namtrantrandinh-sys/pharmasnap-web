@@ -113,21 +113,24 @@
           <div class="hero-veil"></div>
         </div>
         <div class="wrap">
+          <!-- Simpler, round 6 (founder, 4 Dec 2026: "the hero page has too many things
+               on it - it needs to be more simplistic. buttons needs to be more liquid
+               display"): the title, one line and two buttons. The kicker, the second
+               line, the "See how" link, the scroll hint and the feature strip are gone;
+               the features follow straight after, and the voice card keeps the 24
+               spoken languages. -->
           <div class="hero-copy">
-            <p class="hero-kicker"><span aria-hidden="true"></span>Your medicine assistant</p>
             <h1 id="hero-title"><span class="hero-headline">Snap it.<br>Chat to it.</span><span class="hero-answer">PharmaSNAP it.</span></h1>
-            <!-- "24 languages", not "your language": the count is the languages the app
-                 READS ALOUD (openaiVoice.OPENAI_SPEECH_LANGUAGES). Punjabi, Bengali,
-                 Khmer, Burmese, Sinhala and Samoan are shown on screen and have no
-                 voice. src/lib/__tests__/spokenLanguageClaim.test.ts holds this number
-                 to the code. -->
             <p class="lede">Get clear answers about medicines and health documents.</p>
-            <p class="hero-methods">Talk, type or share a photo. Hear answers in <span class="nw">24 languages</span>.</p>
             <!-- Apple's own badge artwork (developer.apple.com, unaltered). The
-                 listing goes live when 1.0 is released in App Store Connect. -->
+                 listing goes live when 1.0 is released in App Store Connect. Beside it,
+                 the film in a liquid glass button; without JavaScript it opens the MP4. -->
             <div class="ctas">
               <a class="store-badge" href="https://apps.apple.com/app/id6800983602"><img src="/img/app-store-badge.svg" width="120" height="40" alt="Download on the App Store"></a>
-              <a class="hero-explore" href="#features">See how PharmaSNAP helps <span aria-hidden="true">↗</span></a>
+              <a class="hero-play" href="/media/pharmasnap-promo.mp4" data-promo-open aria-haspopup="dialog">
+                <span class="hero-play-disc" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
+                <span class="hero-play-label">Watch the video <span class="hero-play-time">1:05</span></span>
+              </a>
             </div>
           </div>
         </div>
@@ -135,8 +138,7 @@
              img/screens/00-home-scroll-*.webp (the tall page that scrolls inside the
              phone) and 00-home-frame-*.webp (status bar and tab bar over it) under the
              same names. hero-app.js scrolls it gently on its own; hover, touch, wheel or
-             keyboard hand it to the visitor; Reduce Motion leaves it still. The film
-             button sits under the phone. Without JavaScript the link opens the MP4. -->
+             keyboard hand it to the visitor; Reduce Motion leaves it still. -->
         <div class="hero-media">
           <div class="hero-app">
             <div class="hero-phone">
@@ -145,21 +147,8 @@
               </div>
               <img class="hero-screen-frame" src="/img/screens/00-home-frame-660.webp" srcset="/img/screens/00-home-frame-330.webp 330w, /img/screens/00-home-frame-660.webp 660w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" alt="" decoding="async">
             </div>
-            <div class="hero-app-actions">
-              <span class="hero-scroll-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="5"/><path d="M12 7v3"/></svg>Scroll the app</span>
-              <a class="hero-play" href="/media/pharmasnap-promo.mp4" data-promo-open aria-haspopup="dialog">
-                <span class="hero-play-disc" aria-hidden="true"><svg><use href="#i-play"/></svg></span>
-                <span class="hero-play-label">Watch the video <span class="hero-play-time">1:05</span></span>
-              </a>
-            </div>
           </div>
         </div>
-      </div>
-      <div class="hero-highlights" aria-label="PharmaSNAP features">
-        <div><span class="hero-highlight-number" aria-hidden="true"><svg><use href="#i-camera"/></svg></span><span>Snap and talk to AI about your medicines</span></div>
-        <div><span class="hero-highlight-number" aria-hidden="true"><svg><use href="#i-check"/></svg></span><span>Medication ingredient and allergen checks</span></div>
-        <div><span class="hero-highlight-number" aria-hidden="true"><svg><use href="#i-bell"/></svg></span><span>Reminders to take your medicine</span></div>
-        <div><span class="hero-highlight-number" aria-hidden="true"><svg><use href="#i-tag"/></svg></span><span>Pharmacy product availability and online prices nearby<small>Compare listed prices. Ask the pharmacy about stock.</small></span></div>
       </div>
     </div>
   </section>
@@ -193,7 +182,7 @@
           <article class="service-card" id="voice-questions">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/01-talk-660.webp" srcset="/img/screens/01-talk-330.webp 330w, /img/screens/01-talk-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: “What would you like to understand?” above the sphere and a box to type or speak a question."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Voice and text</span><span class="calm-count" aria-hidden="true">01 / 07</span></p>
+              <p class="calm-eyebrow"><span>Voice and text</span><span class="calm-count" aria-hidden="true">01 / 09</span></p>
               <h3>Talk to AI about your medicines.</h3>
               <p class="service-lead">Type or speak, then keep asking follow-up questions.</p>
               <ul class="service-chips" role="list"><li>24 spoken languages</li><li>30 display languages</li><li>Voice off any time</li></ul>
@@ -204,7 +193,7 @@
           <article class="service-card" id="ingredients">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/02-ingredients-660.webp" srcset="/img/screens/02-ingredients-330.webp 330w, /img/screens/02-ingredients-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: gluten and lactose chosen for a vitamin D capsule, with a button to check both concerns."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Allergen check</span><span class="calm-count" aria-hidden="true">02 / 07</span></p>
+              <p class="calm-eyebrow"><span>Allergen check</span><span class="calm-count" aria-hidden="true">02 / 09</span></p>
               <h3>Check medicine ingredients and allergens.</h3>
               <p class="service-lead">Choose several allergens or dietary concerns, such as gluten, lactose, gelatin or vegan ingredients, and get a result for each.</p>
               <ul class="service-chips" role="list"><li>Gluten</li><li>Lactose</li><li>Gelatin</li><li>Vegan</li></ul>
@@ -221,7 +210,7 @@
           <article class="service-card" id="nearby-products">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/03-find-it-660.webp" srcset="/img/screens/03-find-it-330.webp 330w, /img/screens/03-find-it-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: a map of pharmacies near you and their listed online prices, cheapest first."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Price compare</span><span class="calm-count" aria-hidden="true">03 / 07</span></p>
+              <p class="calm-eyebrow"><span>Price compare</span><span class="calm-count" aria-hidden="true">03 / 09</span></p>
               <h3>Check availability and compare prices at nearby pharmacies.</h3>
               <p class="service-lead">Find nearby pharmacies in Australia.</p>
               <ul class="service-chips" role="list"><li>Lowest online price found</li><li>Your chosen distance</li><li>Sponsors labelled</li></ul>
@@ -232,7 +221,7 @@
           <article class="service-card" id="medicine-reminders">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/04-reminder-660.webp" srcset="/img/screens/04-reminder-330.webp 330w, /img/screens/04-reminder-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI reminder at 8:00 am for a vitamin D capsule, with Taken and Not now buttons."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Reminders</span><span class="calm-count" aria-hidden="true">04 / 07</span></p>
+              <p class="calm-eyebrow"><span>Reminders</span><span class="calm-count" aria-hidden="true">04 / 09</span></p>
               <h3>Set reminders to take your medicine.</h3>
               <p class="service-lead">Choose your times and a calm voice, a cheeky voice or a chime.</p>
               <ul class="service-chips" role="list"><li>Calm voice</li><li>Cheeky voice</li><li>Chime</li></ul>
@@ -242,7 +231,7 @@
           <article class="service-card" id="save-medicines">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/05-my-medicine-660.webp" srcset="/img/screens/05-my-medicine-330.webp 330w, /img/screens/05-my-medicine-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of My medicines in PharmaSNAP AI: three saved medicines, each with its status, and a button to add one."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Cabinet</span><span class="calm-count" aria-hidden="true">05 / 07</span></p>
+              <p class="calm-eyebrow"><span>Cabinet</span><span class="calm-count" aria-hidden="true">05 / 09</span></p>
               <h3>Save your medicines.<br>Keep track of doses.</h3>
               <p class="service-lead">Search generic and brand names, or add a custom medicine.</p>
               <ul class="service-chips" role="list"><li>Strength and your directions</li><li>Dose records</li><li>Reminders</li></ul>
@@ -252,7 +241,7 @@
           <article class="service-card" id="saved-chats">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/06-saved-chats-660.webp" srcset="/img/screens/06-saved-chats-330.webp 330w, /img/screens/06-saved-chats-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of Saved chats in PharmaSNAP AI: past questions listed by date, with a search box."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Saved chats</span><span class="calm-count" aria-hidden="true">06 / 07</span></p>
+              <p class="calm-eyebrow"><span>Saved chats</span><span class="calm-count" aria-hidden="true">06 / 09</span></p>
               <h3>Return to your saved chats.</h3>
               <p class="service-lead">Search and reopen earlier questions and answers.</p>
               <ul class="service-chips" role="list"><li>Search</li><li>Reopen</li><li>Dated details</li></ul>
@@ -262,11 +251,41 @@
           <article class="service-card" id="health-details">
             <div class="service-art"><div class="calm-phone"><img src="/img/screens/07-my-health-660.webp" srcset="/img/screens/07-my-health-330.webp 330w, /img/screens/07-my-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of My health in PharmaSNAP AI: an allergy, a condition and two current medicines that it checks first."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Health details</span><span class="calm-count" aria-hidden="true">07 / 07</span></p>
+              <p class="calm-eyebrow"><span>Health details</span><span class="calm-count" aria-hidden="true">07 / 09</span></p>
               <h3>Keep your health details together.</h3>
               <p class="service-lead">Save allergies, reactions, conditions and dated readings.</p>
               <ul class="service-chips" role="list"><li>Allergies</li><li>Conditions</li><li>Readings</li></ul>
               <p class="service-fine">With your permission, relevant Health details and current Cabinet medicines help answer medicine and health questions, including questions about a new medicine photo or a chosen saved health document. Keep your list current and say whose medicines you mean.</p>
+            </div>
+          </article>
+          <!-- COMING SOON (founder, 4 Dec 2026: the page "doesn't have all the new
+               functions like journal and linking up to health devices"). Neither is in
+               the App Store yet: the Journal waits for build 105, and the Apple Health
+               link is a TestFlight prototype with founder decisions still open. So each
+               card says "Coming soon", and the overview tiles below list released
+               features only. The words follow the app's own notes (docs/MOOD_DIARY.md,
+               docs/HEALTH_LINK.md in the app repo): the journal never claims to
+               monitor, detect or treat anything, and moods are "brighter, lower or about
+               the same"; the Health link only reads, keeps readings on the phone, and
+               gives no scores and no warnings. Generic stand-in screens, like the rest. -->
+          <article class="service-card service-card--soon" id="journal">
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/08-journal-660.webp" srcset="/img/screens/08-journal-330.webp 330w, /img/screens/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of the PharmaSNAP AI journal: “How was your day?” above the sphere, your words appearing as you talk, and five moods to choose from."></div></div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Journal <span class="calm-soon">Coming soon</span></span><span class="calm-count" aria-hidden="true">08 / 09</span></p>
+              <h3>Keep a private journal.</h3>
+              <p class="service-lead">Tap once and talk. Your words appear as you speak.</p>
+              <ul class="service-chips" role="list"><li>A mood for each entry</li><li>Photos and videos</li><li>Face ID lock</li></ul>
+              <p class="service-fine">Look back on four weeks of moods, and see whether the last seven days were brighter, lower or about the same. Entries stay on your phone, encrypted and locked with Face ID, and are never sent to PharmaSNAP AI. Get help now is on every journal screen, with Lifeline on 13 11 14.</p>
+            </div>
+          </article>
+          <article class="service-card service-card--soon" id="apple-health">
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/09-apple-health-660.webp" srcset="/img/screens/09-apple-health-330.webp 330w, /img/screens/09-apple-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of PharmaSNAP AI with Apple Health: a week of sleep from a watch, a dashed line on the day a vitamin D capsule was started, and a button to ask about it."></div></div>
+            <div class="service-copy">
+              <p class="calm-eyebrow"><span>Apple Health <span class="calm-soon">Coming soon</span></span><span class="calm-count" aria-hidden="true">09 / 09</span></p>
+              <h3>See your Apple Health readings beside your medicines.</h3>
+              <p class="service-lead">With your permission, read sleep, heart and step readings, including those a watch or ring saves to Apple Health.</p>
+              <ul class="service-chips" role="list"><li>Read only</li><li>Medicine start dates</li><li>Kept on your phone</li></ul>
+              <p class="service-fine">Charts of sleep, resting heart rate, heart rate variability and steps mark the day you started a saved medicine. Readings stay on your phone; if you ask about a chart, you first see the exact summary that goes with your question. No scores and no warnings. iPhone only, in English.</p>
             </div>
           </article>
         </div>

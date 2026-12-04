@@ -47,7 +47,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.goto(base);
       assert.equal(await page.locator('#features').evaluate(s => s.classList.contains('is-moving')), false);
       assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#features, .mascot')).length), 0, 'Nothing moves under Reduce Motion');
-      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => getComputedStyle(c).opacity)), Array(7).fill('1'));
+      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => getComputedStyle(c).opacity)), Array(9).fill('1'));
       await page.mouse.move(10, 400, {steps: 3});
       await page.waitForTimeout(200);
       assert.equal(await orb(page, '--mx'), '', 'The orb stays still under Reduce Motion');
@@ -64,7 +64,10 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         const img = c.querySelector('.calm-phone img');
         return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
       }));
-      assert.deepEqual(phones, Array(7).fill(true), 'Seven phone screens with alt text');
+      assert.deepEqual(phones, Array(9).fill(true), 'Nine phone screens with alt text');
+      // The two cards for features not in the App Store yet say so, in words a screen reader reads.
+      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => c.querySelector('.calm-eyebrow').textContent.includes('Coming soon'))), [false, false, false, false, false, false, false, true, true], 'Journal and Apple Health are marked Coming soon');
+      assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 9}, (_, i) => `0${i + 1} / 09`), 'The counts run 01 to 09');
       assert.equal(await page.locator('#features-title img').count(), 0, 'No picture in the heading');
       await page.close();
     }
@@ -91,10 +94,10 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
           return [[...deck.children].findIndex(c => c.classList.contains('is-active')), Math.round(deck.getBoundingClientRect().top)];
         });
         if (active !== seen[seen.length - 1]) seen.push(active);
-        if (active > 0 && active < 6) held.add(deckTop);
+        if (active > 0 && active < 8) held.add(deckTop);
         assert.equal(await sideways(page), false, `No sideways scroll at ${width} (${y})`);
       }
-      assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3, 4, 5, 6], `All seven cards, in order, at ${width}`);
+      assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3, 4, 5, 6, 7, 8], `All nine cards, in order, at ${width}`);
       assert.deepEqual(await phoneInCard(page, 'health-details'), {below: true, inside: true}, `The phone rises out of the card's bottom edge at ${width}`);
       assert.equal(held.size, 1, `The cards hold still while they change at ${width}`);
       // Keyboard: tabbing to a link in a card that is not on show brings that card on show.
@@ -157,10 +160,11 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    // A short desktop screen: an ordinary opening, and the features keep their cloud band,
-    // which flies at you as you scroll (the near bank grows, the far layers lag).
+    // A very short desktop window: an ordinary opening, and the features keep their cloud
+    // band, which flies at you as you scroll (the near bank grows, the far layers lag).
+    // Since round 6 the simpler opening holds one screen down to about 1280x470.
     {
-      const [width, height] = [1280, 600];
+      const [width, height] = [1280, 420];
       const page = await browser.newPage({viewport: {width, height}, reducedMotion: 'no-preference'});
       await page.goto(base);
       await page.evaluate(() => document.fonts.ready);
@@ -215,9 +219,9 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         assert.equal(await screen.evaluate(s => s.scrollTop), 0, 'It never moves by itself under Reduce Motion');
       } else {
         await page.waitForFunction(() => document.querySelector('.hero-screen').scrollTop > 40, null, {timeout: 8000});
-        // The phone rises from behind the strip: point at the part above it.
+        // The phone rises from the bottom edge of the screen: point at the part on show.
         const box = await screen.boundingBox();
-        const shown = Math.min(box.y + box.height, await page.locator('.hero-highlights').evaluate(s => s.getBoundingClientRect().top));
+        const shown = Math.min(box.y + box.height, await page.evaluate(() => innerHeight));
         await page.mouse.move(box.x + box.width / 2, (box.y + shown) / 2, {steps: 3});
         await page.waitForTimeout(900);
         const held = await screen.evaluate(s => s.scrollTop);
@@ -309,7 +313,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await page.waitForTimeout(400);
         assert.equal(await asks(page), 0, 'Nothing asks on load');
         await page.evaluate(() => addEventListener('click', e => e.preventDefault(), true));
-        await tapOn(page, '.hero-explore');
+        await tapOn(page, '.hero-copy .store-badge');
         await page.waitForTimeout(250);
         assert.equal(await asks(page), 0, 'A link does not ask');
         await tapOn(page, '#hero-title');

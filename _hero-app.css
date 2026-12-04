@@ -12,9 +12,12 @@
    columns (signed-distance raymarching: purple shade, the glow on its inner faces),
    and near cumulus round the column bases. Nothing is traced from any picture.
    The words are centred in the arch, white on the violet top of the sky.
+   Round 6 (4 Dec 2026, "more simplistic", "buttons needs to be more liquid display"):
+   only the title, one line, the App Store badge and the film in a liquid glass
+   button stay over the sky; the feature strip is gone.
    Base styles are the finished page. hero-app.js adds .is-screen on a desktop whose
-   screen holds the opening: one full screen, the phone rising from below, the hint
-   and the film beside it. With motion it also adds .is-stage: the opening then holds
+   screen holds the opening: one full screen, the phone rising from its bottom edge.
+   With motion it also adds .is-stage: the opening then holds
    the screen for a stretch of scrolling while the words step back, you fly through
    the arch and the clouds, the sky clears to the features' pastel morning and melts
    into their lavender (custom properties --h-*, written per frame). */
@@ -57,20 +60,24 @@
 .hero-scrim { position: absolute; inset: 0; background: radial-gradient(54% 46% at 50% 30%, #14073366 0%, #14073340 45%, #14073300 100%); }
 /* The pastel morning and the lavender only appear while the opening holds the screen. */
 .hero-pastel, .hero-veil { display: none; }
+/* Dusk at the foot of the sky, so the opening melts into the dark top of the
+   features' own sky (#1C0B33) where the feature strip used to sit. Not while the
+   opening holds the screen: the lavender veil hands over there. */
+.hero.hero--app:not(.is-stage) .hero-sky::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 16vw, 180px);
+  background: linear-gradient(180deg, #1C0B3300 0%, #1C0B3359 40%, #1C0B33D9 78%, #1C0B33 100%);
+}
 
 /* ── The words, centred, in the reference's type ────────────────────────── */
 .hero--app .wrap { justify-content: center; text-align: center; }
 .hero--app .hero-copy { margin-left: auto; margin-right: auto; text-align: center; }
-.hero.hero--app .hero-kicker { justify-content: center; font-weight: 600; }
-.hero.hero--app .hero-kicker > span { background: #FFB27A; box-shadow: 0 0 0 5px #FFB27A2E; }
 .hero.hero--app h1 { font-weight: 560; letter-spacing: -.05em; }
 .hero.hero--app .hero-answer { margin-left: auto; margin-right: auto; letter-spacing: -.04em; }
 .hero.hero--app .hero-answer::after { background: linear-gradient(90deg, #FFC08A, #FF8A5C); }
-.hero.hero--app .lede, .hero.hero--app .hero-methods { margin-left: auto; margin-right: auto; letter-spacing: -.01em; }
-.hero.hero--app .ctas { justify-content: center; }
-.hero.hero--app .hero-explore { font-weight: 600; letter-spacing: -.012em; }
+.hero.hero--app .lede { margin-left: auto; margin-right: auto; letter-spacing: -.01em; }
+.hero.hero--app .ctas { justify-content: center; gap: 14px 16px; }
 .hero.hero--app .hero-copy { text-shadow: 0 1px 22px #14073366; }
-.hero.hero--app .hero-explore, .hero.hero--app .store-badge { text-shadow: none; }
+.hero.hero--app .store-badge { text-shadow: none; }
 
 /* ── The phone ──────────────────────────────────────────────────────────── */
 .hero-app { position: relative; display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
@@ -101,39 +108,80 @@
   width: calc(100% - var(--hw) * .06); height: auto; border-radius: calc(var(--hw) * .148); pointer-events: none;
 }
 
-/* ── By the phone: a hint and the film ──────────────────────────────────── */
-.hero-app-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 12px; }
-.hero-scroll-hint {
-  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px 0 12px; border-radius: 99px;
-  background: #1E0B40B3; box-shadow: inset 0 0 0 1px #FFFFFF38; color: #fff;
-  font-size: 13px; font-weight: 600; letter-spacing: -.005em; white-space: nowrap;
-}
-.hero-scroll-hint svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+/* ── The film: a liquid glass button beside the App Store badge ──────────────
+   The badge is Apple's artwork and stays as it is; this button matches its height.
+   The glass: the sky blurred and saturated behind a clear tint, a bright specular
+   edge along the top, a rim lit from the top left and bottom right (a 1px ring
+   masked to the edge), a soft sheen over the upper half and the sunset's warmth
+   pooling low inside, like light through a lens. Under the clear glass a violet
+   dimming layer keeps the white words at 4.5:1 or more over any part of the sky.
+   The play disc is a glossy orange bead. Where backdrop-filter is missing, a deeper
+   tint does the same job. */
 .hero.hero--app .hero-play {
-  position: relative; left: auto; top: auto; translate: none;
-  flex-direction: row; align-items: center; gap: 10px; height: 44px; padding: 0 6px 0 4px; border-radius: 99px;
-  background: #1E0B40B3; box-shadow: inset 0 0 0 1px #FFFFFF38;
+  position: relative; isolation: isolate; left: auto; top: auto; translate: none;
+  display: inline-flex; flex-direction: row; align-items: center; gap: 12px;
+  height: 56px; padding: 0 10px 0 8px; border-radius: 99px;
+  color: #fff; text-shadow: 0 1px 2px #14073340; animation: none;
+  background:
+    linear-gradient(180deg, #FFFFFF33 0%, #FFFFFF0F 46%, #FFFFFF08 54%, #FFFFFF1A 100%),
+    linear-gradient(#1E0A4A80, #1E0A4A80);
+  -webkit-backdrop-filter: blur(16px) saturate(1.6) brightness(.9); backdrop-filter: blur(16px) saturate(1.6) brightness(.9);
+  box-shadow:
+    inset 0 1px 0 #FFFFFFB8, inset 0 -1px 0 #FFFFFF2E,
+    inset 0 -12px 22px -14px #FFC2A08C, inset 0 10px 18px -16px #FFFFFF73,
+    0 1px 1px #14073326, 0 16px 34px -18px #0D0420B3;
 }
-.hero.hero--app .hero-play:hover { background: #2C1258D9; }
-.hero.hero--app .hero-play-disc { width: 36px; height: 36px; background: #F25A0A; box-shadow: 0 6px 14px -6px #5A1F04CC; }
-.hero.hero--app .hero-play-disc svg { width: 16px; height: 16px; margin-left: 2px; }
-.hero.hero--app .hero-play:hover .hero-play-disc { scale: 1.06; background: #FF6A1A; }
-.hero.hero--app .hero-play-label { padding: 0; background: none; box-shadow: none; font-size: 13px; }
-
-/* The feature strip under the hero: deep violet glass so its words read anywhere. */
-.hero.hero--app .hero-highlights {
-  background: #1A0B3DDB; border-top-color: #FFFFFF2E;
-  -webkit-backdrop-filter: blur(20px) saturate(1.25); backdrop-filter: blur(20px) saturate(1.25);
+/* The top sheen. */
+.hero.hero--app .hero-play::before {
+  content: ""; position: absolute; z-index: -1; left: 16px; right: 16px; top: 2px; height: 40%;
+  border-radius: 99px 99px 46px 46px / 99px 99px 22px 22px;
+  background: linear-gradient(180deg, #FFFFFF4D 0%, #FFFFFF0D 70%, #FFFFFF00 100%); pointer-events: none;
+}
+/* The lit rim. */
+.hero.hero--app .hero-play::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(125deg, #FFFFFFE6 0%, #FFFFFF38 30%, #FFFFFF14 55%, #FFFFFF2E 75%, #FFFFFFB3 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.hero.hero--app .hero-play-disc {
+  width: 40px; height: 40px;
+  background: radial-gradient(circle at 36% 26%, #FFD2A8 0%, #FF9A4D 26%, #F25E10 62%, #C9470A 100%);
+  box-shadow: inset 0 1px 1px #FFFFFFCC, inset 0 -3px 6px #8A2A0480, 0 0 0 1px #FFFFFF40, 0 6px 14px -6px #5A1F04CC;
+}
+.hero.hero--app .hero-play-disc svg { width: 17px; height: 17px; margin-left: 2px; filter: drop-shadow(0 1px 1px #8A2A0466); }
+.hero.hero--app .hero-play-label {
+  gap: 10px; padding: 0; background: none; box-shadow: none;
+  font-size: 15px; font-weight: 600; letter-spacing: -.012em;
+}
+/* The running time sits in a small bead of the same glass. */
+.hero.hero--app .hero-play-time {
+  padding: 3px 9px; background: linear-gradient(180deg, #FFFFFF24, #1E0A4A33);
+  box-shadow: inset 0 1px 0 #FFFFFF66, inset 0 0 0 1px #FFFFFF2E; font-size: 12.5px; font-weight: 600;
+}
+.hero.hero--app .hero-play:hover {
+  background:
+    linear-gradient(180deg, #FFFFFF40 0%, #FFFFFF17 46%, #FFFFFF0F 54%, #FFFFFF24 100%),
+    linear-gradient(#1E0A4A80, #1E0A4A80);
+}
+.hero.hero--app .hero-play:hover .hero-play-disc { scale: 1.06; background: radial-gradient(circle at 36% 26%, #FFDDBA 0%, #FFA65C 26%, #FF6A1A 62%, #D24E0C 100%); }
+.hero.hero--app .hero-play:active { scale: .97; }
+.hero.hero--app .hero-play:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .hero.hero--app .hero-play { background: linear-gradient(180deg, #5A3A9AE6 0%, #3E2280E6 100%); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .hero.hero--app .hero-play { background: #3E2280; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ── Desktop: the words centred in the arch, the phone below them ─────────── */
 @media (min-width: 1069px) {
   .hero.hero--app { display: block; }
   .hero--app .hero-stage {
-    display: grid; grid-template-columns: 100%; grid-template-rows: 1fr auto;
+    display: grid; grid-template-columns: 100%; grid-template-rows: 1fr;
     min-height: 100vh; min-height: 100svh;
   }
-  /* The sky spans the whole screen, behind the strip as well. */
+  /* The sky spans the whole screen. */
   .hero--app .hero-scene { position: static; display: grid; grid-template-columns: 100%; grid-template-rows: auto 1fr; }
   .hero--app .wrap {
     grid-area: auto; flex-direction: column; align-items: center; min-height: 0;
@@ -146,12 +194,8 @@
   }
   .hero--app .hero-app { padding: 0 0 clamp(18px, 3svh, 40px); }
   .hero--app .hero-phone { --hw: clamp(188px, min(17.5vw, 29svh), 272px); }
-  .hero.hero--app .hero-kicker { margin-bottom: clamp(10px, 1.8svh, 22px); }
   .hero.hero--app h1 { font-size: clamp(42px, min(5.2vw, 8.2svh), 80px); margin-bottom: clamp(10px, 2svh, 24px); }
-  .hero.hero--app .lede { font-size: clamp(15px, min(1.4vw, 2.3svh), 20px); line-height: 1.45; max-width: 600px; margin-bottom: clamp(2px, .6svh, 6px); }
-  .hero.hero--app .hero-methods { font-size: clamp(14px, min(1.2vw, 2svh), 17px); max-width: 600px; margin-bottom: clamp(12px, 2.2svh, 24px); }
-  .hero.hero--app .hero-highlights { padding-top: clamp(12px, 1.8svh, 18px); padding-bottom: clamp(14px, 2svh, 20px); }
-  .hero.hero--app .hero-highlights > div { font-size: 13.5px; }
+  .hero.hero--app .lede { font-size: clamp(15px, min(1.4vw, 2.3svh), 20px); line-height: 1.45; max-width: 600px; margin-bottom: clamp(14px, 2.6svh, 28px); }
   /* The cloud banks sit low in the arch, under the words, at any width: a wide
      screen scales them by its width, which would lift their tops into the words. */
   .hero-cloud--far, .hero-cloud--mid { --low: max(10%, calc(34.4vw - 45vh)); top: var(--low); bottom: calc(-1 * var(--low)); }
@@ -159,24 +203,25 @@
   .hero-cloud--sky img { object-position: 50% 25%; }
 
   /* One full screen (.is-screen, when the screen holds the words and enough of the
-     phone): the phone rises from below the strip, the hint and the film beside it. */
-  .hero.is-screen .hero-stage { height: 100vh; height: 100svh; overflow: hidden; grid-template-rows: minmax(0, 1fr) auto; }
+     phone): the phone rises from the bottom edge of the screen. */
+  .hero.is-screen .hero-stage { height: 100vh; height: 100svh; overflow: hidden; grid-template-rows: minmax(0, 1fr); }
   .hero.is-screen .hero-scene { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
   .hero.is-screen .hero-app { padding: 0; }
-  .hero.is-screen .hero-app-actions {
-    position: absolute; left: calc(100% + 26px); top: clamp(24px, 9svh, 96px);
-    flex-direction: column; align-items: flex-start; width: max-content;
+  /* When this one screen scrolls away whole (Reduce Motion), the phone sinks into
+     the dusk at its foot instead of ending in a cut edge. */
+  .hero.is-screen:not(.is-stage) .hero-stage::after {
+    content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: clamp(90px, 15svh, 160px);
+    background: linear-gradient(180deg, #1C0B3300 0%, #1C0B3366 42%, #1C0B33E0 82%, #1C0B33 100%); pointer-events: none;
   }
 }
 
 /* A short laptop screen (1366x650, 1280x680): a tighter rhythm and a slightly
-   smaller title keep a third of the phone above the strip, so the opening still
-   holds one screen there. */
+   smaller title keep a third of the phone on screen, so the opening still holds
+   one screen there. */
 @media (min-width: 1069px) and (max-height: 740px) {
   .hero--app .wrap { padding-top: clamp(8px, 1.4svh, 14px); }
-  .hero.hero--app .hero-kicker { margin-bottom: 8px; }
   .hero.hero--app h1 { font-size: clamp(42px, min(5.2vw, 7.6svh), 80px); margin-bottom: 10px; }
-  .hero.hero--app .hero-methods { margin-bottom: 10px; }
+  .hero.hero--app .lede { margin-bottom: 14px; }
 }
 
 /* ── Phones and tablets: the arch at the top, its columns down the sides ──── */
@@ -185,15 +230,16 @@
   .hero-arch img { height: auto; }
   .hero--app .wrap { align-items: center; padding-top: clamp(30px, 6vw, 60px); }
   .hero.hero--app .hero-copy { margin: 0 auto 26px; padding: 0 clamp(28px, 9vw, 64px); max-width: 680px; }
-  .hero.hero--app .lede, .hero.hero--app .hero-methods { max-width: 460px; }
+  .hero.hero--app .lede { max-width: 460px; margin-bottom: 24px; }
   .hero.hero--app .hero-media { display: flex; justify-content: center; aspect-ratio: auto; padding: 6px 24px 40px; }
   .hero-phone { --hw: clamp(220px, 58vw, 300px); }
-  .hero.hero--app .hero-highlights { background: #1A0B3D; }
   .hero-scrim { background: radial-gradient(70% 30% at 50% 18%, #14073359 0%, #14073300 100%); }
 }
 @media (max-width: 734px) {
   .hero.hero--app h1 { font-size: clamp(38px, 10.6vw, 64px); }
   .hero.hero--app .hero-copy { padding: 0 clamp(26px, 8.6vw, 40px); }
+  /* The badge is 52px here; the film button matches it. */
+  .hero.hero--app .hero-play { height: 52px; }
 }
 
 /* ══ MOTION (optional; everything above is the finished page) ══════════════ */
@@ -229,11 +275,16 @@
   .hero.is-stage .hero-pastel, .hero.is-stage .hero-veil { display: block; position: absolute; }
   .hero.is-stage :is(.hero-cloud, .hero-arch) { will-change: transform, translate, scale, opacity; }
 
-  /* 1. The words, the phone and the strip step back (--h-out). */
+  /* The film button: it lifts a little under the pointer; the base pulse ring
+     around the play disc stays off, for calm. */
+  .hero.hero--app .hero-play { transition: translate .3s var(--ease-out, ease), scale .2s ease; }
+  .hero.hero--app .hero-play:hover { translate: 0 -2px; }
+  .hero.hero--app .hero-play-disc::after { content: none; }
+
+  /* 1. The words and the phone step back (--h-out). */
   .hero.is-stage .hero-scene > .wrap, .hero.is-stage .hero-media { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * -7vh); }
-  .hero.is-stage .hero-highlights { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * 6vh); }
   .hero.is-stage .hero-scrim { opacity: calc(1 - var(--h-out, 0)); }
-  .hero.is-stage.is-faded :is(.hero-copy, .hero-app, .hero-play, .hero-highlights) { pointer-events: none; }
+  .hero.is-stage.is-faded :is(.hero-copy, .hero-app) { pointer-events: none; }
 
   /* 2. You fly through the arch (--h-arch: its size as the camera nears it, from
      the vanishing point; --h-arch-gone once it is past) and on into the sunset:
