@@ -2,8 +2,10 @@
    looking around and move with cursor"). It lives in the sticky bar, so it stays
    in the top right corner while the page scrolls. The eyes are the brand
    sphere's own: dark, glossy, a white glint (see the feature illustrations).
-   mascot.js writes --mx / --my (where it looks, -1 to 1) and --ax (how far
-   sideways, for the turn of the eyes). Decorative only: aria-hidden, and it
+   mascot.js writes --mx / --my (where it looks, -1 to 1), --ax (how far
+   sideways, for the turn of the eyes) and --sway (0 to 1: the body leans and
+   shifts further while the phone's own movement steers it; the sphere keeps
+   clear of its box's clipped edge, 18% each side). Decorative only: aria-hidden, and it
    never takes a click. Without JavaScript, or under Reduce Motion, it is a
    still orb looking straight out. */
 .mascot {
@@ -50,8 +52,8 @@
 @media (prefers-reduced-motion: no-preference) {
   /* It floats a little, and leans the way it looks. */
   .mascot-body {
-    rotate: calc(var(--mx, 0) * 8deg);
-    translate: calc(var(--mx, 0) * var(--size) * .04) calc(var(--my, 0) * var(--size) * .03);
+    rotate: calc(var(--mx, 0) * (8deg + var(--sway, 0) * 6deg));
+    translate: calc(var(--mx, 0) * var(--size) * (.04 + var(--sway, 0) * .05)) calc(var(--my, 0) * var(--size) * (.03 + var(--sway, 0) * .04));
     animation: mascot-float 5.6s ease-in-out infinite alternate;
   }
   @keyframes mascot-float { from { transform: translateY(-3%); } to { transform: translateY(3%); } }

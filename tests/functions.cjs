@@ -252,8 +252,96 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.waitForFunction(() => !document.documentElement.classList.contains('is-promo'), null, {timeout: 3000});
       await page.mouse.move(60, 140, {steps: 4});
       await page.waitForFunction(m => document.querySelector('.mascot').style.getPropertyValue('--mx') !== m, still, {timeout: 3000});
+      assert.ok(parseFloat(await orb(page, '--sway') || '0') < .05, 'The mouse keeps the gentle lean');
       assert.deepEqual(errors, []);
       await page.close();
+    }
+    // The orb on a phone follows the phone as it tips (founder: "move according to how the phone
+    // is moving"). Android sends the movement straight away. iOS asks first, and only from a plain
+    // tap: never on load or from a link, once, and its answer is final (requestPermission is
+    // stubbed here the way iOS has it). Reduce Motion: nothing asks, nothing moves.
+    {
+      const tip = (page, steps) => page.evaluate(async steps => {
+        for (const [beta, gamma] of steps) {
+          dispatchEvent(new DeviceOrientationEvent('deviceorientation', {alpha: 0, beta, gamma}));
+          await new Promise(r => setTimeout(r, 40));
+        }
+      }, steps);
+      const orbAt = (page, prop, test, value) => page.waitForFunction(([p, t, v]) => {
+        const n = parseFloat(document.querySelector('.mascot').style.getPropertyValue(p) || '0');
+        return t === '>' ? n > v : n < v;
+      }, [prop, test, value], {timeout: 3000});
+      const phone = async (reducedMotion, answer) => {
+        const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion});
+        if (answer) await context.addInitScript(a => {
+          window.__asks = 0;
+          DeviceOrientationEvent.requestPermission = () => { window.__asks += 1; return Promise.resolve(a); };
+        }, answer);
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', e => errors.push(e.message));
+        await page.goto(base);
+        return {context, page, errors};
+      };
+      const tapOn = async (page, selector) => {
+        const b = await page.locator(selector).first().boundingBox();
+        await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+      };
+      const asks = page => page.evaluate(() => window.__asks);
+      {
+        // Android: tip it right and the orb looks right and leans further; stand it up and it
+        // looks down; tip it left and it looks left.
+        const {context, page, errors} = await phone('no-preference');
+        await tip(page, [[50, 0], [50, 0], [50, 6], [50, 12], [50, 16], [50, 18], [50, 18]]);
+        await orbAt(page, '--mx', '>', .3);
+        await orbAt(page, '--sway', '>', .3);
+        await tip(page, [[50, 18], [56, 18], [62, 18], [66, 18], [68, 18]]);
+        await orbAt(page, '--my', '>', .3);
+        await tip(page, [[68, 18], [68, 8], [68, -2], [68, -8], [68, -10]]);
+        await orbAt(page, '--mx', '<', -.2);
+        assert.equal(await sideways(page), false, 'The leaning orb makes no sideways scroll');
+        assert.deepEqual(errors, []);
+        await context.close();
+      }
+      {
+        // iOS: nothing asks on load or from a link; the first plain tap asks, once; then it follows.
+        const {context, page, errors} = await phone('no-preference', 'granted');
+        await page.waitForTimeout(400);
+        assert.equal(await asks(page), 0, 'Nothing asks on load');
+        await page.evaluate(() => addEventListener('click', e => e.preventDefault(), true));
+        await tapOn(page, '.hero-explore');
+        await page.waitForTimeout(250);
+        assert.equal(await asks(page), 0, 'A link does not ask');
+        await tapOn(page, '#hero-title');
+        await page.waitForFunction(() => window.__asks === 1, null, {timeout: 2000});
+        await tip(page, [[50, 0], [50, 0], [50, 8], [50, 14], [50, 18], [50, 18]]);
+        await orbAt(page, '--mx', '>', .3);
+        await tapOn(page, '#hero-title');
+        await page.waitForTimeout(250);
+        assert.equal(await asks(page), 1, 'It asks once');
+        assert.deepEqual(errors, []);
+        await context.close();
+      }
+      {
+        // A no is final: later taps never ask again.
+        const {context, page} = await phone('no-preference', 'denied');
+        await tapOn(page, '#hero-title');
+        await page.waitForFunction(() => window.__asks === 1, null, {timeout: 2000});
+        await tapOn(page, '#hero-title');
+        await page.waitForTimeout(250);
+        assert.equal(await asks(page), 1, 'A no is final');
+        await context.close();
+      }
+      {
+        // Reduce Motion: nothing asks and the orb holds still.
+        const {context, page} = await phone('reduce', 'granted');
+        await tapOn(page, '#hero-title');
+        await tip(page, [[50, 0], [50, 0], [50, 10], [50, 18], [50, 18]]);
+        await page.waitForTimeout(300);
+        assert.equal(await asks(page), 0, 'Nothing asks under Reduce Motion');
+        assert.equal(await orb(page, '--mx'), '', 'The orb holds still under Reduce Motion');
+        await context.close();
+      }
     }
     console.log('PASS: functions section, full-screen opening, opening phone and orb mascot.');
   } finally {
