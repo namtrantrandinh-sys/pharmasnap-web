@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/_functions.css">
 <link rel="stylesheet" href="/_mascot.css">
 <link rel="stylesheet" href="/_hero-app.css">
+<link rel="stylesheet" href="/_aurora.css">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/promo.js" defer></script>
 <script src="/motion.js" defer></script>
@@ -32,6 +33,7 @@
 <script src="/journal.js" defer></script>
 <script src="/mascot.js" defer></script>
 <script src="/hero-app.js" defer></script>
+<script src="/lower.js" defer></script>
 </head><body>
 
 <!-- One icon set, drawn once and reused with <use>. Line icons, 24px grid. -->
@@ -833,8 +835,15 @@
     </div>
   </section>
 
-  <!-- CLOSING. Apple approved 1.0; the official badge links to the listing. -->
+  <!-- CLOSING. Apple approved 1.0; the official badge links to the listing.
+       Round 8: it ends under our own sunset sky, the opening's cloud renders
+       again (decorative; the browser already has them from the opening). -->
   <section class="closing" aria-labelledby="h-close">
+    <div class="closing-sky" aria-hidden="true">
+      <picture class="closing-cloud closing-cloud--sky"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-sky-t-550.webp"><img src="/img/clouds/hero-sky-1600.webp" width="1600" height="867" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="closing-cloud closing-cloud--mid"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-mid-t-1100.webp"><img src="/img/clouds/hero-mid-2400.webp" srcset="/img/clouds/hero-mid-1200.webp 1200w, /img/clouds/hero-mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="closing-cloud closing-cloud--near"><source media="(max-width: 1068px)" srcset="/img/clouds/hero-near-t-1100.webp"><img src="/img/clouds/hero-near-2400.webp" srcset="/img/clouds/hero-near-1200.webp 1200w, /img/clouds/hero-near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+    </div>
     <div class="wrap">
       <img class="mark" src="/img/pharmasnap-logo.png" width="512" height="512" alt="">
       <h2 id="h-close">Point. Listen. Ask.</h2>

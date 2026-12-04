@@ -12,6 +12,10 @@
 // On a desktop with motion the opening holds the screen while you scroll: the words step back, you fly
 // into its clouds, the sky clears and melts into the features' lavender, and the features' own cloud
 // band steps aside. Short screens, phones and Reduce Motion get an ordinary opening and keep the band.
+// Round 8 (founder, 4 Dec 2026): the phone rises to the middle of the screen, you fly into it, its
+// screen clears to the sky behind and it is gone; phones with motion hold the opening too. Below the
+// features, the numbers count up to the real numbers, the glass leans toward the mouse, and the
+// sections' slow motion runs only near the screen.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -209,16 +213,27 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await stageTop(), 0, 'The stage holds the screen');
       const out = await v('--h-out');
       assert(out > .2 && out < 1, 'The words step back as you scroll');
+      assert.equal(await page.locator('.hero-app').evaluate(a => getComputedStyle(a).pointerEvents), 'none', 'The rising phone takes no clicks or wheel, so the page always scrolls');
       await at(.36);
       assert.equal(await stageTop(), 0, 'Still held, deep in the clouds');
+      const centred = await page.locator('.hero-phone').boundingBox();
+      assert(Math.abs(centred.y + centred.height / 2 - 450) < 4 && Math.abs(centred.x + centred.width / 2 - 720) < 4, `The phone rises to the middle of the screen (${Math.round(centred.x)},${Math.round(centred.y)})`);
+      assert(Math.abs(centred.height - 720) < 8, `The phone stands at most of the screen's height (${Math.round(centred.height)})`);
       assert(await nearScale() > start + .5, 'The near clouds come at you');
       const through = await arch();
       assert(through.scale > 2 && through.opacity < .05, 'Through the arch and into the clouds');
       assert.equal(await page.locator('.hero-copy').evaluate(c => getComputedStyle(c).pointerEvents), 'none', 'Stepped-back words take no clicks');
       assert.equal(await sideways(page), false, 'No sideways scroll in the clouds');
+      await at(.62);
+      const into = await page.locator('.hero-phone').boundingBox();
+      assert(into.height > 900 * 1.3, 'You fly into the phone');
+      assert(+(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).opacity)) < .1, 'Its screen clears to the sky behind');
+      assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
       await at(.7);
       assert.equal(await v('--h-dusk'), 1, 'The sky has cleared to the pastel morning');
       await page.waitForFunction(() => [...document.querySelectorAll('.hero-pastel img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+      await at(.86);
+      assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
       await at(1);
       assert.equal(await v('--h-veil'), 1, 'Lavender fills the screen');
       assert.equal(await page.locator('#features').evaluate(f => getComputedStyle(f).backgroundColor), 'rgb(133, 135, 217)', 'The features begin in the same lavender');
@@ -277,15 +292,111 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-done'), null, {timeout: 9000});
       assert(await page.locator('.calm-phone.jr').evaluate(p => [...p.querySelectorAll('.jr-w')].every(w => getComputedStyle(w).opacity === '1' && getComputedStyle(w).transform === 'none')), 'The words land on the page on a phone');
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
+      await frames(page);
       const hero = await page.locator('.hero-phone').boundingBox();
-      assert(hero.x >= 0 && hero.x + hero.width <= 390, 'The opening phone fits on a phone');
-      assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, 'An ordinary opening on a phone');
+      assert(hero.x >= 0 && hero.x + hero.width <= 390, `The opening phone fits on a phone (${Math.round(hero.x)}, ${Math.round(hero.width)})`);
+      assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-stage')), true, 'With motion, a phone holds the opening too (round 8)');
       assert.equal(await page.locator('.hero-cloud--near img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-near-t-1100.webp')), true, 'The tall phone sky');
       assert.equal(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-t-1100.webp')), true, 'The long phone arch');
       await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
       await frames(page);
       assert(await page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale)) > 1.05, 'The opening clouds come closer as it scrolls away');
       await page.close();
+    }
+    // Round 8 on a phone: the opening holds the screen, the phone rises to the middle and you fly
+    // into it. Turned sideways the opening no longer fits, so it is ordinary; so is Reduce Motion.
+    {
+      const context = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'no-preference'});
+      const page = await context.newPage();
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      const hero = page.locator('.hero');
+      assert(await hero.evaluate(h => h.classList.contains('is-stage')), 'A phone holds the opening');
+      const run = await hero.evaluate(h => h.offsetHeight - innerHeight);
+      const H = await page.locator('.hero-stage').evaluate(s => s.clientHeight);
+      const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await frames(page); };
+      await at(.36);
+      const box = await page.locator('.hero-phone').boundingBox();
+      assert(Math.abs(box.y + box.height / 2 - H / 2) < 4 && Math.abs(box.x + box.width / 2 - 195) < 4, `The phone rises to the middle of a phone's screen (${Math.round(box.x)},${Math.round(box.y)})`);
+      assert(Math.abs(box.height - H * .8) < 8 || Math.abs(box.width - 390 * .92) < 8, `And stands at most of it (${Math.round(box.width)}x${Math.round(box.height)})`);
+      assert.equal(await sideways(page), false, 'No sideways scroll as the phone rises');
+      await at(.62);
+      assert(+(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).opacity)) < .1, 'On a phone too, its screen clears to the sky');
+      assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
+      await at(.86);
+      assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
+      await at(1);
+      assert.equal(await page.locator('#features').evaluate(f => { const r = f.getBoundingClientRect(); return r.top <= innerHeight + 1; }), true, 'The features follow straight on');
+      assert.deepEqual(errors, []);
+      await context.close();
+      for (const [opts, why] of [[{viewport: {width: 844, height: 390}, isMobile: true, hasTouch: true, reducedMotion: 'no-preference'}, 'A phone on its side'], [{viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, reducedMotion: 'reduce'}, 'A phone under Reduce Motion']]) {
+        const c = await browser.newContext(opts);
+        const p = await c.newPage();
+        await p.goto(base);
+        await p.waitForTimeout(200);
+        assert.equal(await p.locator('.hero').evaluate(h => h.classList.contains('is-stage')), false, `${why}: an ordinary opening`);
+        assert.equal(await sideways(p), false, `${why}: no sideways scroll`);
+        await c.close();
+      }
+    }
+    // Round 8 below the features (founder, 4 Dec 2026: "update this screen looks too plain and all
+    // the screen below it upgraded and updated using new updated colurs and better animation"). The
+    // numbers count up once and end on the real numbers, which stay in the page all along; the glass
+    // leans toward the mouse without taking the tiles' own styles (an appended glare once turned the
+    // lead tile's words dark); the slow motion runs only near the screen; the emergency numbers
+    // read at least 4.5:1 on the night tile (the live dark orange was 2.3:1).
+    {
+      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
+      const errors = [];
+      page.on('pageerror', e => errors.push(e.message));
+      await page.goto(base);
+      await page.evaluate(() => document.fonts.ready);
+      assert.equal(await page.locator('.calm-more').evaluate(c => c.classList.contains('is-lit')), false, 'The overview rests while it is far away');
+      const numbers = () => page.locator('.calm-stat strong').evaluateAll(s => s.map(e => [e.firstChild.data, e.textContent]));
+      // Just below the fold the numbers already read 0, so the real ones never show and jump back.
+      await page.evaluate(() => scrollTo({top: document.querySelector('.stat-strip').getBoundingClientRect().top + scrollY - innerHeight - 120, behavior: 'instant'}));
+      await page.waitForFunction(() => document.querySelectorAll('.stat-count').length === 4, null, {timeout: 3000});
+      await page.waitForTimeout(400);
+      assert.deepEqual(await page.locator('.stat-count').allTextContents(), ['0', '0', '0', '0'], 'Before they arrive the numbers wait at 0');
+      await page.locator('.stat-strip').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('.calm-stat strong.is-counting'), null, {timeout: 3000});
+      assert.deepEqual((await numbers()).map(n => n[0]), ['24', '30', '4', '3'], 'The real numbers stay in the page while they count');
+      assert.deepEqual(await page.locator('.stat-count').evaluateAll(c => c.map(e => e.getAttribute('aria-hidden'))), ['true', 'true', 'true', 'true'], 'Only the copies count, hidden from screen readers');
+      assert(await page.locator('.stat-count').evaluateAll(c => c.every(e => { const a = getComputedStyle(e), b = getComputedStyle(e.parentElement), r = e.getBoundingClientRect(), q = e.parentElement.getBoundingClientRect(); return a.fontSize === b.fontSize && a.fontWeight === b.fontWeight && Math.abs(r.top - q.top) < 1 && Math.abs(r.left - q.left) < 1; })), 'Each copy counts in the number\'s own size and place');
+      await page.waitForFunction(() => !document.querySelector('.stat-count, .calm-stat strong.is-counting'), null, {timeout: 6000});
+      assert.deepEqual(await numbers(), [['24', '24'], ['30', '30'], ['4', '4'], ['3', '3']], 'They count up to the real numbers');
+      assert(await page.locator('.calm-more').evaluate(c => c.classList.contains('is-lit')), 'Near the screen, the overview is lit');
+      const lead = page.locator('.calm-tile--lead');
+      const b = await lead.boundingBox();
+      await page.mouse.move(b.x + b.width * .85, b.y + b.height * .25, {steps: 4});
+      await page.waitForFunction(() => document.querySelector('.calm-tile--lead').classList.contains('is-tilt'), null, {timeout: 2000});
+      assert(parseFloat(await lead.evaluate(t => t.style.getPropertyValue('--ry'))) > 1, 'The glass leans toward the mouse');
+      assert.deepEqual(await page.locator('.calm-tiles > li').evaluateAll(ls => ls.map(l => { const s = getComputedStyle(l.querySelector(':scope > span:not(.fi)')); return [s.color, s.fontSize]; })),
+        [['rgb(255, 255, 255)', '16px'], ...Array(6).fill(['rgb(75, 65, 99)', '14px'])], 'The glare takes none of the tiles\' own styles');
+      await page.mouse.move(2, 2);
+      const lin = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
+      const lum = ([r, g, bl]) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(bl);
+      const link = (await page.locator('.t-sos a').first().evaluate(a => getComputedStyle(a).color)).match(/\d+/g).map(Number);
+      const night = [44, 24, 86]; // the lighter end of the night glass the tile is drawn in
+      const ratio = (lum(link) + .05) / (lum(night) + .05);
+      assert(ratio >= 4.5, `The emergency numbers read ${ratio.toFixed(1)}:1 on the night tile`);
+      await page.locator('.closing').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('.closing').classList.contains('is-lit'), null, {timeout: 3000});
+      assert.equal(await page.locator('.calm-more').evaluate(c => c.classList.contains('is-lit')), false, 'Far from the screen again, the overview rests');
+      assert.deepEqual(await page.locator('.closing-sky img').evaluateAll(is => is.map(i => i.alt)), ['', '', ''], 'The closing sky is decoration');
+      assert.equal(await sideways(page), false, 'No sideways scroll under the closing sky');
+      assert.deepEqual(errors, []);
+      await page.close();
+      // Under Reduce Motion none of it happens: the finished, still page.
+      const still = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
+      await still.goto(base);
+      await still.locator('.stat-strip').scrollIntoViewIfNeeded();
+      await still.waitForTimeout(600);
+      assert.deepEqual(await still.evaluate(() => [document.querySelectorAll('.is-lit, .stat-count, .calm-more .is-tiltable').length, [...document.querySelectorAll('.calm-stat strong')].map(s => s.textContent).join()]), [0, '24,30,4,3'], 'Under Reduce Motion the numbers simply stand there');
+      await still.close();
     }
     // The opening phone: the home screen scrolls inside it.
     for (const reducedMotion of ['reduce', 'no-preference']) {
@@ -430,7 +541,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await context.close();
       }
     }
-    console.log('PASS: functions section, full-screen opening, opening phone and orb mascot.');
+    console.log('PASS: functions section, full-screen opening and the dive into the phone, the lower page, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();

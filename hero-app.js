@@ -14,6 +14,15 @@
 //    fly through the arch and the clouds, the sky clears to the features' pastel
 //    morning and melts into their lavender (_hero-app.css). Anywhere else it writes
 //    --hp, the opening scrolled away, so the arch and the clouds come a little closer.
+// 3. The dive (founder, 4 Dec 2026: "the scrolling hero page should bring the phone up
+//    and centre it like the reference zooming into it unto it transparent goes into the
+//    next phase of the website"). While the stage holds, the phone rises to the middle
+//    of the screen and grows to most of its height (--h-rise, towards --rise-y and
+//    --rise-s, measured here), holds for a beat, then you dive into it (--h-dive): its
+//    screen clears to the sky behind it (--h-open) and the frame flies past you
+//    (--h-clear) as the sky turns to the features' morning. Phones and tablets whose
+//    screen holds the words and a third of the phone get the same held opening, with
+//    motion only: under Reduce Motion they keep the whole phone in view.
 //    Reduce Motion: nothing moves by itself. Also marks the hero .is-away off screen,
 //    which pauses its drifting sky.
 (() => {
@@ -60,6 +69,7 @@
   const bar = document.querySelector('.bar');
   const media = hero.querySelector('.hero-media');
   const phone = hero.querySelector('.hero-phone');
+  const stage = hero.querySelector('.hero-stage');
   const next = document.querySelector('#features .calm-track') || hero.nextElementSibling;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
@@ -73,18 +83,33 @@
   // The pastel morning's pictures load once the visitor starts down, or soon after the page.
   const going = () => { if (!went) { went = true; hero.classList.add('is-going'); } };
 
+  // Where the phone goes: the middle of the screen, 80% of its height and never wider
+  // than 92% of it. Layout positions only, so the scroll's own moves never feed back.
+  function aim() {
+    let y = 0;
+    for (let el = phone; el && el !== stage; el = el.offsetParent) y += el.offsetTop;
+    const h = phone.offsetHeight, H = stage.clientHeight;
+    const s = Math.max(1, Math.min(H * .8 / h, innerWidth * .92 / phone.offsetWidth));
+    hero.style.setProperty('--rise-y', `${Math.round(H / 2 - (y + h / 2))}px`);
+    hero.style.setProperty('--rise-s', s.toFixed(3));
+  }
+
   function setStage() {
     if (bar && bar.offsetHeight) root.style.setProperty('--bar-h', `${bar.offsetHeight}px`);
     // Keep whatever is on screen in place if the opening changes height above it.
     const past = hero.getBoundingClientRect().bottom <= 0 && next;
     const before = past ? next.getBoundingClientRect().top : 0;
     root.style.overflowAnchor = 'none';
-    hero.classList.toggle('is-screen', wide.matches);
-    if (wide.matches && !fits()) hero.classList.remove('is-screen');
+    // A desktop holds one screen with or without motion; a phone or tablet only with
+    // it, so under Reduce Motion the whole phone stays in view there.
+    const one = wide.matches || !reduce.matches;
+    hero.classList.toggle('is-screen', one);
+    if (one && !fits()) hero.classList.remove('is-screen');
     hero.classList.toggle('is-stage', hero.classList.contains('is-screen') && !reduce.matches);
     staged = hero.classList.contains('is-stage');
     root.classList.toggle('hero-staged', staged);
-    if (!staged) hero.classList.remove('is-faded', 'is-through', 'is-dusk', 'is-dawn', 'is-veiled');
+    if (staged) aim();
+    else hero.classList.remove('is-faded', 'is-through', 'is-dusk', 'is-dawn', 'is-veiled', 'is-rising', 'is-dived');
     if (past) {
       const shift = next.getBoundingClientRect().top - before;
       if (Math.abs(shift) > 1) scrollBy({top: shift, behavior: 'instant'});
@@ -116,6 +141,15 @@
       s.setProperty('--h-come', seg(p, .36, 1).toFixed(4));
       s.setProperty('--h-pin', smooth(seg(p, .42, .6)).toFixed(4));
       s.setProperty('--h-veil', smooth(seg(p, .74, .98)).toFixed(4));
+      // The phone: up to the middle (p .03 to .3), a beat, then the dive (.4 to .84),
+      // growing as d / (d - s) like the arch; its screen clears (.5 to .64), and the
+      // frame, by then reaching the edges of the screen, fades (.63 to .78).
+      s.setProperty('--h-rise', smooth(seg(p, .03, .3)).toFixed(4));
+      s.setProperty('--h-dive', (1 / (1 - .88 * smooth(seg(p, .4, .84)))).toFixed(4));
+      s.setProperty('--h-open', smooth(seg(p, .5, .64)).toFixed(4));
+      s.setProperty('--h-clear', smooth(seg(p, .63, .78)).toFixed(4));
+      hero.classList.toggle('is-rising', p > .02);
+      hero.classList.toggle('is-dived', p > .83);
       hero.classList.toggle('is-faded', p > .2);
       hero.classList.toggle('is-through', p > .365);
       hero.classList.toggle('is-dusk', p > .355);

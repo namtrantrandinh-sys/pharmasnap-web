@@ -20,7 +20,13 @@
    With motion it also adds .is-stage: the opening then holds
    the screen for a stretch of scrolling while the words step back, you fly through
    the arch and the clouds, the sky clears to the features' pastel morning and melts
-   into their lavender (custom properties --h-*, written per frame). */
+   into their lavender (custom properties --h-*, written per frame).
+   Round 8 (4 Dec 2026, "the scrolling hero page should bring the phone up and centre
+   it like the reference zooming into it unto it transparent goes into the next phase
+   of the website"): while the stage holds, the phone rises to the middle of the
+   screen, then you dive into it: its screen clears to the sky behind and the frame
+   flies past. Phones and tablets that hold the opening on one screen get the stage
+   too, with motion only. */
 
 :root { --bar-h: 70px; }
 @media (max-width: 734px) { :root { --bar-h: 68px; } }
@@ -239,6 +245,16 @@
   .hero.hero--app .hero-media { display: flex; justify-content: center; aspect-ratio: auto; padding: 6px 24px 40px; }
   .hero-phone { --hw: clamp(220px, 58vw, 300px); }
   .hero-scrim { background: radial-gradient(70% 30% at 50% 18%, #14073359 0%, #14073300 100%); }
+  /* One full screen on a phone or tablet (.is-screen, with motion only, when the screen
+     holds the words and a third of the phone): the phone rises from the bottom edge,
+     as on a desktop. 100vh is the screen with the browser's bars tucked away, so no
+     strip ever shows under the held stage. */
+  .hero.is-screen .hero-stage { display: grid; grid-template-rows: minmax(0, 1fr); height: 100vh; overflow: hidden; }
+  .hero.is-screen .hero-scene { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+  .hero.is-screen .wrap { padding-bottom: 0; }
+  .hero.hero--app.is-screen .hero-media { align-items: flex-start; min-height: 0; padding-bottom: 0; }
+  /* You fly through the arch where the words sit, near its crown. */
+  .hero.is-stage .hero-arch { transform-origin: 50% 13%; }
 }
 @media (max-width: 734px) {
   .hero.hero--app h1 { font-size: clamp(38px, 10.6vw, 64px); }
@@ -278,7 +294,8 @@
 
   /* ── The full-screen opening (.is-stage, desktop) ───────────────────────
      The section is a screen plus a stretch of scrolling; its stage stays put. */
-  .hero.hero--app.is-stage { height: calc(100vh + 160vh); height: calc(100svh + 160svh); }
+  .hero.hero--app.is-stage { height: calc(100vh + 180vh); height: calc(100svh + 180svh); }
+  @media (max-width: 1068px) { .hero.hero--app.is-stage { height: calc(100vh + 180vh); height: calc(100vh + 180svh); } }
   .hero.is-stage .hero-stage { position: sticky; top: 0; }
   .hero.is-stage .hero-pastel, .hero.is-stage .hero-veil { display: block; position: absolute; }
   .hero.is-stage :is(.hero-cloud, .hero-arch) { will-change: transform, translate, scale, opacity; }
@@ -289,10 +306,34 @@
   .hero.hero--app .hero-play:hover { translate: 0 -2px; }
   .hero.hero--app .hero-play-disc::after { content: none; }
 
-  /* 1. The words and the phone step back (--h-out). */
-  .hero.is-stage .hero-scene > .wrap, .hero.is-stage .hero-media { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * -7vh); }
+  /* 1. The words step back (--h-out). */
+  .hero.is-stage .hero-scene > .wrap { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * -7vh); }
   .hero.is-stage .hero-scrim { opacity: calc(1 - var(--h-out, 0)); }
   .hero.is-stage.is-faded :is(.hero-copy, .hero-app) { pointer-events: none; }
+
+  /* 1b. The phone rises to the middle of the screen and grows (--h-rise, towards
+     --rise-y and --rise-s, which hero-app.js measures), in front of the words as they
+     step back. After a beat you dive into it (--h-dive, from its centre): its screen
+     clears to the sky behind it (--h-open) and its frame flies past you (--h-clear).
+     The frame is drawn round the screen (a spread shadow, so it follows the corners),
+     not under it, so the cleared screen is a window onto the sky. Once it starts to
+     rise the phone takes no pointer or wheel, so the page scroll is never caught in
+     its own scrolling screen. */
+  .hero.is-stage .hero-media { position: relative; z-index: 3; }
+  .hero.is-stage .hero-phone {
+    background: none;
+    translate: 0 calc(var(--rise-y, 0px) * var(--h-rise, 0));
+    scale: calc((1 + (var(--rise-s, 1) - 1) * var(--h-rise, 0)) * var(--h-dive, 1));
+    opacity: calc(1 - var(--h-clear, 0));
+    will-change: translate, scale, opacity;
+  }
+  .hero.is-stage .hero-phone::before {
+    content: ""; position: absolute; inset: calc(var(--hw) * .03); border-radius: calc(var(--hw) * .148); pointer-events: none;
+    box-shadow: 0 0 0 calc(var(--hw) * .03 + 1px) #0F0C16, inset 0 0 0 1px #FFFFFF14;
+  }
+  .hero.is-stage :is(.hero-screen, .hero-screen-frame) { opacity: calc(1 - var(--h-open, 0)); }
+  .hero.is-stage.is-rising .hero-app { pointer-events: none; }
+  .hero.is-stage.is-dived .hero-media { visibility: hidden; }
 
   /* 2. You fly through the arch (--h-arch: its size as the camera nears it, from
      the vanishing point; --h-arch-gone once it is past) and on into the sunset:
