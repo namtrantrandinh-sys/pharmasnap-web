@@ -2,6 +2,8 @@
 // Reduce Motion: the finished list, nothing moves. Desktop: the cards hold still and come
 // in order as you scroll, tall screens with the heading, short ones without. Phones: a list.
 // Tabbing into a card brings it on show. The orb watches the mouse and rests behind the film.
+// The sky: our cloud layers load and fly towards you as you scroll (still under Reduce Motion).
+// Each card shows a phone screen (generic for now) rising out of the card's bottom edge.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -21,6 +23,14 @@ const server = http.createServer((req, res) => {
 const frames = page => page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
 const sideways = page => page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
 const orb = (page, prop) => page.locator('.mascot').evaluate((m, p) => m.style.getPropertyValue(p), prop);
+// The cloud layers' scroll-driven scale and translate, and whether their pictures arrived.
+const sky = page => page.locator('.calm-cloud').evaluateAll(ls => ls.map(l => ({scale: getComputedStyle(l).scale, translate: getComputedStyle(l).translate})));
+const skyLoaded = page => page.waitForFunction(() => [...document.querySelectorAll('.calm-cloud img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
+// The phone runs off the bottom of its card, and never past its sides.
+const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
+  const c = card.getBoundingClientRect(), p = card.querySelector('.calm-phone').getBoundingClientRect();
+  return {below: p.bottom > c.bottom + 20, inside: p.left >= c.left && p.right <= c.right && p.top >= c.top};
+});
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -36,6 +46,15 @@ const orb = (page, prop) => page.locator('.mascot').evaluate((m, p) => m.style.g
       await page.mouse.move(10, 400, {steps: 3});
       await page.waitForTimeout(200);
       assert.equal(await orb(page, '--mx'), '', 'The orb stays still under Reduce Motion');
+      // The sky stays put; every card has its phone screen, described for screen readers.
+      await page.locator('.calm-clouds').scrollIntoViewIfNeeded();
+      await skyLoaded(page);
+      assert.deepEqual(await sky(page), Array(4).fill({scale: 'none', translate: 'none'}), 'The clouds hold still under Reduce Motion');
+      const phones = await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => {
+        const img = c.querySelector('.calm-phone img');
+        return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
+      }));
+      assert.deepEqual(phones, Array(7).fill(true), 'Seven phone screens with alt text');
       await page.close();
     }
     // Desktop, motion on: one card at a time, in order, the deck holding still.
@@ -47,6 +66,18 @@ const orb = (page, prop) => page.locator('.mascot').evaluate((m, p) => m.style.g
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(200);
       assert(await page.locator('#features').evaluate((s, m) => s.classList.contains('is-pinned') && (m !== 'is-deck' || s.classList.contains('is-deck')), mode), `${mode} at ${width}x${height}`);
+      // Flying into the clouds: the near bank grows and the far layers lag as the sky passes.
+      const skyTop = await page.locator('.calm-clouds').evaluate(c => c.getBoundingClientRect().top + scrollY);
+      const skyTall = await page.locator('.calm-clouds').evaluate(c => c.offsetHeight);
+      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(skyTop - height * .8));
+      await skyLoaded(page);
+      await frames(page);
+      const before = await sky(page);
+      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(skyTop + skyTall * .6));
+      await frames(page);
+      const after = await sky(page);
+      assert(parseFloat(after[3].scale) > parseFloat(before[3].scale || 1) + .1, `The near clouds grow as you scroll at ${width}`);
+      assert.notEqual(after[1].translate, before[1].translate, `The far clouds lag behind at ${width}`);
       const top = await page.locator('.calm-track').evaluate(t => t.getBoundingClientRect().top + scrollY);
       const length = await page.locator('.calm-track').evaluate(t => t.offsetHeight);
       const seen = [], held = new Set();
@@ -62,6 +93,7 @@ const orb = (page, prop) => page.locator('.mascot').evaluate((m, p) => m.style.g
         assert.equal(await sideways(page), false, `No sideways scroll at ${width} (${y})`);
       }
       assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3, 4, 5, 6], `All seven cards, in order, at ${width}`);
+      assert.deepEqual(await phoneInCard(page, 'health-details'), {below: true, inside: true}, `The phone rises out of the card's bottom edge at ${width}`);
       assert.equal(held.size, 1, `The cards hold still while they change at ${width}`);
       // Keyboard: tabbing to a link in a card that is not on show brings that card on show.
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
@@ -81,6 +113,8 @@ const orb = (page, prop) => page.locator('.mascot').evaluate((m, p) => m.style.g
       await page.locator('#saved-chats').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector('#saved-chats').classList.contains('is-in'), null, {timeout: 3000});
       assert.equal(await sideways(page), false);
+      assert.deepEqual(await phoneInCard(page, 'saved-chats'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
+      await page.waitForFunction(() => { const i = document.querySelector('#saved-chats .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
       await page.close();
     }
     // The orb: its eyes follow the mouse, and it holds still while the film plays.

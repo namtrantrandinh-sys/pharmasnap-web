@@ -130,41 +130,14 @@
        heading and one card at a time on screens tall enough to hold a whole card,
        and the cards change as you scroll. -->
   <section class="service-stories calm" id="features" aria-labelledby="features-title">
+    <!-- The sky: four layers of cumulus we rendered for this page (seeded noise in a
+         small cloud renderer; not traced from any picture), over a sunset that
+         turns lavender. They come towards you as you scroll (_functions.css). -->
     <div class="calm-clouds" aria-hidden="true">
-      <svg class="calm-cloud calm-cloud--back" viewBox="0 0 1600 360" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <linearGradient id="calm-cl-back" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE3EA"/><stop offset=".6" stop-color="#E7C3E2"/><stop offset="1" stop-color="#B9A7E6"/></linearGradient>
-          <filter id="calm-soft" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
-        </defs>
-        <g fill="url(#calm-cl-back)" filter="url(#calm-soft)">
-          <circle cx="60" cy="250" r="90"/><circle cx="190" cy="210" r="110"/><circle cx="330" cy="240" r="95"/><circle cx="470" cy="200" r="120"/>
-          <circle cx="630" cy="235" r="100"/><circle cx="780" cy="190" r="125"/><circle cx="940" cy="230" r="105"/><circle cx="1090" cy="205" r="118"/>
-          <circle cx="1240" cy="240" r="98"/><circle cx="1390" cy="200" r="122"/><circle cx="1540" cy="235" r="104"/>
-          <rect x="0" y="250" width="1600" height="110"/>
-        </g>
-      </svg>
-      <svg class="calm-cloud calm-cloud--mid" viewBox="0 0 1600 360" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <linearGradient id="calm-cl-mid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F3E2F1"/><stop offset="1" stop-color="#A9A5E6"/></linearGradient>
-        </defs>
-        <g fill="url(#calm-cl-mid)" filter="url(#calm-soft)">
-          <circle cx="-20" cy="290" r="100"/><circle cx="120" cy="250" r="120"/><circle cx="280" cy="285" r="95"/><circle cx="420" cy="240" r="135"/>
-          <circle cx="600" cy="290" r="105"/><circle cx="760" cy="260" r="115"/><circle cx="930" cy="295" r="100"/><circle cx="1080" cy="245" r="138"/>
-          <circle cx="1260" cy="285" r="108"/><circle cx="1420" cy="250" r="125"/><circle cx="1590" cy="290" r="100"/>
-          <rect x="0" y="290" width="1600" height="70"/>
-        </g>
-      </svg>
-      <svg class="calm-cloud calm-cloud--front" viewBox="0 0 1600 360" preserveAspectRatio="none" focusable="false">
-        <defs>
-          <linearGradient id="calm-cl-front" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#E9E3FA"/><stop offset="1" stop-color="#8587D9"/></linearGradient>
-        </defs>
-        <g fill="url(#calm-cl-front)" filter="url(#calm-soft)">
-          <circle cx="40" cy="330" r="110"/><circle cx="230" cy="300" r="125"/><circle cx="410" cy="335" r="100"/><circle cx="560" cy="310" r="120"/>
-          <circle cx="740" cy="340" r="110"/><circle cx="900" cy="305" r="130"/><circle cx="1080" cy="335" r="105"/><circle cx="1240" cy="300" r="128"/>
-          <circle cx="1420" cy="330" r="112"/><circle cx="1600" cy="305" r="120"/>
-          <rect x="0" y="330" width="1600" height="30"/>
-        </g>
-      </svg>
+      <picture class="calm-cloud calm-cloud--sky"><source media="(max-width: 734px)" srcset="/img/clouds/sky-m-550.webp"><img src="/img/clouds/sky-1200.webp" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--far"><source media="(max-width: 734px)" srcset="/img/clouds/far-m-1100.webp"><img src="/img/clouds/far-2400.webp" srcset="/img/clouds/far-1200.webp 1200w, /img/clouds/far-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--mid"><source media="(max-width: 734px)" srcset="/img/clouds/mid-m-1100.webp"><img src="/img/clouds/mid-2400.webp" srcset="/img/clouds/mid-1200.webp 1200w, /img/clouds/mid-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
+      <picture class="calm-cloud calm-cloud--near"><source media="(max-width: 734px)" srcset="/img/clouds/near-m-1100.webp"><img src="/img/clouds/near-2400.webp" srcset="/img/clouds/near-1200.webp 1200w, /img/clouds/near-2400.webp 2400w" sizes="112vw" width="2400" height="1300" alt="" loading="lazy" decoding="async"></picture>
     </div>
     <div class="calm-track">
       <div class="calm-stage">
@@ -175,9 +148,7 @@
         </div>
         <div class="calm-deck">
           <article class="service-card" id="voice-questions">
-            <div class="service-art">
-              <img src="/img/features/02-talk-960.webp" srcset="/img/features/02-talk-480.webp 480w, /img/features/02-talk-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of the listening PharmaSNAP sphere with flowing sound ribbons and speech bubbles.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/01-talk-660.webp" srcset="/img/screens/01-talk-330.webp 330w, /img/screens/01-talk-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: “What would you like to understand?” above the sphere and a box to type or speak a question."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Voice and text</span><span class="calm-count" aria-hidden="true">01 / 07</span></p>
               <h3>Talk to AI about your medicines.</h3>
@@ -188,9 +159,7 @@
             </div>
           </article>
           <article class="service-card" id="ingredients">
-            <div class="service-art">
-              <img src="/img/features/03-ingredients-960.webp" srcset="/img/features/03-ingredients-480.webp 480w, /img/features/03-ingredients-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of a magnifying glass over a medicine leaflet, watched by the curious PharmaSNAP sphere.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/02-ingredients-660.webp" srcset="/img/screens/02-ingredients-330.webp 330w, /img/screens/02-ingredients-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: gluten and lactose chosen for a vitamin D capsule, with a button to check both concerns."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Allergen check</span><span class="calm-count" aria-hidden="true">02 / 07</span></p>
               <h3>Check medicine ingredients and allergens.</h3>
@@ -207,9 +176,7 @@
                privacy.html promises. Pharmacies with no online listing are left out.
                Every sentence of the 6 Nov card is still here, word for word. -->
           <article class="service-card" id="nearby-products">
-            <div class="service-art">
-              <img src="/img/features/04-nearby-960.webp" srcset="/img/features/04-nearby-480.webp 480w, /img/features/04-nearby-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustrated neighbourhood with a pharmacy and the PharmaSNAP sphere inside a location pin. This is not a live map.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/03-find-it-660.webp" srcset="/img/screens/03-find-it-330.webp 330w, /img/screens/03-find-it-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: a map of pharmacies near you and their listed online prices, cheapest first."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Price compare</span><span class="calm-count" aria-hidden="true">03 / 07</span></p>
               <h3>Check availability and compare prices at nearby pharmacies.</h3>
@@ -220,9 +187,7 @@
             </div>
           </article>
           <article class="service-card" id="medicine-reminders">
-            <div class="service-art">
-              <img src="/img/features/05-reminders-960.webp" srcset="/img/features/05-reminders-480.webp 480w, /img/features/05-reminders-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an ivory alarm clock, medicine packaging and the cheeky PharmaSNAP sphere winking above a bell.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/04-reminder-660.webp" srcset="/img/screens/04-reminder-330.webp 330w, /img/screens/04-reminder-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI reminder at 8:00 am for a vitamin D capsule, with Taken and Not now buttons."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Reminders</span><span class="calm-count" aria-hidden="true">04 / 07</span></p>
               <h3>Set reminders to take your medicine.</h3>
@@ -232,9 +197,7 @@
             </div>
           </article>
           <article class="service-card" id="save-medicines">
-            <div class="service-art">
-              <img src="/img/features/06-cabinet-960.webp" srcset="/img/features/06-cabinet-480.webp 480w, /img/features/06-cabinet-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an organised medicine cabinet, a dose-record checklist and the PharmaSNAP sphere peeking from a shelf.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/05-my-medicine-660.webp" srcset="/img/screens/05-my-medicine-330.webp 330w, /img/screens/05-my-medicine-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of My medicines in PharmaSNAP AI: three saved medicines, each with its status, and a button to add one."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Cabinet</span><span class="calm-count" aria-hidden="true">05 / 07</span></p>
               <h3>Save your medicines.<br>Keep track of doses.</h3>
@@ -244,9 +207,7 @@
             </div>
           </article>
           <article class="service-card" id="saved-chats">
-            <div class="service-art">
-              <img src="/img/features/08-saved-chats-960.webp" srcset="/img/features/08-saved-chats-480.webp 480w, /img/features/08-saved-chats-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of conversation shapes organised in an ivory archive tray, with the PharmaSNAP sphere looking on.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/06-saved-chats-660.webp" srcset="/img/screens/06-saved-chats-330.webp 330w, /img/screens/06-saved-chats-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of Saved chats in PharmaSNAP AI: past questions listed by date, with a search box."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Saved chats</span><span class="calm-count" aria-hidden="true">06 / 07</span></p>
               <h3>Return to your saved chats.</h3>
@@ -256,9 +217,7 @@
             </div>
           </article>
           <article class="service-card" id="health-details">
-            <div class="service-art">
-              <img src="/img/features/10-health-details-960.webp" srcset="/img/features/10-health-details-480.webp 480w, /img/features/10-health-details-960.webp 960w" sizes="(max-width: 899px) calc(100vw - 72px), 480px" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of an ivory health organiser with turquoise dividers, abstract cards, a medicine bottle and the attentive PharmaSNAP sphere. No personal records are shown.">
-            </div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/screens/07-my-health-660.webp" srcset="/img/screens/07-my-health-330.webp 330w, /img/screens/07-my-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of My health in PharmaSNAP AI: an allergy, a condition and two current medicines that it checks first."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Health details</span><span class="calm-count" aria-hidden="true">07 / 07</span></p>
               <h3>Keep your health details together.</h3>

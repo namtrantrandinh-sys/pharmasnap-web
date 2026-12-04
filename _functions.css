@@ -39,17 +39,20 @@
   font-family: var(--calm-font); letter-spacing: -.012em;
 }
 
-/* ── The sky: a sunset cloud bank that dissolves into the lavender stage ───── */
+/* ── The sky: a sunset full of cumulus that dissolves into the lavender stage ──
+   Four layers we rendered for this page (img/clouds: wisps, far, middle, near;
+   seeded noise in a small volumetric cloud renderer, not traced from any
+   picture). Portrait versions for phones. The layers are one screen tall and
+   anchored to the bottom, so the near bank always meets the lavender. */
 .calm-clouds {
-  position: relative; z-index: 0; height: clamp(280px, 48vh, 540px); overflow: clip;
-  background: linear-gradient(180deg, #EE6A1C 0%, #F48848 16%, #F4A583 33%, #E9A8C5 53%, #BBA3E0 76%, #8587D9 100%);
+  position: relative; z-index: 0; overflow: clip;
+  height: clamp(560px, 100vh, 1040px); height: clamp(560px, 100svh, 1040px);
+  background: linear-gradient(180deg, #EE6A1C 0%, #F08A4B 5%, #F6B49A 14%, #F2C0D2 27%, #C7C9F2 40%, #A6CBF0 54%, #A9B4EC 72%, #8587D9 100%);
 }
-.calm-cloud { position: absolute; left: -6%; width: 112%; display: block; pointer-events: none; }
-.calm-cloud--back { bottom: 30%; height: 44%; opacity: .9; }
-.calm-cloud--mid { bottom: 9%; height: 54%; }
-.calm-cloud--front { bottom: -3%; height: 58%; }
-/* The cloud band dissolves into the lavender sky below it: no seam. */
-.calm-clouds::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 48%; background: linear-gradient(#8587D900, #8587D92E 30%, #8587D999 62%, #8587D9E6 82%, #8587D9 96%); pointer-events: none; }
+.calm-cloud { position: absolute; top: 0; bottom: 0; left: -3%; right: -3%; display: block; pointer-events: none; transform-origin: 50% 100%; }
+.calm-cloud img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+/* The cloud bank dissolves into the lavender sky below it: no seam. */
+.calm-clouds::after { content: ""; position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 38%; background: linear-gradient(#8587D900, #8587D926 22%, #8587D980 50%, #8587D9D9 76%, #8587D9 100%); pointer-events: none; }
 
 .calm-track { position: relative; }
 .calm-stage { position: relative; padding: clamp(28px, 5vh, 64px) 0 clamp(48px, 8vh, 96px); }
@@ -82,15 +85,35 @@
 /* ── The cards ─────────────────────────────────────────────────────────── */
 .calm-deck { position: relative; z-index: 1; display: grid; gap: 22px; width: min(1040px, calc(100% - 40px)); margin: calc(clamp(20px, 3.6vh, 48px) * var(--calm-fit, 1)) auto 0; }
 #features .service-card {
+  --pad: clamp(18px, 2.2vw, 26px);
   display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: clamp(20px, 2.8vw, 40px);
-  min-width: 0; margin: 0; padding: clamp(18px, 2.2vw, 26px); overflow: hidden;
+  min-width: 0; margin: 0; padding: var(--pad); overflow: hidden;
   background: var(--calm-card); color: var(--calm-ink);
   border: 0; border-radius: 26px; box-shadow: var(--calm-glow);
   animation: none; view-timeline: none;
 }
 #features .service-copy { display: flex; flex-direction: column; min-width: 0; padding: 6px 4px 4px 6px; }
-#features .service-art { position: relative; align-self: start; overflow: hidden; border-radius: 18px; background: #FC7918; box-shadow: 0 24px 40px -30px #23268A99; }
-#features .service-art > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; animation: none; }
+/* The picture, as in the reference: a phone with one simple screen, rising out
+   of the card's bottom edge (the card cuts it off). The screens in img/screens
+   are generic stand-ins until the new app screens are ready (founder, 4 Dec
+   2026): replace those files, same names and size, to swap them. */
+#features .service-art {
+  position: relative; min-width: 0; min-height: 0; overflow: hidden; align-self: stretch;
+  margin: 0 0 calc(-1 * var(--pad)); border-radius: 0; background: none; box-shadow: none;
+}
+.calm-phone {
+  --pw: clamp(236px, 21vw, 296px);
+  position: absolute; left: 50%; top: 4px; width: var(--pw); translate: -50% 0;
+  padding: calc(var(--pw) * .026); border-radius: calc(var(--pw) * .165);
+  background: linear-gradient(160deg, #FFFFFF 10%, #E7E9FA 90%);
+  box-shadow: 0 0 0 1px #D4D7F3, 0 34px 60px -30px #23268A8C, inset 0 1px 1px #FFFFFF;
+}
+.calm-phone img { display: block; width: 100%; height: auto; border-radius: calc(var(--pw) * .14); background: #FBFAFF; }
+/* The Dynamic Island, drawn over every screen so they all match. */
+.calm-phone::after {
+  content: ""; position: absolute; left: 50%; top: calc(var(--pw) * .052); translate: -50% 0;
+  width: calc(var(--pw) * .295); height: calc(var(--pw) * .087); border-radius: 99px; background: #0B0A12;
+}
 /* #features in front: the old ".service-copy p" rule would otherwise win. */
 #features .calm-eyebrow {
   display: flex; justify-content: space-between; gap: 12px; margin: 0 0 auto;
@@ -157,27 +180,29 @@
   background: var(--calm-card); color: var(--calm-ink2); font-size: 15px; line-height: 1.55; box-shadow: var(--calm-glow);
 }
 
-/* Two columns, as in the reference: the words on the left, the picture on the
-   right, filling its side of the card however tall the words are. */
+/* Two columns, as in the reference: the words on the left, the phone on the
+   right, as tall as the words; the card is never so short that the phone shows
+   less than its top half. */
 @media (min-width: 900px) {
+  #features .service-card { min-height: 380px; }
   #features .service-copy { grid-column: 1; grid-row: 1; }
-  #features .service-art { grid-column: 2; grid-row: 1; align-self: stretch; display: grid; }
-  #features .service-art > img { height: 100%; }
+  #features .service-art { grid-column: 2; grid-row: 1; }
 }
 @media (max-width: 1068px) {
   #features .stat-strip, .calm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-/* One column: the picture above the words. */
+/* One column: the words, then the phone rising out of the card's bottom edge. */
 @media (max-width: 899px) {
   .calm-deck { width: calc(100% - 32px); }
-  #features .service-card { grid-template-columns: minmax(0, 1fr); gap: 4px; padding: 12px; border-radius: 22px; }
-  #features .service-art { order: -1; border-radius: 14px; }
+  #features .service-card { --pad: 12px; grid-template-columns: minmax(0, 1fr); gap: 4px; border-radius: 22px; }
+  #features .service-art { order: 1; height: clamp(250px, 62vw, 330px); margin: 10px calc(-1 * var(--pad)) calc(-1 * var(--pad)); }
+  .calm-phone { --pw: clamp(210px, 58vw, 260px); top: 0; }
   #features .service-copy { padding: 12px 8px 8px; }
   #features .calm-eyebrow { margin: 0; }
   #features .service-copy h3 { margin: 14px 0 8px; }
 }
 @media (max-width: 734px) {
-  .calm-clouds { height: clamp(220px, 36vh, 340px); }
+  .calm-clouds { height: clamp(440px, 82vh, 720px); height: clamp(440px, 82svh, 720px); }
   .calm-head { width: calc(100% - 32px); }
   #features.calm h2 { font-size: clamp(38px, 10.6vw, 56px); letter-spacing: -.045em; }
   .calm-sub { font-size: 24px; }
@@ -197,12 +222,17 @@
 
 /* ══ MOTION (optional; everything above is the finished page) ══════════════ */
 @media (prefers-reduced-motion: no-preference) {
-  /* The sky drifts. functions.js writes --calm-c (the cloud band passing, 0 to 1)
-     and --calm-p (cards scrolled), so the clouds rise and the light moves on. */
-  .calm-cloud--back { animation: calm-drift 80s linear infinite alternate; translate: 0 calc(var(--calm-c, 0) * 36px); }
-  .calm-cloud--mid { animation: calm-drift 62s linear -20s infinite alternate-reverse; translate: 0 calc(var(--calm-c, 0) * -48px); }
-  .calm-cloud--front { animation: calm-drift 46s linear -9s infinite alternate; translate: 0 calc(var(--calm-c, 0) * -120px); }
-  @keyframes calm-drift { from { transform: translateX(-2.6%); } to { transform: translateX(2.6%); } }
+  /* The clouds come towards you as you scroll down into them, as in the
+     reference. functions.js writes --calm-c (the sky passing, 0 to 1): the far
+     layers lag behind, the near bank grows and rises, so you fly into it. Each
+     layer also drifts a little on its own. --calm-p (cards scrolled) moves the
+     light on the stage below. */
+  #features.calm.is-near .calm-cloud { will-change: transform, translate, scale; }
+  .calm-cloud--sky { translate: 0 calc(var(--calm-c, 0) * 24%); animation: calm-drift 110s linear infinite alternate; }
+  .calm-cloud--far { translate: 0 calc(var(--calm-c, 0) * 16%); scale: calc(1 + var(--calm-c, 0) * .06); animation: calm-drift 84s linear -30s infinite alternate-reverse; }
+  .calm-cloud--mid { translate: 0 calc(var(--calm-c, 0) * 7%); scale: calc(1 + var(--calm-c, 0) * .16); animation: calm-drift 64s linear -12s infinite alternate; }
+  .calm-cloud--near { translate: 0 calc(var(--calm-c, 0) * -5%); scale: calc(1 + var(--calm-c, 0) * .32); animation: calm-drift 50s linear -20s infinite alternate-reverse; }
+  @keyframes calm-drift { from { transform: translateX(-1.4%); } to { transform: translateX(1.4%); } }
   .calm-puff { will-change: transform; animation: calm-float 26s ease-in-out infinite alternate; translate: 0 calc(var(--calm-p, 0) * -2.4vh); }
   .calm-puff--b { animation-duration: 33s; animation-delay: -9s; translate: 0 calc(var(--calm-p, 0) * -4vh); }
   .calm-puff--c { animation-duration: 29s; animation-delay: -4s; translate: calc(var(--calm-p, 0) * -1.6vw) calc(var(--calm-p, 0) * -3vh); }
