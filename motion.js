@@ -141,12 +141,19 @@
         tx = .5 + .3 * Math.sin(t * .5); ty = .5 + .22 * Math.sin(t * .83 + 1);
       }
       x += (tx - x) * .12; y += (ty - y) * .12;
-      const w = img.clientWidth, h = img.clientHeight, size = lens.offsetWidth;
+      if (!sized) measure();
       lens.style.translate = `${x * w - size / 2}px ${y * h - size / 2}px`;
-      lens.style.backgroundSize = `${w * ZOOM}px ${h * ZOOM}px`;
+      const bs = `${w * ZOOM}px ${h * ZOOM}px`;
+      if (bs !== bsWas) lens.style.backgroundSize = bsWas = bs;
       lens.style.backgroundPosition = `${size / 2 - x * w * ZOOM}px ${size / 2 - y * h * ZOOM}px`;
       raf = requestAnimationFrame(frame);
     };
+    /* Sizes come from a ResizeObserver (read after layout, free), not from every frame:
+       read there, between other scripts' writes, they made the browser lay the page out
+       again each frame (site scroll fix, 7 Dec 2026). */
+    let w = 0, h = 0, size = 0, sized = false, bsWas = '';
+    const measure = () => { w = img.clientWidth; h = img.clientHeight; size = lens.offsetWidth; sized = 'ResizeObserver' in window; };
+    if ('ResizeObserver' in window) { const ro = new ResizeObserver(measure); ro.observe(img); ro.observe(lens); }
     const run = () => { if (shown && !filmOpen && !raf) raf = requestAnimationFrame(frame); };
     resync.add(run);
     watch(host, v => { shown = v; host.classList.toggle('is-lens', v); run(); }, 0.15);

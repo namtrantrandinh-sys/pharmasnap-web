@@ -101,11 +101,12 @@
   content: ""; position: absolute; z-index: 2; left: 50%; top: calc(var(--hw) * .055); translate: -50% 0;
   width: calc(var(--hw) * .295); height: calc(var(--hw) * .087); border-radius: 99px; background: #05040A;
 }
-/* The screen scrolls: a tall picture of the home screen inside a 402 x 874 window. */
+/* The screen: the real Home of build 105 in a 402 x 874 window (7 Dec 2026). It no
+   longer scrolls, so a swipe on the phone always moves the page. */
 .hero-screen {
-  position: relative; display: block; aspect-ratio: 402 / 874; overflow-x: hidden; overflow-y: auto;
+  position: relative; display: block; aspect-ratio: 402 / 874; overflow: hidden;
   border-radius: calc(var(--hw) * .148); background: #FBFAFF;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
 }
 .hero-screen::-webkit-scrollbar { display: none; }
 .hero-screen img { display: block; width: 100%; height: auto; }
@@ -115,20 +116,17 @@
    141 x 214.4 pt (generic.html .orbslot), so it scrolls with the screen. The app's own orb
    at 1152 px, so it stays sharp as the dive flies into it; the eyes are drawn, as on the
    site's other orbs. aria-hidden: the picture's description names it. */
+/* 7 Dec 2026: laid exactly over the orb in the real Home picture (its centre 200.8 x
+   272.7 pt, the sphere 71 pt, 59% of the 120 pt box), with the app's own eyes: dark
+   upright pills 5.8 x 10.2 pt, 8.7 pt either side of the centre, 1.7 pt above it. */
 .hero-orb {
-  position: absolute; left: calc(141 / 402 * 100%); top: calc(214.4 / 874 * 100%);
+  position: absolute; left: calc(140.83 / 402 * 100%); top: calc(212.67 / 874 * 100%);
   width: calc(120 / 402 * 100%); aspect-ratio: 1; pointer-events: none;
   background: url("/img/orb-hd.webp") center / contain no-repeat;
 }
-.hero-orb i { position: absolute; top: 44%; width: 6.6%; height: 10.5%; border-radius: 50%; background: radial-gradient(circle at 64% 26%, #fff 0 20%, #fff0 22%), #24120A; }
-.hero-orb i:first-child { left: 39%; }
-.hero-orb i:last-child { right: 39%; }
-.hero-screen:focus-visible { outline: 3px solid #fff; outline-offset: calc(var(--hw) * .03 + 3px); }
-/* Status bar and tab bar stay put while the home screen moves under them. */
-.hero-screen-frame {
-  position: absolute; z-index: 1; left: calc(var(--hw) * .03); top: calc(var(--hw) * .03);
-  width: calc(100% - var(--hw) * .06); height: auto; border-radius: calc(var(--hw) * .148); pointer-events: none;
-}
+.hero-orb i { position: absolute; top: 44.36%; width: 4.83%; height: 8.5%; border-radius: 99px; background: #1F1714; }
+.hero-orb i:first-child { left: 40.36%; }
+.hero-orb i:last-child { right: 40.36%; }
 
 /* ── The film: a liquid glass button beside the App Store badge ──────────────
    The badge is Apple's artwork and stays as it is; this button matches its height.
@@ -356,6 +354,10 @@
     opacity: calc(1 - var(--h-clear, 0));
     will-change: opacity;
   }
+  /* Its soft shadow and orange glow fade as the dive starts (7 Dec 2026): grown up to 30
+     times with the phone, their blur was redrawn every frame. */
+  .hero.is-stage .hero-phone { transition: box-shadow .35s ease; }
+  .hero.is-stage.is-through .hero-phone { box-shadow: inset 0 0 0 1px #FFFFFF2E; }
   .hero.is-stage .hero-phone::before {
     content: ""; position: absolute; inset: calc(var(--hw) * .03); border-radius: calc(var(--hw) * .148); pointer-events: none;
     box-shadow: 0 0 0 calc(var(--hw) * .03 + 1px) #0F0C16, inset 0 0 0 1px #FFFFFF14;
@@ -363,7 +365,7 @@
   /* The screen clears to the sky around the orb, which stays; it closes its eyes as it
      fills the screen, then they fade (--h-blink: shut by .5, gone by 1), and you pass
      through it as the phone fades (--h-clear). */
-  .hero.is-stage :is(.hero-screen > img, .hero-screen-frame) { opacity: calc(1 - var(--h-open, 0)); }
+  .hero.is-stage .hero-screen > img { opacity: calc(1 - var(--h-open, 0)); }
   .hero.is-stage .hero-screen { background-color: rgb(251 250 255 / calc(1 - var(--h-open, 0))); }
   .hero.is-stage.is-rising .hero-orb i { animation: none; scale: 1 calc(1 - .9 * min(1, 2 * var(--h-blink, 0))); opacity: calc(2 - 2 * var(--h-blink, 0)); }
   .hero.is-stage.is-rising .hero-app { pointer-events: none; }

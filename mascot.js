@@ -138,14 +138,21 @@
     addEventListener('touchend', up, {capture: true, passive: true});
   }
 
-  /* Scrolling with the pointer still: a glance up or down, then back. */
-  addEventListener('scroll', () => {
-    const dy = scrollY - lastY;
-    lastY = scrollY;
+  /* Scrolling with the pointer still: a glance up or down, then back. The scroll
+     position is read with the other scripts' reads (frame.js), not in the scroll
+     event: read there, it made the browser restyle the page in the middle of the
+     frame (site scroll fix, 7 Dec 2026). */
+  let dy = 0;
+  const readScroll = () => { dy = scrollY - lastY; lastY = scrollY; };
+  const glanceNow = () => {
     if (!awake() || now() - moved < QUIET || Math.abs(dy) < 2) return;
     look(tx * .4, dy > 0 ? .85 : -.75);
     clearTimeout(glance);
     glance = setTimeout(() => look(0, .15), 750);
+  };
+  const nextFrame = window.pharmaFrame || ((r, w) => requestAnimationFrame(() => { r(); w(); }));
+  addEventListener('scroll', () => {
+    if (awake() && now() - moved >= QUIET) nextFrame(readScroll, glanceNow);
   }, {passive: true});
 
   const lookAround = () => {

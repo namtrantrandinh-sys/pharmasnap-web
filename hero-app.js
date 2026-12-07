@@ -1,10 +1,6 @@
-// The opening (founder, 4 Dec 2026). Two jobs.
-// 1. The phone ("the opening hero screen should show the app scrollable"): the home
-//    screen inside it scrolls gently on its own, a flick at a time like someone
-//    showing you around, and goes back to the top at the end. Hover, touch, wheel,
-//    keys or keyboard focus hand it to the visitor; the page carries on scrolling
-//    past either end of it. It rests while the phone is off screen, the tab is
-//    hidden, the film plays or the opening is scrolling away.
+// The opening (founder, 4 Dec 2026).
+// 1. (Until 7 Dec 2026 the phone's home screen, a tall drawing, scrolled on its own.
+//    It is now the real Home screen, one screen tall; see the note below.)
 // 2. The arch and the sky ("Do the entry to heavenly arches and calming with the
 //    phone and minialistic titles at the front", and the scroll that "stays as one
 //    full screen"). On a desktop whose screen holds the words and enough of the phone,
@@ -31,6 +27,14 @@
 //    motion only: under Reduce Motion they keep the whole phone in view.
 //    Reduce Motion: nothing moves by itself. Also marks the hero .is-away off screen,
 //    which pauses its drifting sky.
+// Site scroll fix (founder, 7 Dec 2026: "the website app needs to update to the update
+//    app screen. update the scrolling it's lagging and bugging as well and when it scrolls
+//    it's suppose to zoom into the orb orange mascot and the phone become transparent").
+//    The phone now shows the real Home screen of build 105, one screen tall, so it no
+//    longer scrolls on its own (job 1 is gone) and never catches a swipe meant for the
+//    page. Each frame reads the opening's place once (frame.js, pharmaFrame) and writes
+//    each value only to the layer that uses it, and only when it changed: written on the
+//    whole opening, every value made the browser restyle everything inside it.
 (() => {
   const hero = document.querySelector('.hero--app');
   const screen = hero && hero.querySelector('.hero-screen');
@@ -40,37 +44,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1069px)');
   let staged = false, p = 0;
-
-  /* ── 1. The phone ─────────────────────────────────────────────────────── */
-  const STEP = .42;     // of the screen's height per flick
-  const PAUSE = 2600;   // ms between flicks
-  const FIRST = 2400;   // ms before the first one, after the opening settles
-  const HANDS_OFF = 6000; // ms of rest after the visitor touches it
-  let seen = false, held = false, restUntil = 0, timer = 0;
-
-  const resting = () => reduce.matches || !seen || held || document.hidden ||
-    root.classList.contains('is-promo') || (staged && p > .04) || performance.now() < restUntil;
-  const later = ms => { clearTimeout(timer); timer = setTimeout(step, ms); };
-
-  function step() {
-    if (resting()) return later(900);
-    const max = screen.scrollHeight - screen.clientHeight;
-    if (max < 8) return later(PAUSE);
-    const at = screen.scrollTop;
-    const top = at >= max - 4 ? 0 : Math.min(max, Math.round(at + screen.clientHeight * STEP));
-    screen.scrollTo({top, behavior: 'smooth'});
-    later(top === 0 ? PAUSE + 1600 : top >= max ? PAUSE + 1800 : PAUSE);
-  }
-
-  new IntersectionObserver(([entry]) => { seen = entry.isIntersecting; }, {threshold: .3}).observe(screen);
-
-  const handOver = () => { restUntil = performance.now() + HANDS_OFF; };
-  for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) screen.addEventListener(type, handOver, {passive: true});
-  screen.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') held = true; });
-  screen.addEventListener('pointerleave', () => { if (held) { held = false; restUntil = performance.now() + 1500; } });
-  screen.addEventListener('focus', () => { if (screen.matches(':focus-visible')) held = true; });
-  screen.addEventListener('blur', () => { held = false; });
-  later(FIRST);
+  const nextFrame = window.pharmaFrame || ((read, write) => requestAnimationFrame(() => { read(); write(); }));
 
   /* ── 2. The sky ───────────────────────────────────────────────────────── */
   const bar = document.querySelector('.bar');
@@ -81,7 +55,20 @@
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
   const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
   const smooth = t => t * t * (3 - 2 * t);
-  let raf = 0, last = -1, near = true, went = false, homing = false, diveK = .88;
+  let queued = false, last = -1, near = true, went = false, diveK = .88, box = null;
+  // Each value goes only to the layer that uses it (custom properties are inherited, so
+  // one written on the opening restyles everything inside it), and only when it changed.
+  const clouds = hero.querySelector('.hero-clouds');
+  const pastel = hero.querySelector('.hero-pastel');
+  const veil = hero.querySelector('.hero-veil');
+  const words = [hero.querySelector('.hero-scene > .wrap'), hero.querySelector('.hero-scrim')].filter(Boolean);
+  const written = new Map();
+  const put = (els, name, value) => {
+    const text = value.toFixed(4);
+    if (written.get(name) === text) return;
+    written.set(name, text);
+    for (const el of els) if (el) el.style.setProperty(name, text);
+  };
 
   // One screen holds the words with at least a third of the phone showing above its
   // bottom edge. Layout sizes only: the opening's own entrance moves are transforms.
@@ -137,43 +124,40 @@
     kick();
   }
 
+  const read = () => { box = hero.getBoundingClientRect(); };
   function frame() {
-    raf = 0;
-    const r = hero.getBoundingClientRect();
-    const s = hero.style;
+    queued = false;
+    const r = box;
+    if (!r) return;
     if (staged) {
       const run = r.height - innerHeight;
       const q = run > 0 ? clamp(-r.top / run, 0, 1) : 0;
       if (q === last) return;
       last = p = q;
-      s.setProperty('--h-out', smooth(seg(p, .02, .22)).toFixed(4));
+      put(words, '--h-out', smooth(seg(p, .02, .22)));
       // The arch: a picture of something at distance d seen from d - s is d / (d - s)
       // times larger, so it swells slowly, then fast as you reach it.
-      s.setProperty('--h-arch', (1 / (1 - .62 * smooth(seg(p, .03, .36)))).toFixed(4));
-      s.setProperty('--h-arch-gone', smooth(seg(p, .24, .36)).toFixed(4));
-      s.setProperty('--h-zoom', (seg(p, 0, .7) ** 1.5).toFixed(4));
-      s.setProperty('--h-near', smooth(seg(p, .12, .32)).toFixed(4));
-      s.setProperty('--h-mid', smooth(seg(p, .32, .56)).toFixed(4));
-      s.setProperty('--h-far', smooth(seg(p, .44, .64)).toFixed(4));
-      s.setProperty('--h-dusk', smooth(seg(p, .36, .62)).toFixed(4));
-      s.setProperty('--h-come', seg(p, .36, 1).toFixed(4));
-      s.setProperty('--h-pin', smooth(seg(p, .42, .6)).toFixed(4));
-      s.setProperty('--h-veil', smooth(seg(p, .74, .98)).toFixed(4));
-      // The phone: up to the middle (p .03 to .3), its home screen gliding back to the top
-      // for the orb; a beat; the orb comes to the middle (.37 to .5) as the dive starts
+      put([clouds], '--h-arch', 1 / (1 - .62 * smooth(seg(p, .03, .36))));
+      put([clouds], '--h-arch-gone', smooth(seg(p, .24, .36)));
+      put([clouds], '--h-zoom', seg(p, 0, .7) ** 1.5);
+      put([clouds], '--h-near', smooth(seg(p, .12, .32)));
+      put([clouds], '--h-mid', smooth(seg(p, .32, .56)));
+      put([clouds], '--h-far', smooth(seg(p, .44, .64)));
+      put([pastel], '--h-dusk', smooth(seg(p, .36, .62)));
+      put([pastel], '--h-come', seg(p, .36, 1));
+      put([pastel], '--h-pin', smooth(seg(p, .42, .6)));
+      put([veil], '--h-veil', smooth(seg(p, .74, .98)));
+      // The phone: up to the middle (p .03 to .3); a beat; the orb comes to the middle (.37 to .5) as the dive starts
       // (.38 to .74), growing as d / (d - s) like the arch until the sphere covers the
       // screen; the screen clears to the sky around the orb (.46 to .58); the orb closes
       // its eyes (.6 to .64), they fade (.64 to .68) and you pass through it as the phone
       // fades (.69 to .74).
-      s.setProperty('--h-rise', smooth(seg(p, .03, .3)).toFixed(4));
-      s.setProperty('--h-aim', smooth(seg(p, .37, .5)).toFixed(4));
-      s.setProperty('--h-dive', (1 / (1 - diveK * smooth(seg(p, .38, .74)))).toFixed(4));
-      s.setProperty('--h-open', smooth(seg(p, .46, .58)).toFixed(4));
-      s.setProperty('--h-blink', seg(p, .6, .68).toFixed(4));
-      s.setProperty('--h-clear', smooth(seg(p, .69, .74)).toFixed(4));
-      if (p > .02 && !homing) { homing = true; if (screen.scrollTop > 0) screen.scrollTo({top: 0, behavior: 'smooth'}); }
-      else if (p <= .02) homing = false;
-      if (p > .36 && screen.scrollTop > 0) screen.scrollTop = 0;
+      put([phone], '--h-rise', smooth(seg(p, .03, .3)));
+      put([phone], '--h-aim', smooth(seg(p, .37, .5)));
+      put([phone], '--h-dive', 1 / (1 - diveK * smooth(seg(p, .38, .74))));
+      put([phone], '--h-open', smooth(seg(p, .46, .58)));
+      put([phone], '--h-blink', seg(p, .6, .68));
+      put([phone], '--h-clear', smooth(seg(p, .69, .74)));
       hero.classList.toggle('is-rising', p > .02);
       hero.classList.toggle('is-dived', p > .74);
       hero.classList.toggle('is-faded', p > .2);
@@ -187,11 +171,11 @@
       if (q === last) return;
       last = q;
       p = 0;
-      s.setProperty('--hp', q.toFixed(4));
+      put([clouds], '--hp', q);
     }
   }
   function kick() {
-    if (!raf && near && !reduce.matches) raf = requestAnimationFrame(frame);
+    if (!queued && near && !reduce.matches) { queued = true; nextFrame(read, frame); }
   }
 
   new IntersectionObserver(([entry]) => {

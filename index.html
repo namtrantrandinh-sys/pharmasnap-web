@@ -27,11 +27,10 @@
 <link rel="stylesheet" href="/_hero-app.css">
 <link rel="stylesheet" href="/_aurora.css">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/frame.js" defer></script>
 <script src="/promo.js" defer></script>
 <script src="/motion.js" defer></script>
 <script src="/functions.js" defer></script>
-<script src="/journal.js" defer></script>
-<script src="/screens.js" defer></script>
 <script src="/mascot.js" defer></script>
 <script src="/hero-app.js" defer></script>
 <script src="/lower.js" defer></script>
@@ -141,23 +140,21 @@
             </div>
           </div>
         </div>
-        <!-- GENERIC stand-in screens until the new app screens are done: replace
-             img/screens/00-home-scroll-*.webp (the tall page that scrolls inside the
-             phone) and 00-home-frame-*.webp (status bar and tab bar over it) under the
-             same names. hero-app.js scrolls it gently on its own; hover, touch, wheel or
-             keyboard hand it to the visitor; Reduce Motion leaves it still.
+        <!-- THE REAL HOME SCREEN (founder, 7 Dec 2026: "the website app needs to update to
+             the update app screen"): build 105's Home, taken in the iOS Simulator (iPhone 17
+             Pro, 402 x 874 pt), one screen tall, so it no longer scrolls inside the phone.
              THE ORB (founder, 5 Dec 2026: "when it zooms in, it should zoom into the AI orb
-             mascot on the home screen"): as on the app's Home, the orb sits under the
-             greeting (120 pt, the sphere 72 pt across). It is drawn here, not in the
-             picture (.hero-orb, the app's own orb at 1152 px), so the dive can fly into it
-             and it stays sharp as it fills the screen. -->
+             mascot on the home screen"; 7 Dec: "it's suppose to zoom into the orb orange
+             mascot and the phone become transparent"): .hero-orb is the app's own orb at
+             1152 px, laid exactly over the orb in the picture (its centre at 200.8 x 272.7
+             pt, the sphere 72 pt across), so the dive can fly into it and it stays sharp as
+             it fills the screen while the rest of the phone clears. -->
         <div class="hero-media">
           <div class="hero-app">
             <div class="hero-phone">
-              <div class="hero-screen" tabindex="0" role="region" aria-label="PharmaSNAP AI app preview, scrollable">
-                <img src="/img/screens/00-home-scroll-660.webp" srcset="/img/screens/00-home-scroll-330.webp 330w, /img/screens/00-home-scroll-660.webp 660w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="3903" fetchpriority="high" decoding="async" alt="Illustration of the PharmaSNAP AI home screen: the orb, a box to ask a question, today’s medicine reminders, an allergen check, pharmacies near you with listed online prices, your medicines, saved chats and your health details."><span class="hero-orb" aria-hidden="true"><i></i><i></i></span>
+              <div class="hero-screen">
+                <img src="/img/app/00-home-660.webp" srcset="/img/app/00-home-330.webp 330w, /img/app/00-home-660.webp 660w, /img/app/00-home-1206.webp 1206w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" fetchpriority="high" decoding="async" alt="The PharmaSNAP AI Home screen: Good evening, the orange sphere to tap and talk, a box to ask about a medicine, and today’s doses and days covered."><span class="hero-orb" aria-hidden="true"><i></i><i></i></span>
               </div>
-              <img class="hero-screen-frame" src="/img/screens/00-home-frame-660.webp" srcset="/img/screens/00-home-frame-330.webp 330w, /img/screens/00-home-frame-660.webp 660w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" alt="" decoding="async">
             </div>
           </div>
         </div>
@@ -192,7 +189,7 @@
         </div>
         <div class="calm-deck">
           <article class="service-card" id="voice-questions">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/01-talk-660.webp" srcset="/img/screens/01-talk-330.webp 330w, /img/screens/01-talk-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: “What would you like to understand?” above the sphere and a box to type or speak a question."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/00-home-660.webp" srcset="/img/app/00-home-330.webp 330w, /img/app/00-home-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Home screen: tap the orange sphere to talk, or type a question about a medicine in the box below it."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Voice and text</span><span class="calm-count" aria-hidden="true">01 / 09</span></p>
               <h3>Talk to AI about your medicines.</h3>
@@ -203,7 +200,7 @@
             </div>
           </article>
           <article class="service-card" id="ingredients">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/02-ingredients-660.webp" srcset="/img/screens/02-ingredients-330.webp 330w, /img/screens/02-ingredients-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: gluten and lactose chosen for a vitamin D capsule, with a button to check both concerns."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/02-ingredients-660.webp" srcset="/img/app/02-ingredients-330.webp 330w, /img/app/02-ingredients-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI ingredient checker: pick a medicine by name, snap it or ask by voice, or choose one from My Medicine."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Allergen check</span><span class="calm-count" aria-hidden="true">02 / 09</span></p>
               <h3>Check medicine ingredients and allergens.</h3>
@@ -220,7 +217,7 @@
                privacy.html promises. Pharmacies with no online listing are left out.
                Every sentence of the 6 Nov card is still here, word for word. -->
           <article class="service-card" id="nearby-products">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/03-find-it-660.webp" srcset="/img/screens/03-find-it-330.webp 330w, /img/screens/03-find-it-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI phone screen: a map of pharmacies near you and their listed online prices, cheapest first."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/03-find-it-660.webp" srcset="/img/app/03-find-it-330.webp 330w, /img/app/03-find-it-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Find it in PharmaSNAP AI: search for a medicine or product, then choose your area to compare listed prices at pharmacies near you."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Price compare</span><span class="calm-count" aria-hidden="true">03 / 09</span></p>
               <h3>Check availability and compare prices at nearby pharmacies.</h3>
@@ -231,7 +228,7 @@
             </div>
           </article>
           <article class="service-card" id="medicine-reminders">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/04-reminder-660.webp" srcset="/img/screens/04-reminder-330.webp 330w, /img/screens/04-reminder-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of a PharmaSNAP AI reminder at 8:00 am for a vitamin D capsule, with Taken and Not now buttons."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/04-reminder-660.webp" srcset="/img/app/04-reminder-330.webp 330w, /img/app/04-reminder-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Setting a reminder in PharmaSNAP AI for Amlodipine (Sample): add the times you want, try a test alert, then save the reminder."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Reminders</span><span class="calm-count" aria-hidden="true">04 / 09</span></p>
               <h3>Set reminders to take your medicine.</h3>
@@ -241,7 +238,7 @@
             </div>
           </article>
           <article class="service-card" id="save-medicines">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/05-my-medicine-660.webp" srcset="/img/screens/05-my-medicine-330.webp 330w, /img/screens/05-my-medicine-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of My medicines in PharmaSNAP AI: three saved medicines, each with its status, and a button to add one."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/05-my-medicine-660.webp" srcset="/img/app/05-my-medicine-330.webp 330w, /img/app/05-my-medicine-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="My Medicine in PharmaSNAP AI: 9 days covered, this week’s doses, and Amlodipine (Sample) shown as the medicine that runs out first."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Cabinet</span><span class="calm-count" aria-hidden="true">05 / 09</span></p>
               <h3>Save your medicines.<br>Keep track of doses.</h3>
@@ -251,7 +248,7 @@
             </div>
           </article>
           <article class="service-card" id="saved-chats">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/06-saved-chats-660.webp" srcset="/img/screens/06-saved-chats-330.webp 330w, /img/screens/06-saved-chats-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of Saved chats in PharmaSNAP AI: past questions listed by date, with a search box."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/06-saved-chats-660.webp" srcset="/img/app/06-saved-chats-330.webp 330w, /img/app/06-saved-chats-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Home screen scrolled to Recent chats, with two saved questions, and today’s medicines, each with a Taken button."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Saved chats</span><span class="calm-count" aria-hidden="true">06 / 09</span></p>
               <h3>Return to your saved chats.</h3>
@@ -261,7 +258,7 @@
             </div>
           </article>
           <article class="service-card" id="health-details">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/07-my-health-660.webp" srcset="/img/screens/07-my-health-330.webp 330w, /img/screens/07-my-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of My health in PharmaSNAP AI: an allergy, a condition and two current medicines that it checks first."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/07-my-health-660.webp" srcset="/img/app/07-my-health-330.webp 330w, /img/app/07-my-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="My health in PharmaSNAP AI: health documents, Apple Health, and an allergy to penicillin and high blood pressure, which it checks first."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Health details</span><span class="calm-count" aria-hidden="true">07 / 09</span></p>
               <h3>Keep your health details together.</h3>
@@ -279,42 +276,13 @@
                docs/HEALTH_LINK.md in the app repo): the journal never claims to
                monitor, detect or treat anything, and moods are "brighter, lower or about
                the same"; the Health link only reads, keeps readings on the phone, and
-               gives no scores and no warnings. Generic stand-in screens, like the rest. -->
+               gives no scores and no warnings. The phones show the real screens of build 105
+               (7 Dec 2026), taken in the iOS Simulator. -->
           <article class="service-card service-card--soon" id="journal">
-            <!-- THE JOURNAL, LIVE (founder, 4 Dec 2026: "when the journal is pressed the orb
-                 animates into a writting written pattern animation and the words spokens
-                 comes down onto the page", then "don't cover words with words. you can make
-                 more animation words popping up on the scrits"). A generic stand-in screen
-                 drawn in HTML so it can move: sizes are the app's 402 x 874 points, scaled to
-                 the phone (--u in _functions.css). Press it and journal.js turns the sphere
-                 into a pen that writes each word in joined-up script where the sphere was;
-                 each word pops up on its own script, and the finished lines come down onto
-                 the ruled page together, so no word ever crosses another. Without journal.js,
-                 or under Reduce Motion, it is the finished page with the words written.
-                 Nothing listens or records: it is an illustration. -->
-            <div class="service-art"><div class="calm-phone jr">
-              <div class="jr-screen" role="img" aria-label="Illustration of the PharmaSNAP AI journal: “How was your day?” above the sphere, your words written onto the page as you talk, and five moods to choose from.">
-                <div class="jr-ui">
-                  <div class="jr-sb"><span class="jr-time">9:41</span><svg class="jr-sig" viewBox="0 0 19 12"><rect x="0" y="8" width="3.2" height="4" rx="1"/><rect x="5" y="5.5" width="3.2" height="6.5" rx="1"/><rect x="10" y="3" width="3.2" height="9" rx="1"/><rect x="15" y="0" width="3.2" height="12" rx="1"/></svg><svg class="jr-wifi" viewBox="0 0 17 12"><path d="M8.5 11.5 6 8.6a3.6 3.6 0 0 1 5 0Z"/><path d="M3.6 6.2a7 7 0 0 1 9.8 0M1 3.5a10.8 10.8 0 0 1 15 0" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg><svg class="jr-bat" viewBox="0 0 29 13"><rect x=".7" y=".7" width="24" height="11.6" rx="3.6" fill="none" stroke="currentColor" stroke-opacity=".4" stroke-width="1.2"/><rect x="2.4" y="2.4" width="18" height="8.2" rx="2.2"/><path d="M26.6 4.6v3.8c.8-.3 1.3-1.1 1.3-1.9s-.5-1.6-1.3-1.9Z" fill-opacity=".5"/></svg></div>
-                  <div class="jr-pad">
-                    <div class="jr-top"><span class="jr-label">Journal</span><span class="jr-help">Get help now</span></div>
-                    <p class="jr-title">How was your day?</p>
-                    <p class="jr-hint">Tap the sphere and talk. Tap Done when you finish.</p>
-                    <div class="jr-orb-area"><span class="jr-glow"></span><span class="jr-orb"><img src="/img/orb-idle.png" width="576" height="576" alt="" loading="lazy" decoding="async"><i></i><i></i></span></div>
-                    <div class="jr-page">
-                      <p class="jr-empty">Your words appear here.</p>
-                      <p class="jr-words"><span class="jr-w">Went</span> <span class="jr-w">for</span> <span class="jr-w">a</span> <span class="jr-w">long</span> <span class="jr-w">walk</span> <span class="jr-w">after</span> <span class="jr-w">lunch</span> <span class="jr-w">and</span> <span class="jr-w">finished</span> <span class="jr-w">my</span> <span class="jr-w">book.</span> <span class="jr-w">Feeling</span> <span class="jr-w">a</span> <span class="jr-w">bit</span> <span class="jr-w">calmer</span> <span class="jr-w">than</span> <span class="jr-w">this</span> <span class="jr-w">morning.</span><span class="jr-caret"></span></p>
-                      <p class="jr-status"><span class="jr-dot"></span>Listening</p>
-                    </div>
-                    <p class="jr-mood-label">Your mood</p>
-                    <div class="jr-moods"><span>Very low</span><span>Low</span><span>Okay</span><span>Good</span><span>Great</span></div>
-                    <span class="jr-done">Done</span>
-                  </div>
-                  <svg class="jr-ink" viewBox="0 0 402 874" preserveAspectRatio="none"><defs><linearGradient id="jr-ink-grad" gradientUnits="userSpaceOnUse" x1="38" y1="0" x2="364" y2="0"><stop offset="0" stop-color="#FFB27A"/><stop offset=".42" stop-color="#F25E10"/><stop offset="1" stop-color="#9B4BD6"/></linearGradient><radialGradient id="jr-nib-glow"><stop offset="0" stop-color="#FFC08A"/><stop offset=".45" stop-color="#FF8A3D" stop-opacity=".55"/><stop offset="1" stop-color="#FF8A3D" stop-opacity="0"/></radialGradient></defs><g class="jr-strokes"></g><g class="jr-nib"><circle r="11" fill="url(#jr-nib-glow)"/><circle r="4.2" fill="#FFF4EA"/></g></svg>
-                </div>
-              </div>
-              <button class="jr-play" type="button" hidden aria-label="Play the journal example: the sphere writes the words onto the page"></button>
-            </div></div>
+            <!-- The real Journal screen of build 105 (site scroll fix, 7 Dec 2026: "the website
+                 app needs to update to the update app screen"). Until then this phone was an
+                 HTML stand-in that wrote words with a pen when pressed (journal.js). -->
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/08-journal-660.webp" srcset="/img/app/08-journal-330.webp 330w, /img/app/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Journal: “Talk through your day. Your words stay on this phone.” above the sphere. Tap the orb and talk, or type instead."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Journal <span class="calm-soon">Coming soon</span></span><span class="calm-count" aria-hidden="true">08 / 09</span></p>
               <h3>Keep a private journal.</h3>
@@ -324,7 +292,7 @@
             </div>
           </article>
           <article class="service-card service-card--soon" id="apple-health">
-            <div class="service-art"><div class="calm-phone"><img src="/img/screens/09-apple-health-660.webp" srcset="/img/screens/09-apple-health-330.webp 330w, /img/screens/09-apple-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Illustration of PharmaSNAP AI with Apple Health: a week of sleep from a watch, a dashed line on the day a vitamin D capsule was started, and a button to ask about it."></div></div>
+            <div class="service-art"><div class="calm-phone"><img src="/img/app/09-apple-health-660.webp" srcset="/img/app/09-apple-health-330.webp 330w, /img/app/09-apple-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Linking Apple Health in PharmaSNAP AI: read only, you choose what to share, and your readings stay on this phone."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Apple Health <span class="calm-soon">Coming soon</span></span><span class="calm-count" aria-hidden="true">09 / 09</span></p>
               <h3>See your Apple Health readings beside your medicines.</h3>

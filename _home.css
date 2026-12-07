@@ -745,3 +745,7 @@ p { text-wrap: pretty; }
     .tile:target { animation: ping 1.6s ease-out 1; animation-timeline: auto; animation-range: normal; }
   }
 }
+
+/* Far off screen, a part of the page holds its animations still (frame.js adds
+   .is-resting more than a screen away; site scroll fix, 7 Dec 2026). */
+.is-resting, .is-resting *, .is-resting *::before, .is-resting *::after { animation-play-state: paused !important; }

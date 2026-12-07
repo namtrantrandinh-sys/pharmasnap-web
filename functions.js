@@ -145,21 +145,31 @@
     }
   };
 
+  // Reads first, writes after (frame.js, site scroll fix 7 Dec 2026), and a value is
+  // written only when it changed.
+  let c = null, t = null, deckTop = 0, cWas = '', pWas = '';
+  const read = () => {
+    c = clouds.getBoundingClientRect();
+    t = track.getBoundingClientRect();
+    deckTop = pinned && cur < 0 ? deck.getBoundingClientRect().top : 0;
+  };
   const frame = () => {
     raf = 0;
+    if (!t) return;
     const h = lastH;
-    const c = clouds.getBoundingClientRect();
-    clouds.style.setProperty('--calm-c', clamp((h - c.top) / (h + c.height), 0, 1).toFixed(4));
-    const t = track.getBoundingClientRect();
-    sky.style.setProperty('--calm-p', clamp((h - t.top) / (h + t.height), 0, 1).toFixed(4));
+    const cv = c.height ? clamp((h - c.top) / (h + c.height), 0, 1).toFixed(4) : cWas;
+    if (cv !== cWas) clouds.style.setProperty('--calm-c', cWas = cv);
+    const pv = clamp((h - t.top) / (h + t.height), 0, 1).toFixed(4);
+    if (pv !== pWas) sky.style.setProperty('--calm-p', pWas = pv);
     if (!pinned) return;
     const i = clamp(Math.floor((pinStart - t.top) / step), 0, N - 1);
     // The first card waits until the deck is on screen, so its arrival is seen.
-    if (cur < 0 && i === 0 && deck.getBoundingClientRect().top > h * .85) return;
+    if (cur < 0 && i === 0 && deckTop > h * .85) return;
     show(i);
   };
+  const nextFrame = window.pharmaFrame || ((r, w) => requestAnimationFrame(() => { r(); w(); }));
   const kick = () => {
-    if (!raf && near && !filmOpen && !document.hidden) raf = requestAnimationFrame(frame);
+    if (!raf && near && !filmOpen && !document.hidden) { raf = 1; nextFrame(read, frame); }
   };
 
   /* A link or a reload straight to one card (/#ingredients) lands on that card. */
@@ -194,7 +204,7 @@
   document.addEventListener('visibilitychange', kick);
   document.addEventListener('pharmasnap:promo', e => {
     filmOpen = !!(e.detail && e.detail.open);
-    if (filmOpen && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (filmOpen) raf = 0;
     kick();
   });
   let resizing = 0;

@@ -3,12 +3,8 @@
 // in order as you scroll, tall screens with the heading, short ones without. Phones: a list.
 // Tabbing into a card brings it on show. The orb watches the mouse and rests behind the film.
 // The sky: our cloud layers load and fly towards you as you scroll (still under Reduce Motion).
-// Each card shows a phone screen (generic for now) rising out of the card's bottom edge.
-// The Journal card's screen is live: pressed, the sphere becomes a pen that writes each word in
-// joined-up script, each word pops up on its script and the lines come down onto the page; no word
-// ever covers another. Under Reduce Motion it is the finished page with no button.
-// The opening: the app's home screen scrolls inside the hero phone, on its own with motion
-// (holding still under the pointer), never by itself under Reduce Motion; the visitor can always scroll it.
+// Each card shows a real build 105 screen (7 Dec 2026) rising out of the card's bottom edge.
+// The opening: the hero phone shows the real Home screen, one screen tall; it never scrolls inside.
 // On a desktop with motion the opening holds the screen while you scroll: the words step back, you fly
 // into its clouds, the sky clears and melts into the features' lavender, and the features' own cloud
 // band steps aside. Short screens, phones and Reduce Motion get an ordinary opening and keep the band.
@@ -71,20 +67,14 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await page.locator('.hero').evaluate(h => h.classList.contains('is-screen')), true, 'One full screen under Reduce Motion');
       assert.deepEqual(await page.locator('.hero-arch').evaluate(a => [getComputedStyle(a).scale, a.getAnimations().length]), ['none', 0], 'The arch holds still under Reduce Motion');
       assert.deepEqual(await page.locator('.hero-clouds .hero-cloud').evaluateAll(ls => ls.map(l => getComputedStyle(l).scale)), Array(4).fill('none'), 'The opening clouds hold still under Reduce Motion');
+      // Each phone shows the real build 105 screen (7 Dec 2026), described for screen readers.
       const phones = await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => {
-        const live = c.querySelector('.calm-phone.jr .jr-screen[role="img"]');
-        if (live) return live.getAttribute('aria-label').startsWith('Illustration of ') && 'live';
         const img = c.querySelector('.calm-phone img');
-        return img && /^\/img\/screens\/0\d-[a-z-]+-660\.webp$/.test(img.getAttribute('src')) && img.alt.startsWith('Illustration of ');
+        return img ? [img.getAttribute('src'), img.alt.includes('PharmaSNAP AI') && img.alt.length > 60, img.width > 0] : null;
       }));
-      assert.deepEqual(phones, [true, true, true, true, true, true, true, 'live', true], 'Nine phone screens with alt text, the Journal one drawn live');
-      assert.equal(await page.locator('.calm-live').count(), 0, 'Under Reduce Motion no screen is drawn over its picture');
-      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(8).fill('1'), 'and every picture shows');
-      assert.deepEqual(await page.locator('.calm-phone.jr').evaluate(p => ({
-        words: [...p.querySelectorAll('.jr-w')].map(w => w.textContent).join(' '),
-        written: [...p.querySelectorAll('.jr-w, .jr-status, .jr-caret')].every(w => getComputedStyle(w).opacity === '1'),
-        button: p.querySelector('.jr-play').hidden, live: p.classList.contains('is-live'),
-      })), {words: 'Went for a long walk after lunch and finished my book. Feeling a bit calmer than this morning.', written: true, button: true, live: false}, 'Under Reduce Motion the journal is the finished page, with no button');
+      assert.deepEqual(phones, ['00-home', '02-ingredients', '03-find-it', '04-reminder', '05-my-medicine', '06-saved-chats', '07-my-health', '08-journal', '09-apple-health'].map(n => [`/img/app/${n}-660.webp`, true, true]), 'Nine real phone screens with alt text');
+      assert.equal(await page.locator('.calm-live, .calm-phone.jr').count(), 0, 'No screen is drawn in HTML any more');
+      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(9).fill('1'), 'and every picture shows');
       // The two cards for features not in the App Store yet say so, in words a screen reader reads.
       assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => c.querySelector('.calm-eyebrow').textContent.includes('Coming soon'))), [false, false, false, false, false, false, false, true, true], 'Journal and Apple Health are marked Coming soon');
       assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 9}, (_, i) => `0${i + 1} / 09`), 'The counts run 01 to 09');
@@ -130,118 +120,26 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(errors, []);
       await page.close();
     }
-    // The other eight phone screens are drawn live over their pictures and play as their card arrives
-    // (round 9, founder, 5 Dec 2026: "update phone screen for website, include animation in there if we can").
+    // The real build 105 screens (founder, 7 Dec 2026: "the website app needs to update to the
+    // update app screen"): each card's phone shows its picture as the card arrives, nothing is drawn
+    // over it, and the opening's orb lies exactly over the orb in the Home picture, with the app's eyes.
     {
       const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(base + '#ingredients');
       await page.evaluate(() => document.fonts.ready);
-      await page.waitForFunction(() => document.querySelectorAll('#features .calm-phone.has-live').length === 8, null, {timeout: 5000});
-      const ids = ['voice-questions', 'ingredients', 'nearby-products', 'medicine-reminders', 'save-medicines', 'saved-chats', 'health-details', 'apple-health'];
-      assert.deepEqual(await page.evaluate(ids => ids.map(id => {
-        const ph = document.querySelector(`#${id} .calm-phone`), host = ph.querySelector('.calm-live'), img = ph.querySelector(':scope > img');
-        const r = host.getBoundingClientRect(), sr = host.shadowRoot.querySelector('.screen').getBoundingClientRect();
-        return host.getAttribute('aria-hidden') === 'true' && getComputedStyle(img).opacity === '0' && img.alt.startsWith('Illustration of ') && Math.abs(sr.width - r.width) < 1 && Math.abs(sr.height - r.height) < 2;
-      }), ids), Array(8).fill(true), 'Eight screens drawn over their pictures at the phone size, the pictures still described for screen readers');
-      // The Allergen check: the two concerns start unticked, tick in turn and the button counts them.
       await page.waitForFunction(() => document.querySelector('#ingredients').classList.contains('is-active'), null, {timeout: 5000});
-      const screen = () => document.querySelector('#ingredients .calm-live').shadowRoot;
-      await page.waitForFunction(s => (0, eval)(s)().querySelector('.screen').getAnimations({subtree: true}).length > 0, `(${screen})`, {timeout: 3000});
-      const chips = () => page.evaluate(s => [...(0, eval)(s)().querySelectorAll('.pick')].map(c => getComputedStyle(c).backgroundColor), `(${screen})`);
-      assert.deepEqual(await chips(), ['rgb(255, 255, 255)', 'rgb(255, 255, 255)'], 'The concerns start unticked');
-      await page.waitForFunction(s => (0, eval)(s)().querySelector('.screen').getAnimations({subtree: true}).every(a => a.playState === 'finished'), `(${screen})`, {timeout: 9000});
-      assert.deepEqual(await chips(), ['rgb(255, 235, 221)', 'rgb(255, 235, 221)'], 'then both are ticked');
-      assert.equal(await page.evaluate(s => getComputedStyle((0, eval)(s)().querySelector('.go .now')).opacity, `(${screen})`), '1', 'and the button reads Check 2 concerns');
-      // A tap plays it again.
-      await page.locator('#ingredients .calm-live').click();
-      assert(await page.evaluate(s => (0, eval)(s)().querySelector('.screen').getAnimations({subtree: true}).some(a => a.playState === 'running'), `(${screen})`), 'A tap plays the screen again');
-      // Reduce Motion turned on mid-visit puts the pictures back.
-      await page.emulateMedia({reducedMotion: 'reduce'});
-      await page.waitForFunction(() => !document.querySelector('.calm-live'), null, {timeout: 3000});
-      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(8).fill('1'), 'Reduce Motion mid-visit puts the pictures back');
-      assert.deepEqual(errors, []);
-      await page.close();
-    }
-    // The first screen waits until enough of it shows: not while its card is still rising from
-    // the bottom of the screen, then once the card is in place.
-    {
-      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
-      const errors = [];
-      page.on('pageerror', e => errors.push(e.message));
-      await page.goto(base);
-      await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() => scrollTo({top: document.querySelector('#features .calm-deck').getBoundingClientRect().top + scrollY - innerHeight * .8, behavior: 'instant'}));
-      await page.waitForFunction(() => document.querySelector('#voice-questions').classList.contains('is-active') && document.querySelector('#voice-questions .calm-phone.has-live'), null, {timeout: 5000});
-      await page.waitForTimeout(1000);
-      assert.equal(await page.evaluate(() => document.querySelector('#voice-questions .calm-live').shadowRoot.querySelector('.screen').getAnimations({subtree: true}).length), 0, 'The first screen waits while little of it shows');
-      await page.evaluate(() => { location.hash = '#voice-questions'; });
-      await page.waitForFunction(() => document.querySelector('#voice-questions .calm-live').shadowRoot.querySelector('.screen').getAnimations({subtree: true}).length > 0, null, {timeout: 4000});
-      assert.deepEqual(errors, []);
-      await page.close();
-    }
-    // The Journal card plays when pressed (founder, 4 Dec 2026: "when the journal is pressed the orb
-    // animates into a writting written pattern animation and the words spokens comes down onto the page",
-    // then "don't cover words with words. you can make more animation words popping up on the scrits").
-    {
-      const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
-      const errors = [];
-      page.on('pageerror', e => errors.push(e.message));
-      await page.goto(base + '#journal');
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-active'), null, {timeout: 5000});
-      const jr = page.locator('.calm-phone.jr');
-      const look = () => jr.evaluate(p => {
-        const css = sel => getComputedStyle(p.querySelector(sel));
-        return {state: ['is-idle', 'is-playing', 'is-done'].filter(c => p.classList.contains(c)).join(),
-          orb: +css('.jr-orb').opacity, pen: +css('.jr-nib').opacity, ink: +css('.jr-ink').opacity,
-          words: [...p.querySelectorAll('.jr-w')].map(w => +getComputedStyle(w).opacity), moved: [...p.querySelectorAll('.jr-w')].filter(w => getComputedStyle(w).transform !== 'none').length};
+      await page.locator('#ingredients .calm-phone img').evaluate(i => i.decode());
+      assert.deepEqual(await page.locator('#ingredients .calm-phone img').evaluate(i => [/\/img\/app\/02-ingredients-(330|660)\.webp$/.test(i.currentSrc), getComputedStyle(i).opacity, i.naturalWidth > 0, i.parentElement.children.length]), [true, '1', true, 1], 'The real Check screen shows, with nothing drawn over it');
+      assert.equal(await page.evaluate(() => [...document.querySelectorAll('#features *')].some(el => el.shadowRoot)), false, 'No drawn screens');
+      const fit = await page.locator('.hero-screen').evaluate(s => {
+        const r = s.getBoundingClientRect(), o = s.querySelector('.hero-orb').getBoundingClientRect(), eyes = [...s.querySelectorAll('.hero-orb i')].map(i => Object.assign(i.getBoundingClientRect().toJSON(), {el: i}));
+        return {x: (o.left + o.width / 2 - r.left) / r.width * 402, y: (o.top + o.height / 2 - r.top) / r.height * 874, size: o.width / r.width * 402,
+          eyes: eyes.map(e => [+((e.left + e.width / 2 - r.left) / r.width * 402).toFixed(1), +(e.width / r.width * 402).toFixed(1), +(e.height / r.width * 402 / (parseFloat(getComputedStyle(e.el).scale.split(' ')[1] || getComputedStyle(e.el).scale) || 1)).toFixed(1)])};
       });
-      const before = await look();
-      assert.equal(before.state, 'is-idle', 'The journal waits for a press');
-      assert(before.words.every(o => o === 0) && before.orb === 1, 'Before the press: the sphere, and the page waits for words');
-      assert.equal(await page.locator('.jr-play').isVisible(), true, 'The screen is a button');
-      await page.locator('.jr-play').click();
-      await page.waitForFunction(() => {
-        const css = sel => getComputedStyle(document.querySelector(sel));
-        return +css('.calm-phone.jr .jr-orb').opacity < .2 && +css('.calm-phone.jr .jr-nib').opacity > .8;
-      }, null, {timeout: 3000});
-      assert.equal((await look()).state, 'is-playing', 'Pressed: the sphere turns into the pen');
-      assert.deepEqual(await page.locator('.jr-strokes').evaluate(g => [g.children.length, [...g.children].reduce((n, p) => n + p.getAttribute('d').length, 0) > 5000]), [19, true], 'The pen writes each word in joined-up script');
-      await page.waitForFunction(() => [...document.querySelectorAll('.calm-phone.jr .jr-w')].some(w => +getComputedStyle(w).opacity > .5 && getComputedStyle(w).transform !== 'none'), null, {timeout: 4000});
-      // Founder: "don't cover words with words". Until it is done, no word's letters ever touch
-      // another's, or "Listening", the hint or the title (glyph boxes, less a sliver of their height).
-      const covered = [];
-      for (let i = 0; i < 120; i++) {
-        const now = await page.evaluate(() => {
-          const p = document.querySelector('.calm-phone.jr');
-          const glyph = el => { const r = document.createRange(); r.selectNodeContents(el); return r.getBoundingClientRect(); };
-          const shown = el => +getComputedStyle(el).opacity > .05;
-          const ws = [...p.querySelectorAll('.jr-w')].filter(shown).map(w => [w.textContent, glyph(w)]);
-          const fixed = [...p.querySelectorAll('.jr-status, .jr-hint, .jr-title, .jr-empty')].filter(shown).map(el => [el.className, glyph(el)]);
-          const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > .12 * Math.min(a.height, b.height);
-          const hits = [];
-          ws.forEach(([n, a], i) => ws.slice(i + 1).concat(fixed).forEach(([m, b]) => { if (over(a, b)) hits.push(`${n}|${m}`); }));
-          return {done: p.classList.contains('is-done'), hits};
-        });
-        covered.push(...now.hits);
-        if (now.done) break;
-        await page.waitForTimeout(60);
-      }
-      assert.deepEqual(covered, [], 'No word ever covers another word');
-      await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-done'), null, {timeout: 9000});
-      // The pen is drawn in the ink layer, so the hidden layer hides it too.
-      const {pen, ...after} = await look();
-      assert.deepEqual(after, {state: 'is-done', orb: 1, ink: 0, words: Array(18).fill(1), moved: 0}, 'The words are on the page, the ink and pen gone and the sphere back');
-      assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('.jr') && !(a.animationName === 'jr-blink')).length), 0, 'Nothing left running but the caret');
-      // Words sit on the page, in reading order.
-      assert(await jr.evaluate(p => {
-        const page = p.querySelector('.jr-page').getBoundingClientRect();
-        const ws = [...p.querySelectorAll('.jr-w')].map(w => w.getBoundingClientRect());
-        return ws.every(r => r.top >= page.top && r.bottom <= page.bottom && r.left >= page.left && r.right <= page.right)
-          && ws.every((r, i) => !i || r.top > ws[i - 1].top + 1 || r.left > ws[i - 1].left);
-      }), 'Every word lands on the page');
+      assert(Math.abs(fit.x - 200.83) < .3 && Math.abs(fit.y - 272.67) < .3 && Math.abs(fit.size - 120) < .3, `The orb lies over the picture's orb: ${JSON.stringify(fit)}`);
+      assert.deepEqual(fit.eyes.map(([x, w, h]) => [Math.round(x), Math.round(w), Math.round(h)]), [[192, 6, 10], [210, 6, 10]], 'with the app\'s eyes, upright pills either side of its centre');
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -258,11 +156,11 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const run = await hero.evaluate(h => h.offsetHeight - innerHeight);
       assert(run > 900, 'The opening holds for a stretch of scrolling');
       const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await frames(page); };
-      const v = name => hero.evaluate((h, n) => parseFloat(h.style.getPropertyValue(n)), name);
+      // Each value is written on the layer that uses it (7 Dec 2026), so read it from there.
+      const v = name => hero.evaluate((h, n) => parseFloat(getComputedStyle({'--h-out': h.querySelector('.hero-scene > .wrap'), '--h-dusk': h.querySelector('.hero-pastel'), '--h-veil': h.querySelector('.hero-veil')}[n]).getPropertyValue(n)), name);
       const stageTop = () => page.locator('.hero-stage').evaluate(s => Math.round(s.getBoundingClientRect().top));
       const nearScale = () => page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale) || 1);
       const start = await nearScale();
-      await page.locator('.hero-screen').evaluate(s => { s.scrollTop = 400; });
       // The arch frames the first screen, and you fly through it.
       assert(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-2400.webp')), 'The wide arch');
       const arch = () => page.locator('.hero-arch').evaluate(a => ({scale: parseFloat(getComputedStyle(a).scale) || 1, opacity: +getComputedStyle(a).opacity}));
@@ -272,7 +170,6 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const out = await v('--h-out');
       assert(out > .2 && out < 1, 'The words step back as you scroll');
       assert.equal(await page.locator('.hero-app').evaluate(a => getComputedStyle(a).pointerEvents), 'none', 'The rising phone takes no clicks or wheel, so the page always scrolls');
-      await page.waitForFunction(() => document.querySelector('.hero-screen').scrollTop === 0, null, {timeout: 3000});
       await at(.36);
       assert.equal(await stageTop(), 0, 'Still held, deep in the clouds');
       const centred = await page.locator('.hero-phone').boundingBox();
@@ -353,17 +250,11 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await sideways(page), false);
       assert.deepEqual(await phoneInCard(page, 'saved-chats'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
       await page.waitForFunction(() => { const i = document.querySelector('#saved-chats .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
-      await page.waitForFunction(() => document.querySelectorAll('#features .calm-phone.has-live').length === 8, null, {timeout: 5000});
-      await page.waitForFunction(() => document.querySelector('#saved-chats .calm-live').shadowRoot.querySelector('.screen').getAnimations({subtree: true}).length > 0, null, {timeout: 3000});
-      // The Journal screen on a phone: the whole page the words land on shows above the card's
-      // edge, and a tap plays it through to the written page.
+      // The real Journal screen on a phone: its picture rises out of the card like the others.
       await page.evaluate(() => document.querySelector('#journal').scrollIntoView({block: 'center', behavior: 'instant'}));
       await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-in'), null, {timeout: 3000});
-      assert(await page.locator('#journal').evaluate(c => c.querySelector('.jr-page').getBoundingClientRect().bottom <= c.getBoundingClientRect().bottom - 4), 'The journal page shows in full on a phone');
-      await page.locator('.jr-play').click();
-      await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-playing'), null, {timeout: 2000});
-      await page.waitForFunction(() => document.querySelector('.calm-phone.jr').classList.contains('is-done'), null, {timeout: 9000});
-      assert(await page.locator('.calm-phone.jr').evaluate(p => [...p.querySelectorAll('.jr-w')].every(w => getComputedStyle(w).opacity === '1' && getComputedStyle(w).transform === 'none')), 'The words land on the page on a phone');
+      assert.deepEqual(await phoneInCard(page, 'journal'), {below: true, inside: true}, 'The Journal phone rises out of its card on a phone');
+      await page.waitForFunction(() => { const i = document.querySelector('#journal .calm-phone img'); return i.complete && i.naturalWidth > 0 && i.currentSrc.includes('/img/app/08-journal-'); }, null, {timeout: 5000});
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
       // The opening hears it is back on screen a frame or two after the jump (its observer), then settles.
       await page.waitForFunction(() => !document.querySelector('.hero').classList.contains('is-rising'), null, {timeout: 3000});
@@ -474,7 +365,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.deepEqual(await still.evaluate(() => [document.querySelectorAll('.is-lit, .stat-count, .calm-more .is-tiltable').length, [...document.querySelectorAll('.calm-stat strong')].map(s => s.textContent).join()]), [0, '24,30,4,3'], 'Under Reduce Motion the numbers simply stand there');
       await still.close();
     }
-    // The opening phone: the home screen scrolls inside it.
+    // The opening phone: the real Home screen, one screen tall (7 Dec 2026). It never scrolls inside,
+    // so a wheel or a swipe on it always moves the page; the orb lies over the picture's orb.
     for (const reducedMotion of ['reduce', 'no-preference']) {
       const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion});
       const errors = [];
@@ -482,28 +374,15 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.goto(base);
       const screen = page.locator('.hero-screen');
       await screen.locator('img').evaluate(img => img.decode());
-      const dims = await screen.evaluate(s => ({tall: s.scrollHeight, view: s.clientHeight}));
-      assert(dims.tall > dims.view * 2.5, 'The home screen is several screens tall');
-      assert(await page.locator('.hero-orb').evaluate(o => { const r = o.getBoundingClientRect(), s = o.closest('.hero-screen').getBoundingClientRect(); return o.getAttribute('aria-hidden') === 'true' && Math.abs(r.x + r.width / 2 - (s.x + s.width / 2)) < 1 && r.top > s.top + s.height * .2 && r.bottom < s.top + s.height * .45 && Math.abs(r.width - s.width * 120 / 402) < 1; }), `The orb sits on the home screen under the greeting (${reducedMotion})`);
-      if (reducedMotion === 'reduce') {
-        await page.waitForTimeout(4500);
-        assert.equal(await screen.evaluate(s => s.scrollTop), 0, 'It never moves by itself under Reduce Motion');
-      } else {
-        await page.waitForFunction(() => document.querySelector('.hero-screen').scrollTop > 40, null, {timeout: 8000});
-        // The phone rises from the bottom edge of the screen: point at the part on show.
-        const box = await screen.boundingBox();
-        const shown = Math.min(box.y + box.height, await page.evaluate(() => innerHeight));
-        await page.mouse.move(box.x + box.width / 2, (box.y + shown) / 2, {steps: 3});
-        await page.waitForTimeout(900);
-        const held = await screen.evaluate(s => s.scrollTop);
-        await page.waitForTimeout(3400);
-        assert.equal(await screen.evaluate(s => s.scrollTop), held, 'It holds still under the pointer');
-      }
+      const dims = await screen.evaluate(s => ({tall: s.scrollHeight, view: s.clientHeight, overflow: getComputedStyle(s).overflowY}));
+      assert(dims.tall <= dims.view + 1 && dims.overflow === 'hidden', `The home screen is one screen and does not scroll (${JSON.stringify(dims)})`);
+      assert(await page.locator('.hero-orb').evaluate(o => o.getAttribute('aria-hidden') === 'true'), 'The orb is decoration: the picture is described');
       const box = await screen.boundingBox();
-      await page.mouse.move(box.x + box.width / 2, box.y + box.height * .4);
-      const from = await screen.evaluate(s => s.scrollTop);
-      await page.mouse.wheel(0, 500);
-      await page.waitForFunction(f => document.querySelector('.hero-screen').scrollTop > f + 100, from, {timeout: 3000});
+      const shown = Math.min(box.y + box.height, await page.evaluate(() => innerHeight));
+      await page.mouse.move(box.x + box.width / 2, (box.y + shown) / 2);
+      await page.mouse.wheel(0, 400);
+      await page.waitForFunction(() => scrollY > 100, null, {timeout: 3000});
+      assert.equal(await screen.evaluate(s => s.scrollTop), 0, 'A wheel over the phone moves the page, not the phone');
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -618,7 +497,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await context.close();
       }
     }
-    console.log('PASS: functions section, the eight live phone screens, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
+    console.log('PASS: functions section, the nine real phone screens and the orb over the Home picture’s orb, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();
