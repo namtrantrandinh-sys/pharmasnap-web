@@ -19,6 +19,6 @@ const html = fs.readFileSync(page, 'utf8')
   .replace(/[ \t]*<!-- COMPANIONS ON[\s\S]*?<!-- \/COMPANIONS ON -->\n?/g, m => /\n$/.test(m) && !/^\s*<!-- COMPANIONS ON -->\S/.test(m) ? '' : m.match(/^[ \t]*/)[0])
   .replace(/<!-- COMPANIONS OFF ([\s\S]*?) \/COMPANIONS OFF -->/g, '$1');
 fs.writeFileSync(page, html);
-const GONE = ['img/pals', 'img/next/companions', 'img/app/01-home-pal-330.webp', 'img/app/01-home-pal-660.webp', 'img/app/01-home-pal-1206.webp', 'pals.js', '_pals.css'];
+const GONE = ['img/pals', 'img/next/companions', 'img/app/01-home-pal-330.webp', 'img/app/01-home-pal-660.webp', 'img/app/01-home-pal-1206.webp', 'pals.js', 'cast.js', '_cast.css', '_pals.css'];
 for (const one of GONE) fs.rmSync(path.join(root, one), {recursive: true, force: true});
 console.log(`Without the companions: ${root}`);

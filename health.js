@@ -3,12 +3,55 @@
    phone; tap a night and see how long it was. Every number is made up and the page says
    so. The devices are our own drawings, of no maker's product.
    Reduce Motion: the choices work, nothing travels and nothing changes by itself.
-   Without this file the watch is chosen and last night is open. */
+   Without this file the watch is chosen and last night is open.
+   What an answer uses (29 Dec 2026): pick a way to ask, and what it can use lights up and
+   runs to your companion. NO CLAIMS LIVE HERE: the words are in the page. */
 (() => {
   const sec = document.getElementById('health');
   if (!sec) return;
   const $ = (s, el = sec) => el.querySelector(s), $$ = (s, el = sec) => [...el.querySelectorAll(s)];
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* ── What an answer uses ──────────────────────────────────────────────── */
+  {
+    const mix = $('.mix'), ways = $$('.mix-ways button'), parts = $$('.mix-in li'), ask = $('.mix-ask'), q = $('.mix-q'), says = $('.mix-says'), friend = $('.mix-pal'), lines = $$('.mix-wires path');
+    const dots = parts.map((_, i) => { const d = document.createElement('i'); d.className = 'mix-dot'; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--i', i % 3); mix.append(d); return d; });
+    const wire = () => {
+      const o = mix.getBoundingClientRect(), m = friend.getBoundingClientRect(), to = [m.left + m.width / 2 - o.left, m.top + m.height * .5 - o.top];
+      $('.mix-wires').setAttribute('viewBox', `0 0 ${o.width} ${o.height}`);
+      parts.forEach((p, i) => {
+        const r = p.getBoundingClientRect(), left = r.left + r.width / 2 < m.left + m.width / 2, a = [(left ? r.right : r.left) - o.left, r.top + r.height / 2 - o.top], b = [to[0] + (left ? -1 : 1) * m.width * .17, to[1] + (i % 3 - 1) * m.height * .1], x = (a[0] + b[0]) / 2;
+        const d = `M${a.map(Math.round)} C${Math.round(x)} ${Math.round(a[1])} ${Math.round(x)} ${Math.round(b[1])} ${b.map(Math.round)}`;
+        lines[i].setAttribute('d', d); dots[i].style.offsetPath = `path("${d}")`;
+      });
+    };
+    const pick = w => {
+      const uses = w.dataset.uses.split(' ');
+      for (const o of ways) o.setAttribute('aria-pressed', String(o === w));
+      parts.forEach((p, i) => { const on = uses.includes(p.dataset.part); p.classList.toggle('is-on', on); p.style.setProperty('--i', i % 3); lines[i].classList.toggle('is-on', on); dots[i].classList.toggle('is-on', on); });
+      q.textContent = w.dataset.ask; says.textContent = w.dataset.says;
+      wire();
+      if (calm.matches) return;
+      mix.classList.remove('is-sending'); ask.classList.remove('is-new'); void mix.offsetWidth; mix.classList.add('is-sending'); ask.classList.add('is-new');
+      setTimeout(() => { friend.classList.add('is-happy', 'is-hop'); setTimeout(() => friend.classList.remove('is-hop'), 760); setTimeout(() => friend.classList.remove('is-happy'), 1100); }, 1050);
+    };
+    let own = false, next = 0, begun = false, seen = false;
+    const stop = () => { own = true; clearTimeout(next); };
+    document.addEventListener('pharmasnap:hold', e => { if (e.detail) stop(); });
+    for (const w of ways) w.addEventListener('click', () => { stop(); pick(w); });
+    const picked = () => ways.find(w => w.getAttribute('aria-pressed') === 'true');
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => {
+      seen = e.isIntersecting;
+      if (!seen || begun) return;
+      begun = true; pick(ways[0]);
+      if (calm.matches) return;
+      /* The first time it is seen it shows all three, once round. */
+      const order = [ways[1], ways[2], ways[0]], turn = () => { if (own || !order.length) return; if (seen && !document.hidden) pick(order.shift()); next = setTimeout(turn, 5200); };
+      next = setTimeout(turn, 5200);
+    }, {threshold: .4}).observe(mix);
+    let later = 0;
+    addEventListener('resize', () => { clearTimeout(later); later = setTimeout(() => { if (begun) wire(); mix.classList.remove('is-sending'); }, 160); });
+  }
 
   /* ── The devices ──────────────────────────────────────────────────────── */
   const sync = $('.sync'), devices = $$('.sync-device'), tiles = $$('.sync-reads li'), says = $('.sync-says'), wires = $('.sync-wires'), bigs = $$('.sync-big img'), phone = $('.sync-phone');

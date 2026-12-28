@@ -131,7 +131,7 @@
     if (mode === 'list') {
       pinStart = 0;
     } else {
-      step = clamp(Math.round(h * .62), 380, 760);
+      step = clamp(Math.round(h * .54), 340, 660);
       pinStart = 0;
       if (mode === 'deck') {
         sec.style.setProperty('--calm-deck-top', `${deckTop}px`);

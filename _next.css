@@ -73,6 +73,7 @@
 .next .calm-phone::after { top: 16px; width: 88px; height: 26px; }
 /* A piece of a screen, on its own. */
 .next-glimpse { width: min(100%, 330px); margin-bottom: var(--pad); padding: 7px; border-radius: 30px; background: linear-gradient(160deg, #FFFFFF 10%, #E7E9FA 90%); box-shadow: 0 0 0 1px #D4D7F3, 0 26px 44px -30px #23268A8C; }
+.next-card--half .next-glimpse { width: min(100%, 440px); }
 .next-glimpse img { display: block; width: 100%; height: auto; border-radius: 23px; }
 
 @media (min-width: 900px) {
@@ -89,7 +90,7 @@
   .next-step--full .next-copy { align-self: center; padding-bottom: var(--pad); }
   .next-step--full .next-eyebrow { justify-content: flex-start; }
   .next-step--full .next-copy h4 { font-size: clamp(27px, 2.7vw, 38px); }
-  /* The last card of an odd row takes the whole row (the page without the companions). */
+  /* Alone in its row (the page without the companions) it takes the whole of it. */
   .next-card--half:last-child:nth-child(4) { grid-column: span 12; }
 }
 @media (max-width: 1099px) { .next-step .next-art { grid-auto-flow: row; }

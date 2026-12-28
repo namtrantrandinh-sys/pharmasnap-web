@@ -306,8 +306,8 @@
 
   /* ── The full-screen opening (.is-stage, desktop) ───────────────────────
      The section is a screen plus a stretch of scrolling; its stage stays put. */
-  .hero.hero--app.is-stage { height: calc(100vh + 180vh); height: calc(100svh + 180svh); }
-  @media (max-width: 1068px) { .hero.hero--app.is-stage { height: calc(100vh + 180vh); height: calc(100vh + 180svh); } }
+  .hero.hero--app.is-stage { height: calc(100vh + 165vh); height: calc(100svh + 165svh); }
+  @media (max-width: 1068px) { .hero.hero--app.is-stage { height: calc(100vh + 165vh); height: calc(100vh + 165svh); } }
   .hero.is-stage .hero-stage { position: sticky; top: 0; }
   .hero.is-stage .hero-pastel, .hero.is-stage .hero-veil { display: block; position: absolute; }
   /* Round 9 (founder, 5 Dec 2026: "zooming fix for the clouds it becomes squares and
@@ -332,25 +332,21 @@
   .hero.is-stage .hero-scrim { opacity: calc(1 - var(--h-out, 0)); }
   .hero.is-stage.is-faded :is(.hero-copy, .hero-app) { pointer-events: none; }
 
-  /* 1b. The phone rises to the middle of the screen and grows (--h-rise, towards
-     --rise-y and --rise-s, which hero-app.js measures), in front of the words as they
-     step back. After a beat you dive into it (--h-dive, from its centre): its screen
-     clears to the sky behind it (--h-open) and its frame flies past you (--h-clear).
-     The frame is drawn round the screen (a spread shadow, so it follows the corners),
-     not under it, so the cleared screen is a window onto the sky. Once it starts to
-     rise the phone takes no pointer or wheel, so the page scroll is never caught in
-     its own scrolling screen. */
+  /* 1b. ONE MOVEMENT INTO THE PHONE (founder, 29 Dec 2026: "needs to be a smooth
+     transition when moving in towards the phone"). The phone comes up to the middle and
+     grows, and goes on growing around the companion on its screen until you are through:
+     hero-app.js writes where it is (--h-y) and how big (--h-s) for every frame, one curve
+     with no stop in it. Its screen clears to the sky on the way (--h-open) and its frame
+     flies past you (--h-clear). The frame is drawn round the screen (a spread shadow, so it
+     follows the corners), not under it, so the cleared screen is a window onto the sky.
+     Only opacity is hinted, as on the clouds: a transform hint keeps the phone's pixels at
+     the size it was first drawn, so it would turn soft and square as it fills the screen. */
   .hero.is-stage .hero-media { position: relative; z-index: 3; }
-  /* Into the orb (round 9): the phone grows around the orb's centre (--orb-o, measured;
-     --rise-y allows for it, so the phone still rises to the middle), and as the dive
-     starts the orb comes to the middle of the screen (--orb-d, --h-aim). Only opacity is
-     hinted, as on the clouds: a transform hint keeps the phone's pixels at the size it
-     was first drawn, so the orb would turn soft and square as it fills the screen. */
   .hero.is-stage .hero-phone {
     background: none;
     transform-origin: 50% var(--orb-o, 50%);
-    translate: 0 calc(var(--rise-y, 0px) * var(--h-rise, 0) + var(--orb-d, 0px) * var(--h-aim, 0));
-    scale: calc((1 + (var(--rise-s, 1) - 1) * var(--h-rise, 0)) * var(--h-dive, 1));
+    translate: 0 calc(var(--h-y, 0) * 1px);
+    scale: var(--h-s, 1);
     opacity: calc(1 - var(--h-clear, 0));
     will-change: opacity;
   }
@@ -385,21 +381,14 @@
   .hero.is-stage.is-through .hero-arch { visibility: hidden; }
   .hero.is-stage.is-dawn .hero-clouds { visibility: hidden; }
 
-  /* 3. The sky clears to the features' pastel morning (--h-dusk) and its cloud
-     banks rise towards you (--h-come, --h-pin). */
+  /* 3. The sky clears to a pastel morning (--h-dusk). A plain gradient: the cloud pictures
+     that stood here were unpacked in one go as they appeared, and the scroll stood still
+     for a second (measured 29 Dec 2026). */
   .hero.is-stage .hero-pastel {
     inset: 0; opacity: var(--h-dusk, 0);
-    background: linear-gradient(180deg, #F39466 0%, #F6B49A 9%, #F2C0D2 20%, #C7C9F2 36%, #A6CBF0 52%, #A9B4EC 70%, #8587D9 100%);
+    background: linear-gradient(180deg, #C9B8F2 0%, #E3C4EE 22%, #F8D3DF 46%, #FFE3D0 70%, #FFF3EA 100%);
   }
   .hero.is-stage:not(.is-dusk) .hero-pastel { visibility: hidden; }
-  .hero.is-stage:not(.is-going) .hero-pastel picture { display: none; }
-  .hero.is-stage .hero-cloud--p-sky { translate: 0 calc((1 - var(--h-come, 0)) * 8%); }
-  .hero.is-stage .hero-cloud--p-far { opacity: var(--h-pin, 0); translate: 0 calc((1 - var(--h-come, 0)) * 24%); scale: calc(1 + var(--h-come, 0) * .1); }
-  .hero.is-stage .hero-cloud--p-mid { opacity: var(--h-pin, 0); translate: 0 calc((1 - var(--h-come, 0)) * 38%); scale: calc(1 + var(--h-come, 0) * .26); }
-  .hero.is-stage .hero-cloud--p-near { opacity: var(--h-pin, 0); translate: 0 calc((1 - var(--h-come, 0)) * 54%); scale: calc(1 + var(--h-come, 0) * .5); }
-  .hero.is-stage .hero-pastel .hero-cloud { animation: none; }
-  .hero.is-stage .hero-pastel .hero-cloud img { animation: hero-drift 80s linear -25s infinite alternate; }
-
   /* 4. White rises and fills the screen (--h-veil), the colour the next part begins in
      (since 28 Dec 2026 the companions on white, or the health part in the page without
      them), so the opening hands over without a seam. */
@@ -427,7 +416,7 @@
 @media (max-width: 734px) { .hold-all--hero { right: 8px; bottom: 14px; width: 40px; height: 40px; } }
 @media (max-width: 360px) { .hold-all--hero { right: 5px; width: 38px; height: 38px; } }
 @media print { .hold-all { display: none; } }
-.is-held :is(.hero-cloud img, .hero-orb i, .mascot-body, .run-in, .run-act, .run-stars i, .hero-pal > .pal, .pals-stage > .pal > img, .pals-stage .pal-face, .pals-stage .pal-worn, .pals-grid img, .sync-big img, .night-stars, .night-pal .pal, .night-z, .calm-cloud, .calm-puff, .closing-cloud img, .closing h2 .w, .spark, .bars rect, .ask-orb, .orb-aura, .scan-line, .pfs-preview-orb, .me .dot, .me .card, .you .halo, .ripple, .bob, .mic, .voice-line) { animation-play-state: paused !important; }
+.is-held :is(.hero-cloud img, .hero-orb i, .mascot-body, .hero-pal > .pal, .pals-stage > .pal > img, .pals-stage .pal-face, .pals-stage .pal-worn, .pals-grid img, .sync-big img, .night-stars, .mix-pal .pal, .night-pal .pal, .night-z, .calm-cloud, .calm-puff, .closing-cloud img, .closing h2 .w, .spark, .bars rect, .ask-orb, .orb-aura, .scan-line, .pfs-preview-orb, .me .dot, .me .card, .you .halo, .ripple, .bob, .mic, .voice-line) { animation-play-state: paused !important; }
 .is-held :is(.calm-tile--lead, .calm-stat, .band, .closing, .promo-play, .play)::before, .is-held :is(.calm-tile--lead, .calm-stat, .band, .closing, .promo-play, .play, .typed)::after { animation-play-state: paused !important; }
 /* The first of these two brings them in; only the second goes on for ever. */
 .is-held :is(.hero-answer, .closing .mark) { animation-play-state: running, paused !important; }

@@ -1,15 +1,11 @@
 /* THE COMPANIONS ON THE PAGE (founder, 28 Dec 2026: "Make the website more interactive.
    allow companions to be seen at homepage as well. changing the orange orb to a companion").
 
-   1. The opening: a companion stands where the orange orb stood on the phone's Home
-      screen. It runs about on that screen, bumps into the sides of the phone, tumbles over
-      and lies there, breathing, kicking and looking about ("make the mascot on the screen
-      have animation and move around running and hitting the phone", "then just laying there
-      and animated"). A tap makes it run again. When you scroll it gets up and stands in
-      its place, for the dive.
+   1. The opening: your companion stands where the orange orb stood on the phone's Home
+      screen and looks at you; a tap makes it hop. Others play outside the phone (cast.js).
    2. #companions: a white stage. The one you pick turns, dresses up and powers up. The
       eleven that goals unlock stand in the dark: powering one up lights it for a moment.
-   3. Your pick is also the one asleep in #health. Nothing is stored. The corner of the
+   3. Your pick is also the one that answers, and the one asleep, in #health. Nothing is stored. The corner of the
       page keeps the orange orb (mascot.js).
 
    A companion is one picture without eyes and a sheet of three faces laid over it (eyes
@@ -44,7 +40,7 @@
     if (orb) { img.removeAttribute('srcset'); img.src = '/img/orb-hd.webp'; pal.style.removeProperty('--face'); }
     else if (dark) { img.removeAttribute('srcset'); img.src = `${P}${key}-q.webp`; pal.style.setProperty('--face', `url("${P}${key}-qf.webp")`); }
     else { img.srcset = `${P}${key}-m.webp 480w, ${P}${key}.webp 960w`; img.src = `${P}${key}-m.webp`; pal.style.setProperty('--face', `url("${P}${key}-f.webp")`); }
-    if (host === heroPal) { pal.style.setProperty('--act', `url("${P}${key}-r.webp")`); host.setAttribute('aria-label', `${all.get(key).name}, on the phone. Tap to make it run.`); }
+    if (host === heroPal) host.setAttribute('aria-label', `${all.get(key).name}, on the phone. Tap to say hello.`);
     pal.style.setProperty('--aside', ASIDE[key] || 1);
     host.style.setProperty('--glow', '#' + all.get(key).glow);
   };
@@ -77,8 +73,7 @@
       if (t - tipAt < 900) return tip;
       if (quiet) return h.look || [0, 0];
       const r = h.getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height * .44), d = Math.hypot(dx, dy) || 1, reach = 1 - Math.exp(-d / Math.max(90, r.width * .5));
-      const ex = dx / d * reach, ey = dy / d * reach, a = h.lie || 0;
-      return a ? [ex * Math.cos(a) + ey * Math.sin(a), ey * Math.cos(a) - ex * Math.sin(a)] : [ex, ey];
+      return [dx / d * reach, dy / d * reach];
     });
     let going = false;
     hosts.forEach((h, i) => {
@@ -119,7 +114,7 @@
   calm.addEventListener('change', () => { if (calm.matches) for (const h of $$('.pal-host')) { h.eyes = null; h.style.removeProperty('--mx'); h.style.removeProperty('--my'); h.classList.remove('is-blink', 'is-happy'); } wake(); });
 
   /* ── The one you pick, everywhere it stands ───────────────────────────── */
-  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal');
+  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), helper = $('.mix-pal');
   const home = $('.hero-screen > img'), homes = home && {src: home.getAttribute('src'), srcset: home.srcset, alt: home.alt};
   const nearNow = new Set();
   const near = new IntersectionObserver(list => {
@@ -144,107 +139,27 @@
       hero.style.setProperty('--glow', '#' + all.get(key).glow);
       document.dispatchEvent(new Event('pharmasnap:pal'));
     }
-    if (asleep && nearNow.has(asleep)) change(asleep, key);
+    for (const h of [asleep, helper]) if (h && nearNow.has(h)) change(h, key);
   };
 
   /* ── 1. The opening ───────────────────────────────────────────────────── */
   if (heroPal) {
-    const phone = $('.hero-phone'), glass = $('.hero-screen'), actor = $('.pal', heroPal), act = $('.run-act', heroPal), floor = $('.run-floor', heroPal), stars = $('.run-stars', heroPal);
-    const BIG = 1.9, LIE = 94;
-    /* Where it is, in widths of the phone's screen from its place on Home: x, y on the
-       floor, z above it; r how far it is turned over, k how big; f the picture (0 to 7
-       running, 8 the bump, 9 in the air, 10 lying); left: it faces that way. */
-    let pos = {x: 0, y: 0, z: 0, r: 0, k: 1, sx: 1, sy: 1, f: 9, left: false}, W = 1, w = 1, turn = 0;
-    const measure = () => { W = glass.clientWidth || 1; w = heroPal.offsetWidth || 1; };
-    const stand = next => {
-      pos = {...pos, z: 0, sx: 1, sy: 1, ...next};
-      const {x, y, z, r, k, sx, sy, f, left} = pos;
-      actor.style.transform = `translate(${(x * W).toFixed(1)}px, ${((y - z) * W).toFixed(1)}px) scale(${k.toFixed(3)}) rotate(${r.toFixed(1)}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-      act.style.backgroundPosition = f < 10 ? `${(f % 8) / 7 * 100}% ${f > 7 ? 100 : 0}%` : '';
-      act.style.transform = left && f < 10 ? 'scaleX(-1)' : '';
-      const flat = k * Math.max(.45, 1 - z * 1.6) * (f > 9 ? 1.3 : 1);
-      floor.style.transform = `translate(${(x * W).toFixed(1)}px, ${(y * W + .31 * w * (k - 1)).toFixed(1)}px) scale(${flat.toFixed(3)})`;
-      floor.style.opacity = Math.max(.3, 1 - z * 2).toFixed(2);
-    };
-    /* One movement; whatever starts next ends it. */
-    const go = (ms, f) => { if (resting) { f(1, ms); return Promise.resolve(true); } const mine = turn; return new Promise(done => { const s = performance.now(); const step = t => { if (mine !== turn) return done(false); const u = clamp((t - s) / ms, 0, 1); f(u, t - s); if (u < 1) requestAnimationFrame(step); else done(true); }; requestAnimationFrame(step); }); };
-    const runTo = (x, y) => { const a = pos; return go(Math.max(260, Math.hypot(x - a.x, y - a.y) / 1.2 * 1000), (u, t) => stand({x: a.x + (x - a.x) * u, y: a.y + (y - a.y) * u, r: 0, f: Math.floor(t / 46) % 8, left: x < a.x})); };
-    /* The phone takes the knock: it rocks away and back, and a star shows where. */
-    const knock = d => {
-      phone.animate([{translate: '0 0', rotate: '0deg'}, {translate: `${d * 11}px -2px`, rotate: `${d * 2.6}deg`, offset: .16}, {translate: `${d * -6}px 0`, rotate: `${d * -1.5}deg`, offset: .42}, {translate: `${d * 2}px 0`, rotate: `${d * .6}deg`, offset: .7}, {translate: '0 0', rotate: '0deg'}], {duration: 620, easing: 'ease-out'});
-      const star = document.createElement('i');
-      star.className = 'hero-hit'; star.style.left = d < 0 ? '2%' : '98%'; star.style.top = glass.offsetTop + heroPal.offsetTop + w * .42 + pos.y * W + 'px';
-      phone.append(star);
-      star.animate([{opacity: 0, scale: .2, rotate: '-20deg'}, {opacity: 1, scale: 1.1, rotate: '6deg', offset: .3}, {opacity: 1, scale: 1, rotate: '0deg', offset: .6}, {opacity: 0, scale: .7, rotate: '10deg'}], {duration: 460, easing: 'ease-out'}).onfinish = () => star.remove();
-    };
-    const squash = d => { knock(d); const a = pos; return go(130, u => { const k = Math.sin(Math.PI * Math.min(1, u * 1.1)); stand({x: a.x + d * .012 * k, sx: 1 - .2 * k, sy: 1 + .08 * k, f: 8}); }); };
-    const bump = async d => { if (!await squash(d)) return false; const a = pos; return go(240, u => stand({x: a.x - d * .09 * u, z: .24 * u * (1 - u), r: -d * 16 * Math.sin(Math.PI * u), f: 9})); };
-    const spot = () => ({x: -.02, y: .098 * BIG * w / W - .03});
-    const bounce = () => {
-      const to = spot();
-      heroPal.lie = LIE * Math.PI / 180;
-      heroPal.classList.add('is-lying');
-      return go(460, u => { const k = Math.abs(Math.sin(u * Math.PI * 2)) * (1 - u); stand({...to, z: .06 * k, r: LIE + Math.sin(u * 9) * 5 * (1 - u), k: BIG, sx: 1 + .12 * (1 - u) * Math.cos(u * 9), f: 10, left: false}); });
-    };
-    /* Ready when the pictures of it running are there; without them it simply stands. */
-    const ready = async () => {
-      const key = actor.dataset.pal, mine = ++turn;
-      if (calm.matches || key === 'orb') return false;
-      const ok = await Promise.all(['r', 'f'].map(e => load(`${P}${key}-${e}.webp`)));
-      if (mine !== turn || !ok[0]) return false;
-      measure();
-      heroPal.lie = 0; heroPal.classList.remove('is-lying', 'is-dizzy'); heroPal.classList.add('is-acting');
-      return true;
-    };
-    const hopUp = (ms, high) => { const a = pos, r = ((a.r + 180) % 360 + 360) % 360 - 180; return go(ms, u => stand({x: a.x * (1 - u), y: a.y * (1 - u), z: a.z * (1 - u) + high * 4 * u * (1 - u), r: r * (1 - u), k: a.k + (BIG - a.k) * u, f: 9, left: false})); };
-    const perform = async () => {
-      if (!await ready()) return;
-      /* As far as its body goes to either side, and as far down as can be seen. */
-      const far = .5 - .165 * BIG * w / W, seenTo = (innerHeight - heroPal.getBoundingClientRect().top - w * .95) / W, low = clamp(seenTo, .12, .92);
-      if (!await hopUp(420, .16)) return;
-      if (!await runTo(far, .1) || !await bump(1)) return;
-      if (!await runTo(-far, low * .62) || !await bump(-1)) return;
-      if (!await runTo(far, low) || !await bump(1)) return;
-      if (!await runTo(-far, .06) || !await squash(-1)) return;
-      const a = pos, to = spot();
-      if (!await go(820, u => stand({x: a.x + (to.x - a.x) * u, y: a.y + (to.y - a.y) * u, z: .3 * 4 * u * (1 - u), r: (LIE + 360) * (1 - (1 - u) ** 1.6), f: 9}))) return;
-      stars.style.transform = `translate(${((to.x + .33 * BIG * w / W) * W).toFixed(1)}px, ${((to.y - .05) * W).toFixed(1)}px)`;
-      heroPal.classList.add('is-dizzy'); setTimeout(() => heroPal.classList.remove('is-dizzy'), 2600);
-      await bounce();
-    };
-    /* Back at the top of the page: a hop, and it flops down again. */
-    const flop = async () => {
-      if (!await ready()) return;
-      const a = pos, to = spot();
-      if (await go(560, u => stand({x: a.x + (to.x - a.x) * u, y: a.y + (to.y - a.y) * u, z: a.z * (1 - u) + .8 * u * (1 - u), r: a.r + (LIE - a.r) * u * u, k: a.k + (BIG - a.k) * u, f: 9}))) await bounce();
-    };
-    /* The phone rises: up it gets, and stands where Home has it. */
-    const home0 = {x: 0, y: 0, z: 0, r: 0, k: 1};
-    const rise = async () => {
-      turn += 1; heroPal.lie = 0; heroPal.classList.remove('is-lying', 'is-dizzy');
-      if (!heroPal.classList.contains('is-acting')) return;
-      const a = pos, r = ((a.r + 180) % 360 + 360) % 360 - 180;
-      if (await go(300, u => stand({x: a.x * (1 - u), y: a.y * (1 - u), z: a.z * (1 - u), r: r * (1 - u), k: a.k + (1 - a.k) * u, f: 9}))) still();
-    };
-    const still = () => { turn += 1; pos = {...pos, ...home0}; heroPal.lie = 0; heroPal.classList.remove('is-acting', 'is-lying', 'is-dizzy'); actor.style.transform = ''; };
     eye.observe(heroPal);
     hero.style.setProperty('--glow', '#' + all.get(now).glow);
-    actor.style.setProperty('--act', `url("${P}${actor.dataset.pal}-r.webp")`);
-    heroPal.addEventListener('click', () => { if (calm.matches || resting) flash(heroPal, 'is-happy', 1300); else perform(); });
-    /* "Pause the movement" (hold.js): it lies down at once and keeps still. */
-    document.addEventListener('pharmasnap:hold', e => { if (e.detail && heroPal.classList.contains('is-acting') && !heroPal.classList.contains('is-lying')) { turn += 1; bounce(); } });
-    document.addEventListener('pharmasnap:rise', e => { if (e.detail) rise(); else flop(); });
-    addEventListener('load', () => setTimeout(() => { if (hero.classList.contains('is-rising')) return; if (scrollY > innerHeight * .3) flop(); else perform(); }, 900), {once: true});
-    calm.addEventListener('change', () => { if (calm.matches) still(); else flop(); });
-    addEventListener('resize', () => { measure(); if (heroPal.classList.contains('is-lying')) stand({...spot(), r: LIE, k: BIG, f: 10}); });
+    heroPal.addEventListener('click', () => {
+      flash(heroPal, 'is-happy', 1300);
+      if (calm.matches || resting) return;
+      heroPal.classList.remove('is-hop'); void heroPal.offsetWidth; flash(heroPal, 'is-hop', 760);
+    });
     /* The dive needs the big picture: fetched a moment after the page. */
-    addEventListener('load', () => setTimeout(() => { $('img', actor).sizes = '960px'; }, 1900), {once: true});
+    addEventListener('load', () => setTimeout(() => { $('img', heroPal).sizes = '960px'; }, 1900), {once: true});
   }
 
   /* ── 2. The white stage ───────────────────────────────────────────────── */
   const pal = $('.pal', stage), turned = $('.pals-turned', stage), worn = $('.pal-worn', stage), said = $('.pals-card');
   near.observe(stage); eye.observe(stage);
   if (asleep) near.observe(asleep);
+  if (helper) { near.observe(helper); eye.observe(helper); }
   const LEVEL = ['Open from the start', 'Rare. Unlock it with goals', 'Legendary. Unlock it with goals', 'Super rare. Unlock it with goals'];
   function card(key) {
     const p = all.get(key), dark = p.secret && !peek;

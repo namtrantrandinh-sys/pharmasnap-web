@@ -65,22 +65,21 @@ const server=http.createServer((req,res)=>{
     page.on('pageerror',error=>errors.push(error.message));
     for(const size of [{width:1440,height:1000},{width:820,height:1000},{width:390,height:844},{width:320,height:750}]) {
       await page.setViewportSize(size);await page.goto(base);await page.locator('.hero-screen > img').evaluate(img=>img.decode());
-      assert((await page.locator('.lede').textContent()).includes('medicines and health documents'));
+      assert((await page.locator('.lede').textContent()).includes('medicines and your health, together'));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       assert.equal(await page.locator('.hero-screen > img').getAttribute('src'),'/img/app/01-home-pal-660.webp');
       const phone=await page.locator('.hero-phone').boundingBox(),copy=await page.locator('.hero-copy').boundingBox();assert(phone.x>=0&&phone.x+phone.width<=size.width,`The app preview fits at ${size.width}`);assert(phone.y>=copy.y+copy.height-1,`The app preview sits under the words at ${size.width}`);assert(Math.abs(phone.x+phone.width/2-size.width/2)<=2,`The app preview is centred at ${size.width}`);
-      assert((await page.locator('#ingredients').textContent()).includes('Choose several allergens'));
-      assert((await page.locator('#ingredients').textContent()).includes('enter your own name'));
-      assert.equal(await page.locator('.feature-overview li').count(),7);
-      assert((await page.locator('#health-details').textContent()).includes('current Cabinet medicines'));
-      assert((await page.locator('.feature-overview').textContent()).includes('not a complete check of every interaction'));
-      assert((await page.locator('#saved-chats').textContent()).includes('With your permission'));
-      assert((await page.locator('#save-medicines').textContent()).includes('custom medicine'));
+      assert((await page.locator('#ingredients').textContent()).includes('do not prove absence or allergy suitability'));
+      assert((await page.locator('#ingredients').textContent()).includes('If you have a severe allergy or are at risk of anaphylaxis, speak with your pharmacist or doctor before using the product.'));
+      assert((await page.locator('#health-details').textContent()).includes('can use the medicines, allergies and conditions you saved'));
+      assert((await page.locator('#health').textContent()).includes('not a complete check of every interaction'));
+      assert((await page.locator('#health').textContent()).includes('with your permission'));
+      assert((await page.locator('#medicine-reminders').textContent()).includes('your own directions'));
       assert.equal(await page.locator('#pharmacy-search').count(),0,'Old Google pharmacy search is removed');
       assert((await page.locator('#pharmacies').textContent()).includes('Across Australia'));
-      assert((await page.locator('#nearby-products').textContent()).includes('Find nearby pharmacies in Australia'));
+      assert((await page.locator('#nearby-products').textContent()).includes('pharmacies near you in Australia'));
       assert((await page.locator('#nearby-products').textContent()).includes('Listings do not guarantee stock'));
-      assert.equal(await page.locator('.pfs-preview-documents').evaluateAll(nodes=>nodes.every(node=>getComputedStyle(node).transform==='none')),true);
+      assert.equal(await page.locator('.pfs-preview').count(),0,'The design previews have their own page');
       // App Store: every store link is the one listing, and the hero badge shows.
       const storeLinks=await page.locator('a[href*="apps.apple.com"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));
       assert(storeLinks.length>=4,'Header, hero, closing and end-card store links');
@@ -105,7 +104,7 @@ const server=http.createServer((req,res)=>{
         await moving.waitForFunction(()=>document.getAnimations().filter(a=>['m2-enter','m2-pop','m2-art'].includes(a.animationName)).every(a=>a.playState==='finished'),null,{timeout:5000});
         assert.equal(await moving.locator('.hero--illustrated .lede').evaluate(el=>getComputedStyle(el).opacity),'1');
         await playBesideBadge(moving,size,' after the opening');
-        for(const sel of ['.stat-strip','.lang-lists','.service-card','.t-lineup','.docs-lens-host','.t-map','.closing']) {
+        for(const sel of ['.mix','.lang-lists','.service-card','.t-lineup','.docs-lens-host','.t-map','.closing']) {
           await moving.locator(sel).first().scrollIntoViewIfNeeded();
           assert.equal(await moving.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`No sideways scroll with motion at ${sel} ${size.width}`);
         }
@@ -131,8 +130,6 @@ const server=http.createServer((req,res)=>{
       await moving.getByRole('button',{name:'Gagana Samoa'}).click();
       assert.equal(await moving.locator('.lang-say-note').textContent(),'On screen only');
       assert(await moving.locator('#languages').evaluate(el=>el.classList.contains('is-silent')),'Waveform lies flat for an on-screen-only language');
-      assert.equal(await moving.locator('.spark').count(),5);
-      assert.equal(await moving.locator('.t-ask .bubble .sr').textContent(),'Example question: What is paracetamol used for?');
       // The film plays over a page that holds still (founder: the video was "lagging a bit"):
       // no animation runs behind it, no blur under it, and motion.js loops stop
       // (the magnifier stays put). All of it carries on once the film closes.

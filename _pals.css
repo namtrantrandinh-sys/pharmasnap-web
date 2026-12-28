@@ -38,28 +38,12 @@
 .hero--app:not(.hero--orb) .hero-pal ~ .hero-orb, .hero--orb .hero-pal, .hero--orb .hero-ava { display: none; }
 .hero-ava { position: absolute; left: calc(342 / 402 * 100%); top: calc(78.2 / 874 * 100%); width: calc(43.8 / 402 * 100%); aspect-ratio: 1; border-radius: 50%; overflow: clip; background: radial-gradient(circle at 34% 30%, #FFFFFFB3, color-mix(in srgb, var(--glow, #85C8F2) 34%, #E9E4FF) 78%); box-shadow: 0 0 0 calc(var(--hw) * .005) #FFFFFFD9, 0 calc(var(--hw) * .012) calc(var(--hw) * .03) #5A3FA640; }
 .hero-screen .hero-ava img { position: absolute; left: -8%; top: -9%; width: 116%; height: 116%; }
-/* It runs about on the phone's screen, bumps into the sides of the phone, tumbles over and
-   lies there (founder, 28 Dec 2026: "make the mascot on the screen have animation and move
-   around running and hitting the phone", "then just laying there and animated"). While it
-   does, a sheet of pictures takes the place of the still one (<key>-r.webp: 8 x 2, the
-   middle 66% of the whole; eight run, then the bump, the flight, and six lying down
-   without eyes, for the face to lie over). pals.js moves it. */
-.hero-pal .pal, .run-in { transform-origin: 50% 45.5%; }
-.run-in { position: absolute; inset: 0; cursor: pointer; }
-.hero-screen .run-in > img { width: 100%; height: 100%; }
-.run-act { position: absolute; left: 17%; top: 11%; width: 66%; height: 66%; background: var(--act) 0 0 / 800% 200% no-repeat; visibility: hidden; }
-.is-acting .run-in > img { visibility: hidden; }
-.is-acting .run-act { visibility: visible; }
-.is-acting:not(.is-lying) .pal-face { visibility: hidden; }
-.run-floor { position: absolute; left: 24%; top: 72%; width: 52%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #3A145E70, #3A145E00); visibility: hidden; }
-.is-acting .run-floor { visibility: visible; }
-.run-stars { display: none; }
-/* Only the body can be tapped, not the empty corners of the picture. */
-.run-in::after { content: ""; position: absolute; inset: 16% 27% 25%; border-radius: 30%; pointer-events: auto; }
+/* It stands there and looks at you (since 29 Dec 2026 the running is outside the phone,
+   _cast.css); a tap makes it hop. Only the body can be tapped. */
+.hero-pal .pal::after { content: ""; position: absolute; inset: 16% 27% 25%; border-radius: 30%; pointer-events: auto; cursor: pointer; }
+.hero-screen .pal > img { width: 100%; height: 100%; }
 .hero-pal:focus-visible { outline: none; }
-.hero-pal:focus-visible .run-in::after { outline: 3px solid #5B2BC4; outline-offset: 2px; }
-/* The bump: a star where it hit. */
-.hero-hit { position: absolute; width: 30%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; z-index: 3; background: linear-gradient(#FFF6D8, #FFC24A); clip-path: polygon(50% 0, 59% 27%, 82% 12%, 74% 37%, 100% 42%, 78% 56%, 94% 80%, 67% 74%, 60% 100%, 47% 77%, 26% 95%, 29% 70%, 2% 71%, 22% 53%, 0 34%, 28% 34%, 23% 9%, 42% 26%); opacity: 0; }
+.hero-pal:focus-visible .pal::after { outline: 3px solid #5B2BC4; outline-offset: 2px; }
 .hero-tip { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; margin: 0; white-space: nowrap; }
 .hero-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF) 34%, color-mix(in srgb, var(--glow, #85C8F2) 62%, #FFFFFF) 72%, color-mix(in srgb, var(--glow, #85C8F2) 76%, #FFFFFF) 100%); }
 
@@ -70,7 +54,9 @@
 
 /* ── The white stage ───────────────────────────────────────────────────────── */
 .pals { position: relative; z-index: 1; margin-top: -42px; padding: clamp(84px, 11vh, 120px) 0 clamp(44px, 8vh, 88px); border-radius: 42px 42px 0 0; background: #FFFFFF; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
-.hero-staged .pals { margin-top: 0; border-radius: 0; }
+/* While the opening holds the screen, this part comes up over its last stretch, its top edge
+   only light, so you never scroll through an empty white screen (29 Dec 2026). */
+.hero-staged .pals { margin-top: -58vh; margin-top: -58svh; padding-top: 38vh; padding-top: 38svh; border-radius: 0; background: linear-gradient(180deg, #FFFFFF00 0, #FFFFFFB3 16svh, #FFFFFF 30svh); scroll-margin-top: -26vh; scroll-margin-top: -26svh; }
 .pals h2, .pals h3, .pals p { margin: 0; }
 .pals-room { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 56px); align-items: center; }
 .pals-left { min-width: 0; text-align: center; }
@@ -160,24 +146,11 @@
   .pal-host.is-arriving::before { animation: none; }
   .is-blink .pal-face i, .is-happy .pal-face i { transition: none; }
 
-  /* Lying there it breathes, rolls a little, kicks its feet and looks about. */
-  .is-lying .run-in { animation: run-breathe 2.9s ease-in-out infinite alternate, run-roll 5.6s ease-in-out infinite alternate; }
-  @keyframes run-breathe { from { scale: 1 1; } to { scale: 1.05 .99; } }
-  @keyframes run-roll { from { rotate: -4deg; } to { rotate: 5deg; } }
-  .is-lying .run-act { animation: run-kick 4.4s step-end infinite; }
-  @keyframes run-kick { 0%, 57%, 73%, 89% { background-position: 28.5714% 100%; } 59%, 75% { background-position: 42.8571% 100%; } 62%, 78% { background-position: 57.1429% 100%; } 65%, 81% { background-position: 71.4286% 100%; } 68%, 84% { background-position: 85.7143% 100%; } 71%, 87% { background-position: 100% 100%; } }
-  .is-lying:hover .run-act { animation-duration: 1.7s; }
-  .is-lying:hover .pal-face i:nth-child(1), .is-lying:hover .pal-face i:nth-child(2) { opacity: 0; }
-  .is-lying:hover .pal-face i:nth-child(3) { opacity: 1; }
-  .is-dizzy .run-stars { display: block; position: absolute; left: 50%; top: 45.5%; width: 0; height: 0; pointer-events: none; }
-  .run-stars i { position: absolute; width: calc(var(--hw) * .062); aspect-ratio: 1; margin: calc(var(--hw) * -.031); background: #FFC93C; clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%); animation: star-x .62s ease-in-out infinite alternate, star-y .62s ease-in-out -.31s infinite alternate; }
-  .run-stars i:nth-child(2) { animation-delay: -.41s, -.72s; background: #8E5BF0; } .run-stars i:nth-child(3) { animation-delay: -.83s, -1.14s; background: #FF7FA0; }
-  @keyframes star-x { from { translate: calc(var(--hw) * -.12) 0; } to { translate: calc(var(--hw) * .12) 0; } }
-  @keyframes star-y { from { transform: translateY(calc(var(--hw) * -.03)) scale(.7); } to { transform: translateY(calc(var(--hw) * .03)) scale(1.1); } }
   .hero.is-away .hero-pal * { animation-play-state: paused; }
-  .hero-pal:not(.is-acting) > .pal { animation: hero-pal-float 4.6s ease-in-out infinite alternate; }
+  .hero-pal > .pal { animation: hero-pal-float 4.6s ease-in-out infinite alternate; }
   .hero-pal.is-arriving > .pal { animation: pal-in .7s cubic-bezier(.2, 1.4, .4, 1); }
   .hero.is-rising .hero-pal > .pal, .hero.is-away .hero-pal > .pal { animation: none; }
+  .hero-pal.is-hop > .pal { animation: pals-hop .74s cubic-bezier(.3, .1, .3, 1); }
   @keyframes hero-pal-float { from { transform: translateY(-1.6%); } to { transform: translateY(1.6%); } }
 
   /* The dive (hero-app.js): it gets up and stands in its place as the phone rises, shuts its

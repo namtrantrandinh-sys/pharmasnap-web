@@ -1,0 +1,60 @@
+/* ══ THE COMPANIONS OUTSIDE THE PHONE ═════════════════════════════════════════
+   Founder, 29 Dec 2026: "the companion featured outside being cute and one of them running
+   around and it hits the side of the iphone and falls on its butt then looks around."
+   Behaviour: cast.js. They stand round the phone in the opening, on one floor: Peppermint
+   runs round it, bumps into its side, sits down hard and looks about; Biscuit sits and
+   kicks its feet; Spark waves; Frost peeks out from behind the phone.
+
+   🚨 PICTURES: <key>-o.webp, seven across, every cell 100 x 97 with its floor 2.2% above the
+      foot; <key>-of.webp, the strip of the face only, eyes shut above, smiling below, one
+      for each way it turns. -os and -osf are the same for phones. All our own drawings of
+      the app's companions (scratch tool outrun.cjs; not in the site).
+   🚨 Without motion, paused or without JavaScript they simply sit and stand there. */
+.hero-app { --cell: clamp(156px, min(14.6vw, 24.4svh), 228px); }
+.hero-phone { z-index: 1; }
+.mate {
+  position: absolute; left: 50%; top: 0; z-index: 2; width: var(--cell); aspect-ratio: 100 / 97; margin: 0 0 0 calc(var(--cell) / -2); padding: 0;
+  border: 0; background: none; color: inherit; font: inherit; visibility: hidden; pointer-events: none; -webkit-tap-highlight-color: transparent;
+}
+.cast-in .mate { visibility: visible; }
+.mate-body { position: absolute; inset: 0; display: block; transform-origin: 50% 97.8%; background: var(--sheet) 0 0 / 700% calc(var(--rows) * 100%) no-repeat; }
+.mate-face { position: absolute; left: 0; right: 0; top: calc(var(--fy) / 97 * 100%); height: calc(var(--fh) / 97 * 100%); display: block; background: var(--faces) 0 0 / calc(var(--turns) * 100%) 200% no-repeat; visibility: hidden; }
+.mate-floor { position: absolute; left: 24%; right: 24%; bottom: -2.4%; height: 10%; display: block; border-radius: 50%; background: radial-gradient(closest-side, #1D064FB8, #1D064F00); }
+.mate--peppermint { --sheet: url("/img/pals/peppermint-o.webp"); --faces: url("/img/pals/peppermint-of.webp"); --rows: 6; --turns: 13; --fy: 43; --fh: 21; }
+.mate--biscuit { --sheet: url("/img/pals/biscuit-o.webp"); --faces: url("/img/pals/biscuit-of.webp"); --rows: 2; --turns: 9; --fy: 46; --fh: 17; }
+.mate--spark { --sheet: url("/img/pals/spark-o.webp"); --faces: url("/img/pals/spark-of.webp"); --rows: 2; --turns: 9; --fy: 45; --fh: 21; }
+.mate--frost { --sheet: url("/img/pals/frost-o.webp"); --faces: url("/img/pals/frost-of.webp"); --rows: 2; --turns: 9; --fy: 45; --fh: 21; }
+/* Only the body can be tapped, not the empty corners of the picture. */
+.mate-body::after { content: ""; position: absolute; inset: 14% 25% 2%; border-radius: 26%; pointer-events: auto; cursor: pointer; }
+.mate:focus-visible { outline: none; }
+.mate:focus-visible .mate-body::after { outline: 3px solid #FFFFFF; outline-offset: 2px; }
+/* The bump: a star on the side of the phone; then three small ones go round its head, and
+   puffs of cloud where it lands. cast.js moves them. */
+.cast-hit, .cast-star, .cast-puff { position: absolute; left: 50%; top: 0; z-index: 4; display: block; pointer-events: none; }
+.cast-hit { width: calc(var(--cell) * .3); aspect-ratio: 1; margin: calc(var(--cell) * -.15); background: linear-gradient(#FFF6D8, #FFC24A); clip-path: polygon(50% 0, 59% 27%, 82% 12%, 74% 37%, 100% 42%, 78% 56%, 94% 80%, 67% 74%, 62% 100%, 48% 77%, 28% 95%, 30% 69%, 3% 72%, 22% 53%, 0 33%, 28% 33%, 24% 8%, 43% 26%); }
+.cast-star { width: calc(var(--cell) * .085); aspect-ratio: 1; margin: calc(var(--cell) * -.0425); background: #FFD54A; clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%); }
+.cast-star--b { background: #FFFFFF; } .cast-star--c { background: #FF9BC0; }
+.cast-puff { width: calc(var(--cell) * .15); aspect-ratio: 1; margin: calc(var(--cell) * -.075); border-radius: 50%; background: radial-gradient(circle at 40% 32%, #FFFFFF 0%, #FFE3EEE6 45%, #E5B9F000 72%); }
+
+@media (max-width: 1068px) { .hero-app { --cell: clamp(104px, 30.5vw, 218px); } }
+@media (max-width: 734px) {
+  .mate--peppermint { --sheet: url("/img/pals/peppermint-os.webp"); --faces: url("/img/pals/peppermint-osf.webp"); }
+  .mate--biscuit { --sheet: url("/img/pals/biscuit-os.webp"); --faces: url("/img/pals/biscuit-osf.webp"); }
+  .mate--spark { display: none; }
+  .mate--frost { --sheet: url("/img/pals/frost-os.webp"); --faces: url("/img/pals/frost-osf.webp"); }
+}
+/* The opening that does not hold the screen never widens the page. */
+.hero.hero--app:not(.is-stage) .hero-media { overflow-x: clip; }
+/* Without JavaScript: three of them, still, beside the phone. */
+@media (scripting: none) {
+  .mate { visibility: visible; top: auto; bottom: 12%; }
+  .mate--peppermint { translate: calc(var(--cell) * 1.15) 0; } .mate--peppermint .mate-body { background-position: 50% 80%; }
+  .mate--biscuit { translate: calc(var(--cell) * -1.15) 0; } .mate--biscuit .mate-body { background-position: 66.667% 0; }
+  .mate--spark, .mate--frost { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* They step back with the words as you scroll towards the phone (hero-app.js). */
+  .hero.is-stage .mate { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * var(--cell) * .5); }
+  .hero.is-stage.is-faded .mate { visibility: hidden; }
+}
+@media print { .mate { display: none; } }

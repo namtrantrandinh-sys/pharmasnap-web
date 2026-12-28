@@ -175,15 +175,6 @@
     });
   }
 
-  /* 4. THREADS. A spark runs along each joining line: photos into the summary,
-     your record into the answer, the number down to its source. */
-  for (const [i, path] of [...document.querySelectorAll('.sum .link, .me .link, .thread .line')].entries()) {
-    const spark = path.cloneNode(false);
-    spark.setAttribute('class', 'spark'); spark.setAttribute('pathLength', '1');
-    spark.style.animationDelay = `${(i % 3) * .5}s`;
-    path.after(spark);
-  }
-
   /* 5. THE MAP. Ripples spread from the nearest pharmacy, pins bob, and the
      street layers part slightly under the mouse. */
   const map = document.querySelector('.map');
@@ -212,54 +203,10 @@
     box.addEventListener('pointerleave', () => { box.style.setProperty('--mx', 0); box.style.setProperty('--my', 0); });
   }
 
-  /* 6. SPEAK OR TYPE. The sphere looks toward the mouse; the question types
-     itself out while the voice bars move. The full question stays in the
-     page for screen readers the whole time. */
-  const ask = document.querySelector('.t-ask');
-  if (ask) {
-    const orb = ask.querySelector('.ask-orb');
-    const band = ask.closest('.band') || ask;
-    if (fine && orb) {
-      band.addEventListener('pointermove', e => {
-        const r = orb.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
-        const d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 360) * 12;
-        orb.style.setProperty('--ox', `${(dx / d * k).toFixed(1)}px`); orb.style.setProperty('--oy', `${(dy / d * k).toFixed(1)}px`);
-      });
-      band.addEventListener('pointerleave', () => { orb.style.setProperty('--ox', '0px'); orb.style.setProperty('--oy', '0px'); });
-    }
-    const bubble = ask.querySelector('.bubble'), label = bubble && bubble.querySelector('.sr');
-    if (bubble && label) {
-      const textNodes = [...bubble.childNodes].filter(n => n.nodeType === 3);
-      const question = textNodes.map(n => n.textContent).join('').trim();
-      textNodes.forEach(n => n.remove());
-      label.textContent = `${label.textContent.trim()} ${question}`;
-      const shown = document.createElement('span'); shown.setAttribute('aria-hidden', 'true');
-      const typed = document.createElement('span'); typed.className = 'typed'; typed.textContent = question;
-      const ghost = document.createElement('span'); ghost.className = 'ghost';
-      shown.append(typed, ghost); bubble.append(shown);
-      let n = question.length, pause = 0;
-      const step = () => {
-        if (pause > 0) { pause--; return; }
-        if (n >= question.length) { n = 0; ask.classList.add('is-listening'); }
-        else n++;
-        typed.textContent = question.slice(0, n); ghost.textContent = question.slice(n);
-        if (n >= question.length) { ask.classList.remove('is-listening'); pause = 60; }
-      };
-      every(60, ask, step);
-    }
-  }
-
-  /* 7. SCAN. The mouse moves the scan plane across the picture. */
-  const scan = document.querySelector('.scan-feature');
-  if (scan && fine) {
-    track(scan, px => { scan.style.setProperty('--sx', `${(px * 100).toFixed(1)}%`); scan.classList.add('is-manual'); });
-    scan.addEventListener('pointerleave', () => scan.classList.remove('is-manual'));
-  }
-
   /* 8. TILT. Tiles lean toward the mouse with a soft glare. Not the emergency
      tile, and not the two tiles that already follow the mouse. */
   if (fine) {
-    for (const t of document.querySelectorAll('.band .tile:not(.t-sos):not(.t-lineup):not(.t-docs), .pfs-preview-card')) {
+    for (const t of document.querySelectorAll('.band .tile:not(.t-sos):not(.t-lineup):not(.t-docs)')) {
       const glare = document.createElement('span'); glare.className = 'glare'; glare.setAttribute('aria-hidden', 'true');
       t.append(glare); t.classList.add('is-tiltable');
       track(t, (px, py, e, r) => {

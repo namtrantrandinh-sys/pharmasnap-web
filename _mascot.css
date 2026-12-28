@@ -10,7 +10,7 @@
    still orb looking straight out. */
 .mascot {
   --size: 132px;
-  position: absolute; top: -20px; left: -18px; z-index: 1;  /* top left since 28 Dec 2026 (founder: "keep the orange orb top left") */
+  position: absolute; top: -20px; right: 4px; z-index: 1;  /* top right again since 29 Dec 2026 (founder: "move the orange orb to top right") */
   width: var(--size); height: var(--size);
   pointer-events: none;
   overflow: clip;  /* leaning never pokes past the screen edge (no sideways scroll) */
@@ -45,9 +45,9 @@
 .mascot.is-happy .mascot-eyes i::before { opacity: 1; }
 
 /* Narrower than the bar plus a corner for the orb: it hangs just under the bar. */
-@media (max-width: 1299px) { .mascot { --size: 100px; top: 54px; left: -14px; } }
+@media (max-width: 1299px) { .mascot { --size: 100px; top: 54px; right: 2px; } }
 @media (max-width: 1068px) { .mascot { --size: 84px; } }
-@media (max-width: 734px) { .mascot { --size: 66px; top: 54px; left: -7px; } }
+@media (max-width: 734px) { .mascot { --size: 62px; top: 50px; right: 0; } }
 @media print { .mascot { display: none; } }
 
 @media (prefers-reduced-motion: no-preference) {

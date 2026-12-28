@@ -254,6 +254,7 @@
   background: linear-gradient(180deg, #170A2C 0%, #170A2CB3 10%, #170A2C00 30%), linear-gradient(0deg, #120624 0%, #120624C7 7%, #12062400 26%), radial-gradient(60% 32% at 50% 46%, #14073399 0%, #1407335C 50%, #14073300 100%);
 }
 .closing .mark { box-shadow: 0 0 0 6px #FFFFFF1A, 0 24px 50px -18px #FF8A4CCC; }
+.closing .closing-line { margin: 18px 0 0; color: #FFFFFF; font-size: 17px; line-height: 1.45; font-weight: 520; text-shadow: 0 1px 16px #14073380; }
 .closing h2 { color: #FFFFFF; font-weight: 560; letter-spacing: -.045em; text-shadow: 0 2px 26px #1407334D; }
 
 /* ── 6. The foot, in the night ────────────────────────────────────────────── */

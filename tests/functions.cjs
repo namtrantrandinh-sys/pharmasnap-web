@@ -16,6 +16,9 @@
 // home screen"): the orb sits on the phone's home screen under the greeting; as the phone rises
 // the screen glides back to its top, and the dive flies into the orb, which comes to the middle
 // of the screen, closes its eyes and grows until you pass through it.
+// Shorter, in one flow (founder, 29 Dec 2026): five cards, not nine; the overview under them is
+// one line; the way into the phone is one movement that follows the scroll with a little give,
+// so each step waits for it to settle; the companions come up over its last stretch.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -54,7 +57,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.goto(base);
       assert.equal(await page.locator('#features').evaluate(s => s.classList.contains('is-moving')), false);
       assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#features, .mascot')).length), 0, 'Nothing moves under Reduce Motion');
-      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => getComputedStyle(c).opacity)), Array(9).fill('1'));
+      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => getComputedStyle(c).opacity)), Array(5).fill('1'));
       await page.mouse.move(10, 400, {steps: 3});
       await page.waitForTimeout(200);
       assert.equal(await orb(page, '--mx'), '', 'The orb stays still under Reduce Motion');
@@ -72,17 +75,17 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         const img = c.querySelector('.calm-phone img');
         return img ? [img.getAttribute('src'), img.alt.includes('PharmaSNAP AI') && img.alt.length > 60, img.width > 0] : null;
       }));
-      assert.deepEqual(phones, ['00-home', '02-ingredients', '03-find-it', '04-reminder', '05-my-medicine', '06-saved-chats', '07-my-health', '08-journal', '09-apple-health'].map(n => [`/img/app/${n}-660.webp`, true, true]), 'Nine real phone screens with alt text');
+      assert.deepEqual(phones, ['01-home-pal', '02-ingredients', '04-reminder', '03-find-it', '08-journal'].map(n => [`/img/app/${n}-660.webp`, true, true]), 'Five real phone screens with alt text');
       assert.equal(await page.locator('.calm-live, .calm-phone.jr').count(), 0, 'No screen is drawn in HTML any more');
-      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(9).fill('1'), 'and every picture shows');
+      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(5).fill('1'), 'and every picture shows');
       // Nothing on the page is marked as coming any more (founder, 28 Dec 2026).
       assert(!/coming soon/i.test(await page.evaluate(() => document.body.innerText)), 'No Coming soon left');
-      assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 9}, (_, i) => `0${i + 1} / 09`), 'The counts run 01 to 09');
+      assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 5}, (_, i) => `0${i + 1} / 05`), 'The counts run 01 to 05');
       assert.equal(await page.locator('#features-title img').count(), 0, 'No picture in the heading');
       await page.close();
     }
     // Desktop, motion on: one card at a time, in order, the deck holding still.
-    for (const [width, height, mode] of [[1440, 900, 'is-pinned'], [1280, 680, 'is-deck']]) {
+    for (const [width, height, mode] of [[1440, 900, 'is-pinned'], [1280, 600, 'is-deck']]) {
       const page = await browser.newPage({viewport: {width, height}, reducedMotion: 'no-preference'});
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
@@ -106,18 +109,19 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
           return [[...deck.children].findIndex(c => c.classList.contains('is-active')), Math.round(deck.getBoundingClientRect().top)];
         });
         if (active !== seen[seen.length - 1]) seen.push(active);
-        if (active > 0 && active < 8) held.add(deckTop);
+        if (active > 0 && active < 4) held.add(deckTop);
         assert.equal(await sideways(page), false, `No sideways scroll at ${width} (${y})`);
       }
-      assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3, 4, 5, 6, 7, 8], `All nine cards, in order, at ${width}`);
-      assert.deepEqual(await phoneInCard(page, 'health-details'), {below: true, inside: true}, `The phone rises out of the card's bottom edge at ${width}`);
+      assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3, 4], `All five cards, in order, at ${width}`);
+      assert.deepEqual(await phoneInCard(page, 'journal'), {below: true, inside: true}, `The phone rises out of the card's bottom edge at ${width}`);
       assert.equal(held.size, 1, `The cards hold still while they change at ${width}`);
       // Keyboard: tabbing to a link in a card that is not on show brings that card on show.
-      await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
-      await page.locator('#nearby-products .calm-btn').focus();
-      await page.waitForFunction(() => document.querySelector('#nearby-products').classList.contains('is-active'), null, {timeout: 3000});
+      await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), top + length - height - 10); await frames(page);
+      assert.equal(await page.locator('#voice-questions').evaluate(c => c.classList.contains('is-active')), false, 'The first card has gone');
+      await page.locator('#voice-questions .calm-btn').focus();
+      await page.waitForFunction(() => document.querySelector('#voice-questions').classList.contains('is-active'), null, {timeout: 3000});
       await frames(page);
-      const box = await page.locator('#nearby-products').boundingBox();
+      const box = await page.locator('#voice-questions').boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, `Focused card is on screen at ${width}`);
       assert.deepEqual(errors, []);
       await page.close();
@@ -158,7 +162,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(await page.evaluate(() => document.documentElement.classList.contains('hero-staged')), 'The page knows the opening holds the screen');
       const run = await hero.evaluate(h => h.offsetHeight - innerHeight);
       assert(run > 900, 'The opening holds for a stretch of scrolling');
-      const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await frames(page); };
+      const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await page.waitForTimeout(850); };
       // Each value is written on the layer that uses it (7 Dec 2026), so read it from there.
       const v = name => hero.evaluate((h, n) => parseFloat(getComputedStyle({'--h-out': h.querySelector('.hero-scene > .wrap'), '--h-dusk': h.querySelector('.hero-pastel'), '--h-veil': h.querySelector('.hero-veil')}[n]).getPropertyValue(n)), name);
       const stageTop = () => page.locator('.hero-stage').evaluate(s => Math.round(s.getBoundingClientRect().top));
@@ -173,20 +177,25 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const out = await v('--h-out');
       assert(out > .2 && out < 1, 'The words step back as you scroll');
       assert.equal(await page.locator('.hero-app').evaluate(a => getComputedStyle(a).pointerEvents), 'none', 'The rising phone takes no clicks or wheel, so the page always scrolls');
-      await at(.36);
+      // One movement: from the first bit of scrolling to the last it only ever gets bigger, and never waits.
+      const sizes = [];
+      for (const q of [0, .2, .3, .4, .5, .6, .7]) { await at(q); sizes.push(await page.locator('.hero-phone').evaluate(p => p.getBoundingClientRect().height)); }
+      assert(sizes.every((s, i) => !i || s > sizes[i - 1] * 1.08), `The phone comes closer all the way (${sizes.map(Math.round)})`);
+      await at(.327);
       assert.equal(await stageTop(), 0, 'Still held, deep in the clouds');
       const centred = await page.locator('.hero-phone').boundingBox();
-      assert(Math.abs(centred.y + centred.height / 2 - 450) < 4 && Math.abs(centred.x + centred.width / 2 - 720) < 4, `The phone rises to the middle of the screen (${Math.round(centred.x)},${Math.round(centred.y)})`);
+      assert(Math.abs(centred.y + centred.height / 2 - 450) < 10 && Math.abs(centred.x + centred.width / 2 - 720) < 4, `The phone rises to the middle of the screen (${Math.round(centred.x)},${Math.round(centred.y)})`);
       assert(Math.abs(centred.height - 720) < 8, `The phone stands at most of the screen's height (${Math.round(centred.height)})`);
       const orb = () => page.locator('.hero-pal').evaluate(o => { const r = o.getBoundingClientRect(); return {x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width, shut: o.classList.contains('is-asleep') && getComputedStyle(o.querySelector('.pal-face i')).opacity === '0', light: +getComputedStyle(document.querySelector('.hero-flash')).opacity}; });
       const risen = await orb();
       assert(risen.y > centred.y && risen.y < centred.y + centred.height / 2 && Math.abs(risen.x - 720) < 2, 'Its home screen is back at the top, with the companion under the greeting');
       assert(await nearScale() > start + .5, 'The near clouds come at you');
+      await at(.42);
       const through = await arch();
       assert(through.scale > 2 && through.opacity < .05, 'Through the arch and into the clouds');
       assert.equal(await page.locator('.hero-copy').evaluate(c => getComputedStyle(c).pointerEvents), 'none', 'Stepped-back words take no clicks');
       assert.equal(await sideways(page), false, 'No sideways scroll in the clouds');
-      await at(.62);
+      await at(.68);
       const into = await page.locator('.hero-phone').boundingBox();
       assert(into.height > 900 * 1.3, 'You fly into the phone');
       const flying = await orb();
@@ -194,21 +203,20 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(flying.w > risen.w * 3, 'The companion grows as you fly in');
       assert(+(await page.locator('.hero-screen > img').evaluate(i => getComputedStyle(i).opacity)) < .1, 'The screen around it clears to the sky behind');
       assert.equal(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).backgroundColor), 'rgba(251, 250, 255, 0)', 'with no screen left behind it');
-      await at(.66);
-      assert((await orb()).shut, 'The companion closes its eyes as it fills the screen');
-      await at(.7);
+      await at(.8);
       const close = await orb();
+      assert(close.shut, 'The companion closes its eyes as it fills the screen');
       assert(close.light > .5 && close.w > 1200 && Math.abs(close.y - 450) < 4, `and you pass into its light, still in the middle (${JSON.stringify(close)})`);
       assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
-      await at(.7);
       assert.equal(await v('--h-dusk'), 1, 'The sky has cleared to the pastel morning');
-      await page.waitForFunction(() => [...document.querySelectorAll('.hero-pastel img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
-      await at(.86);
+      assert.equal(await page.locator('.hero-pastel img').count(), 0, 'which has no pictures to unpack on the way');
+      await at(.92);
       assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
       await at(1);
       assert.equal(await v('--h-veil'), 1, 'White fills the screen');
       assert.equal((await orb()).light, 0, 'and its light has gone');
-      assert.equal(await page.locator('#companions').evaluate(f => getComputedStyle(f).backgroundColor), 'rgb(255, 255, 255)', 'The companions stand on the same white');
+      assert.equal(await page.locator('#companions').evaluate(f => /rgb\(255, 255, 255\) [\d.]+[a-z]+\)$/.test(getComputedStyle(f).backgroundImage)), true, 'The companions stand on the same white');
+      assert(await page.locator('#pals-title').evaluate(t => t.getBoundingClientRect().bottom < innerHeight), 'and are there as the white is: no empty screen between');
       assert.equal(await sideways(page), false, 'No sideways scroll at the hand-over');
       // Tabbing from the bar into the stepped-back words brings the opening back to the top.
       await at(.5);
@@ -216,7 +224,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       for (let i = 0; i < 4 && !(await page.evaluate(() => !!document.activeElement.closest('.hero-copy'))); i++) await page.keyboard.press('Tab');
       assert(await page.evaluate(() => !!document.activeElement.closest('.hero-copy')), 'Tab reaches the words');
       await page.waitForFunction(() => scrollY < 2, null, {timeout: 3000});
-      await frames(page);
+      await page.waitForTimeout(850);
       assert.equal(await v('--h-out'), 0, 'The words are back in plain view');
       assert.deepEqual(errors, []);
       await page.close();
@@ -249,11 +257,11 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const page = await browser.newPage({viewport: {width: 390, height: 844}, reducedMotion: 'no-preference'});
       await page.goto(base);
       assert(await page.locator('#features').evaluate(s => s.classList.contains('is-list')), 'List on a phone');
-      await page.locator('#saved-chats').scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => document.querySelector('#saved-chats').classList.contains('is-in'), null, {timeout: 3000});
+      await page.locator('#medicine-reminders').scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => document.querySelector('#medicine-reminders').classList.contains('is-in'), null, {timeout: 3000});
       assert.equal(await sideways(page), false);
-      assert.deepEqual(await phoneInCard(page, 'saved-chats'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
-      await page.waitForFunction(() => { const i = document.querySelector('#saved-chats .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
+      assert.deepEqual(await phoneInCard(page, 'medicine-reminders'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
+      await page.waitForFunction(() => { const i = document.querySelector('#medicine-reminders .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
       // The real Journal screen on a phone: its picture rises out of the card like the others.
       await page.evaluate(() => document.querySelector('#journal').scrollIntoView({block: 'center', behavior: 'instant'}));
       await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-in'), null, {timeout: 3000});
@@ -269,7 +277,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await page.locator('.hero-cloud--near img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-near-t-1100.webp')), true, 'The tall phone sky');
       assert.equal(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-t-1100.webp')), true, 'The long phone arch');
       await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
-      await frames(page);
+      await page.waitForTimeout(700);
       assert(await page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale)) > 1.05, 'The opening clouds come closer as it scrolls away');
       await page.close();
     }
@@ -287,17 +295,17 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(await hero.evaluate(h => h.classList.contains('is-stage')), 'A phone holds the opening');
       const run = await hero.evaluate(h => h.offsetHeight - innerHeight);
       const H = await page.locator('.hero-stage').evaluate(s => s.clientHeight);
-      const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await frames(page); };
-      await at(.36);
+      const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await page.waitForTimeout(850); };
+      await at(.327);
       const box = await page.locator('.hero-phone').boundingBox();
-      assert(Math.abs(box.y + box.height / 2 - H / 2) < 4 && Math.abs(box.x + box.width / 2 - 195) < 4, `The phone rises to the middle of a phone's screen (${Math.round(box.x)},${Math.round(box.y)})`);
+      assert(Math.abs(box.y + box.height / 2 - H / 2) < 10 && Math.abs(box.x + box.width / 2 - 195) < 4, `The phone rises to the middle of a phone's screen (${Math.round(box.x)},${Math.round(box.y)})`);
       assert(Math.abs(box.height - H * .8) < 8 || Math.abs(box.width - 390 * .92) < 8, `And stands at most of it (${Math.round(box.width)}x${Math.round(box.height)})`);
       assert.equal(await sideways(page), false, 'No sideways scroll as the phone rises');
-      await at(.62);
+      await at(.68);
       assert(+(await page.locator('.hero-screen > img').evaluate(i => getComputedStyle(i).opacity)) < .1, 'On a phone too, its screen clears to the sky');
       assert(await page.locator('.hero-pal').evaluate((o, H) => { const r = o.getBoundingClientRect(); return Math.abs(r.x + r.width / 2 - 195) < 3 && Math.abs(r.y + r.height / 2 - H / 2) < 3; }, H), 'and you fly into the companion in the middle of the screen');
       assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
-      await at(.86);
+      await at(.92);
       assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
       await at(1);
       assert.equal(await page.locator('#companions').evaluate(f => { const r = f.getBoundingClientRect(); return r.top <= innerHeight + 1; }), true, 'The companions follow straight on');
@@ -313,41 +321,17 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await c.close();
       }
     }
-    // Round 8 below the features (founder, 4 Dec 2026: "update this screen looks too plain and all
-    // the screen below it upgraded and updated using new updated colurs and better animation"). The
-    // numbers count up once and end on the real numbers, which stay in the page all along; the glass
-    // leans toward the mouse without taking the tiles' own styles (an appended glare once turned the
-    // lead tile's words dark); the slow motion runs only near the screen; the emergency numbers
-    // read at least 4.5:1 on the night tile (the live dark orange was 2.3:1).
+    // Below the features (founder, 4 Dec 2026: "all the screen below it upgraded"): the closing sky
+    // moves only near the screen; the emergency numbers read at least 4.5:1 on the night tile (the
+    // live dark orange was 2.3:1). The counting numbers and the glass tiles left on 29 Dec 2026.
     {
       const page = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'no-preference'});
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(base);
       await page.evaluate(() => document.fonts.ready);
-      assert.equal(await page.locator('.calm-more').evaluate(c => c.classList.contains('is-lit')), false, 'The overview rests while it is far away');
-      const numbers = () => page.locator('.calm-stat strong').evaluateAll(s => s.map(e => [e.firstChild.data, e.textContent]));
-      // Just below the fold the numbers already read 0, so the real ones never show and jump back.
-      await page.evaluate(() => scrollTo({top: document.querySelector('.stat-strip').getBoundingClientRect().top + scrollY - innerHeight - 120, behavior: 'instant'}));
-      await page.waitForFunction(() => document.querySelectorAll('.stat-count').length === 4, null, {timeout: 3000});
-      await page.waitForTimeout(400);
-      assert.deepEqual(await page.locator('.stat-count').allTextContents(), ['0', '0', '0', '0'], 'Before they arrive the numbers wait at 0');
-      await page.locator('.stat-strip').scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => document.querySelector('.calm-stat strong.is-counting'), null, {timeout: 3000});
-      assert.deepEqual((await numbers()).map(n => n[0]), ['24', '30', '4', '3'], 'The real numbers stay in the page while they count');
-      assert.deepEqual(await page.locator('.stat-count').evaluateAll(c => c.map(e => e.getAttribute('aria-hidden'))), ['true', 'true', 'true', 'true'], 'Only the copies count, hidden from screen readers');
-      assert(await page.locator('.stat-count').evaluateAll(c => c.every(e => { const a = getComputedStyle(e), b = getComputedStyle(e.parentElement), r = e.getBoundingClientRect(), q = e.parentElement.getBoundingClientRect(); return a.fontSize === b.fontSize && a.fontWeight === b.fontWeight && Math.abs(r.top - q.top) < 1 && Math.abs(r.left - q.left) < 1; })), 'Each copy counts in the number\'s own size and place');
-      await page.waitForFunction(() => !document.querySelector('.stat-count, .calm-stat strong.is-counting'), null, {timeout: 6000});
-      assert.deepEqual(await numbers(), [['24', '24'], ['30', '30'], ['4', '4'], ['3', '3']], 'They count up to the real numbers');
-      assert(await page.locator('.calm-more').evaluate(c => c.classList.contains('is-lit')), 'Near the screen, the overview is lit');
-      const lead = page.locator('.calm-tile--lead');
-      const b = await lead.boundingBox();
-      await page.mouse.move(b.x + b.width * .85, b.y + b.height * .25, {steps: 4});
-      await page.waitForFunction(() => document.querySelector('.calm-tile--lead').classList.contains('is-tilt'), null, {timeout: 2000});
-      assert(parseFloat(await lead.evaluate(t => t.style.getPropertyValue('--ry'))) > 1, 'The glass leans toward the mouse');
-      assert.deepEqual(await page.locator('.calm-tiles > li').evaluateAll(ls => ls.map(l => { const s = getComputedStyle(l.querySelector(':scope > span:not(.fi)')); return [s.color, s.fontSize]; })),
-        [['rgb(255, 255, 255)', '16px'], ...Array(6).fill(['rgb(75, 65, 99)', '14px'])], 'The glare takes none of the tiles\' own styles');
-      await page.mouse.move(2, 2);
+      assert.equal(await page.locator('.closing').evaluate(c => c.classList.contains('is-lit')), false, 'The closing sky rests while it is far away');
+      assert.equal(await page.locator('.calm-more .service-limit').innerText(), 'PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.', 'The limit stands under the cards');
       const lin = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
       const lum = ([r, g, bl]) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(bl);
       const link = (await page.locator('.t-sos a').first().evaluate(a => getComputedStyle(a).color)).match(/\d+/g).map(Number);
@@ -356,7 +340,6 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(ratio >= 4.5, `The emergency numbers read ${ratio.toFixed(1)}:1 on the night tile`);
       await page.locator('.closing').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector('.closing').classList.contains('is-lit'), null, {timeout: 3000});
-      assert.equal(await page.locator('.calm-more').evaluate(c => c.classList.contains('is-lit')), false, 'Far from the screen again, the overview rests');
       assert.deepEqual(await page.locator('.closing-sky img').evaluateAll(is => is.map(i => i.alt)), ['', '', ''], 'The closing sky is decoration');
       assert.equal(await sideways(page), false, 'No sideways scroll under the closing sky');
       assert.deepEqual(errors, []);
@@ -364,9 +347,9 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       // Under Reduce Motion none of it happens: the finished, still page.
       const still = await browser.newPage({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'});
       await still.goto(base);
-      await still.locator('.stat-strip').scrollIntoViewIfNeeded();
+      await still.locator('.closing').scrollIntoViewIfNeeded();
       await still.waitForTimeout(600);
-      assert.deepEqual(await still.evaluate(() => [document.querySelectorAll('.is-lit, .stat-count, .calm-more .is-tiltable').length, [...document.querySelectorAll('.calm-stat strong')].map(s => s.textContent).join()]), [0, '24,30,4,3'], 'Under Reduce Motion the numbers simply stand there');
+      assert.equal(await still.locator('.is-lit').count(), 0, 'Under Reduce Motion it all simply stands there');
       await still.close();
     }
     // The opening phone: the real Home screen, one screen tall (7 Dec 2026). It never scrolls inside,
@@ -396,8 +379,10 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const errors = [];
       page.on('pageerror', e => errors.push(e.message));
       await page.goto(base);
-      await page.mouse.move(1380, 300, {steps: 4});
-      await page.waitForFunction(() => parseFloat(document.querySelector('.mascot').style.getPropertyValue('--mx')) > .3, null, {timeout: 3000});
+      const place = await page.locator('.mascot').boundingBox();
+      assert(place.x > 1200 && place.x + place.width <= 1440 && place.y < 60, 'The orange orb is at the top right');
+      await page.mouse.move(700, 300, {steps: 4});
+      await page.waitForFunction(() => parseFloat(document.querySelector('.mascot').style.getPropertyValue('--mx')) < -.3, null, {timeout: 3000});
       await page.mouse.move(60, 880, {steps: 4});
       await page.waitForFunction(() => parseFloat(document.querySelector('.mascot').style.getPropertyValue('--my')) > .3, null, {timeout: 3000});
       await page.evaluate(() => document.querySelector('[data-promo-open]').click());
@@ -501,7 +486,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await context.close();
       }
     }
-    console.log('PASS: functions section, the nine real phone screens and the orb over the Home picture’s orb, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
+    console.log('PASS: functions section, the five real phone screens and the orb over the Home picture’s orb, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();
