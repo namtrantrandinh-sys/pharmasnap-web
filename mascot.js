@@ -1,7 +1,8 @@
 /* THE ORB MASCOT (founder, 4 Dec 2026: "static on top right corner looking
    around and move with cursor", after the one on tenmin.ai; then "make the
    mascot orange orb move according to how the phone is moving. Like how
-   metamask does it on it's home page"). The orb stays in the top right
+   metamask does it on it's home page"; 28 Dec: "keep the orange orb top
+   left with the movements towards the mouse"). The orb stays in the top left
    corner. With a mouse, its eyes follow the pointer and it leans that way,
    and it smiles when the pointer comes close or rests on a download link.
    On a phone or tablet it follows the device: tip it and the orb looks and
@@ -23,8 +24,8 @@
   const QUIET = 2600;  // after this long without the pointer or the phone moving, it looks around on its own
   const SPOTS = [[0, 0], [-.85, .2], [-.55, .75], [.15, .85], [.75, .35], [-.95, -.25], [.3, -.6], [0, .45], [-.3, .3]];
   let x = 0, y = 0, tx = 0, ty = 0, sw = 0, tsw = 0, raf = 0, last = 0, moved = -1e9, mouse = -1e9, lastY = scrollY;
-  let filmOpen = false, store = false, near = false, wander = 0, blink = 0, glance = 0;
-  const awake = () => !filmOpen && !document.hidden;
+  let filmOpen = false, resting = false, store = false, near = false, wander = 0, blink = 0, glance = 0;
+  const awake = () => !filmOpen && !resting && !document.hidden;
 
   /* Eyes ease toward where it wants to look; the loop stops once they arrive.
      --sway is how far the body leans into the look: further when the phone
@@ -104,6 +105,7 @@
     moved = t;
     tsw = 1;
     look(dx, dy);
+    document.dispatchEvent(new CustomEvent('pharmasnap:tilt', {detail: [dx, dy]}));  // the companions on the page look the same way (pals.js)
   }, {passive: true});
 
   /* iOS: ask from the first plain tap, once. A swipe, a link, a button or the
@@ -188,6 +190,7 @@
     orb.classList.remove('is-blink');
   };
   document.addEventListener('pharmasnap:promo', e => { filmOpen = !!(e.detail && e.detail.open); sync(); });
+  document.addEventListener('pharmasnap:hold', e => { resting = e.detail; sync(); });
   document.addEventListener('visibilitychange', sync);
   sync();
 })();

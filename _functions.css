@@ -156,13 +156,6 @@
 #features .calm-btn:hover { background: linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 48%, #FBFBFF 52%, #FFFFFF 100%); text-decoration: none; }
 #features .calm-btn:active { scale: .97; }
 #features .calm-btn:focus-visible { outline: 3px solid var(--calm-ink); outline-offset: 3px; }
-/* Coming soon: the Journal and Apple Health cards (not in the App Store yet). */
-#features .calm-soon {
-  display: inline-flex; align-items: center; margin-left: 8px; padding: 2px 9px; border-radius: 99px; vertical-align: 1px;
-  background: linear-gradient(180deg, #FFF1E6, #FFE3D0); color: #9A3A07; letter-spacing: .07em; white-space: nowrap;
-  box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 1px #FFCFAE;
-}
-
 /* ── After the cards: the overview as a bento ───────────────────────────── */
 .calm-more { position: relative; z-index: 1; padding: clamp(8px, 3vh, 40px) 0 clamp(64px, 10vh, 112px); }
 .calm-intro {

@@ -1,0 +1,107 @@
+/* ══ GOALS, FRIENDS AND MORE ═══════════════════════════════════════════════════
+   Founder, 28 Dec 2026: "update online website add in all the new features".
+
+   Between the features and "What you can photograph". Both of those meet on the
+   lavender #8587D9, so this part starts and ends on it: no seam.
+
+   🚨 PICTURES ARE THE APP'S OWN (img/next): crops of real screens, nothing drawn
+      in or painted out.
+   🚨 THE COMPANIONS CAN BE TAKEN OUT whole: node tools/without-companions.cjs. Anything
+      that shows one stands between the marks COMPANIONS ON in index.html, and its files
+      are in img/pals and img/next/companions. Keep it so.
+   🚨 CONTRAST. White on #8587D9 is 3.25:1, so white is only for the big heading;
+      running words there are ink #1B1233 (5.4:1). On the cards: ink #22183A and
+      #4B4163, as on the rest of the lower page.
+   🚨 MOTION is at the end, under prefers-reduced-motion: no-preference. */
+
+.next { position: relative; isolation: isolate; overflow: clip; background: #8587D9; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
+.next h2, .next h3, .next p { margin: 0; }
+
+/* ── The titles of its parts ───────────────────────────────────────────────── */
+.next-title { max-width: 860px; margin: 0 auto clamp(28px, 4.5vh, 48px); text-align: center; }
+.next-title :is(h2, h3) { margin: 16px auto 12px; color: #1B1233; font-size: clamp(31px, 4.1vw, 54px); line-height: 1.06; font-weight: 540; letter-spacing: -.042em; text-wrap: balance; }
+.next-title h2 span { display: inline-block; }
+.next-title p { max-width: 620px; margin-inline: auto; color: #1B1233; font-size: clamp(16.5px, 1.4vw, 19px); line-height: 1.46; text-wrap: balance; }
+
+/* ── Track, goals, unlock, friends, profile: one story in four steps ───────── */
+.next-story { position: relative; padding: clamp(24px, 5vh, 56px) 0 clamp(48px, 9vh, 96px); }
+.next-story::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 26% at 6% 26%, #FF9A5C52, #FF9A5C00 70%), radial-gradient(36% 26% at 96% 56%, #D16BE052, #D16BE000 70%), radial-gradient(42% 22% at 40% 94%, #FFB27A42, #FFB27A00 70%);
+}
+.next-eyebrow b { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 9px; border-radius: 50%; background: #5A3FA6; color: #FFFFFF; font-size: 13px; font-weight: 640; letter-spacing: 0; }
+/* Two pieces of the app in one card: the phone, and beside it a piece of another screen. */
+.next-step .next-art { grid-auto-flow: column; gap: 20px; }
+
+/* ── The cards ─────────────────────────────────────────────────────────────── */
+.next-day { position: relative; padding: clamp(8px, 2vh, 24px) 0 clamp(64px, 10vh, 112px); }
+.next-day::before {
+  content: ""; position: absolute; inset: 0 0 10%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(36% 24% at 8% 22%, #FF9A5C4D, #FF9A5C00 70%),
+    radial-gradient(32% 24% at 94% 48%, #D16BE04D, #D16BE000 70%),
+    radial-gradient(38% 24% at 40% 88%, #FFB27A3D, #FFB27A00 70%);
+}
+.next-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 18px; margin: 0; padding: 0; list-style: none; }
+.next-card {
+  --pad: clamp(22px, 2.2vw, 32px);
+  position: relative; isolation: isolate; overflow: clip; grid-column: span 4; min-width: 0;
+  display: grid; grid-template-rows: auto 1fr; gap: 24px; padding: var(--pad) var(--pad) 0; border-radius: 30px;
+  background: linear-gradient(180deg, #FFFFFFF5 0%, #FFFFFFD6 100%);
+  box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 1px #FFFFFF8C, 0 0 0 7px #FFFFFF1A, 0 44px 80px -50px #2A1060B3;
+}
+.next-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(70% 46% at 50% 100%, var(--glow, #FFB27A73), #FFFFFF00 72%);
+}
+.next-card--violet { --glow: #B98AF073; }
+.next-card--blue { --glow: #8FB4F27A; }
+.next-card--rose { --glow: #F2A0C873; }
+.next-copy { min-width: 0; }
+.next-eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: #5A3FA6; font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.next-copy h4 { margin: 20px 0 10px; color: #22183A; font-size: clamp(23px, 2vw, 29px); line-height: 1.14; font-weight: 560; letter-spacing: -.034em; text-wrap: balance; }
+.next-lead { color: #22183A; font-size: clamp(16px, 1.25vw, 17.5px); line-height: 1.46; text-wrap: pretty; }
+.next-fine { margin-top: 12px !important; color: #4B4163; font-size: 14px; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; }
+.next-art { position: relative; display: grid; align-items: end; justify-items: center; min-width: 0; }
+
+/* The phone of the feature cards, standing in the flow, its foot below the card's edge. */
+.next .calm-phone {
+  --pw: min(100%, 300px);
+  position: relative; left: auto; top: auto; translate: none; width: var(--pw); padding: 8px 8px 0; border-radius: 46px 46px 0 0; box-shadow: 0 0 0 1px #D4D7F3, 0 -6px 40px -18px #23268A66, inset 0 1px 1px #FFFFFF;
+}
+.next .calm-phone img { border-radius: 38px 38px 0 0; }
+.next .calm-phone::after { top: 16px; width: 88px; height: 26px; }
+/* A piece of a screen, on its own. */
+.next-glimpse { width: min(100%, 330px); margin-bottom: var(--pad); padding: 7px; border-radius: 30px; background: linear-gradient(160deg, #FFFFFF 10%, #E7E9FA 90%); box-shadow: 0 0 0 1px #D4D7F3, 0 26px 44px -30px #23268A8C; }
+.next-glimpse img { display: block; width: 100%; height: auto; border-radius: 23px; }
+
+@media (min-width: 900px) {
+  .next-card--wide { grid-column: span 8; }
+  .next-card--half { grid-column: span 6; }
+  .next-card--wide { grid-template: 1fr / minmax(0, 1fr) minmax(0, 330px); gap: 32px; align-items: stretch; }
+  .next-card--wide .next-copy { padding-bottom: var(--pad); }
+  .next-card--wide .next-eyebrow { justify-content: flex-start; }
+  .next-card--wide .next-copy h4 { font-size: clamp(28px, 2.9vw, 42px); }
+}
+@media (min-width: 900px) {
+  .next-step { grid-column: span 6; }
+  .next-step.next-step--full { grid-column: span 12; grid-template: 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
+  .next-step--full .next-copy { align-self: center; padding-bottom: var(--pad); }
+  .next-step--full .next-eyebrow { justify-content: flex-start; }
+  .next-step--full .next-copy h4 { font-size: clamp(27px, 2.7vw, 38px); }
+  /* The last card of an odd row takes the whole row (the page without the companions). */
+  .next-card--half:last-child:nth-child(4) { grid-column: span 12; }
+}
+@media (max-width: 1099px) { .next-step .next-art { grid-auto-flow: row; }
+  /* One above the other, the second screen lies over the cut foot of the first. */
+  .next-step .calm-phone + .next-glimpse { z-index: 1; margin-top: -25px; } }
+@media (min-width: 600px) and (max-width: 899px) { .next-card { grid-column: span 6; } .next-card--wide, .next-step { grid-column: span 12; } .next-step .next-art { grid-auto-flow: column; } .next-step .calm-phone + .next-glimpse { margin-top: 0; } }
+@media (max-width: 599px) { .next-grid { display: flex; flex-direction: column; gap: 16px; } .next-card { border-radius: 26px; } }
+
+.next-limit { margin-top: 22px !important; color: #1B1233; font-size: 14.5px; line-height: 1.5; text-align: center; text-wrap: balance; }
+
+/* ── Motion ────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .next.is-moving .next-card { transition: opacity .7s ease, translate .9s cubic-bezier(.22, 1, .36, 1); }
+  .next.is-moving .next-card:not(.is-in) { opacity: .35; translate: 0 26px; }
+}

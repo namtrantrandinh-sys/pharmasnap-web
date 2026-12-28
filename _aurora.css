@@ -147,6 +147,9 @@
 .band, .pfs-preview, .closing, .foot { font-family: var(--a-font); }
 .band.light, .band.light-cont { position: relative; isolation: isolate; --ink: #22183A; --ink2: #4B4163; --hair: #E6DCF3; --brand-ink: #A3360B; }
 /* From the features' lavender, lighter and warmer as you go down. */
+/* The drifting light behind these two parts reaches past the edge: without the clip a wide
+   screen could be scrolled up to 8px sideways (found 28 Dec 2026, tests/next.cjs). */
+.band.light, .band.light-cont { overflow-x: clip; }
 .band.light { background: linear-gradient(180deg, #8587D9 0px, #9D97E2 100px, #C4BCEF 280px, #E6DDF6 560px, #F6EEF7 900px, #FBF1EE 1300px); }
 /* ... and at its foot the first of the sunset, which the conversation band finishes. */
 .band.light-cont { background: linear-gradient(180deg, #FBF1EE 0%, #F6EEF8 55%, #F3EDFB calc(100% - 64px), #F5D2DF calc(100% - 32px), #F4B2A2 100%); }

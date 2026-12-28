@@ -16,7 +16,10 @@
      gets the whole screen's effort; they carry on when it closes. */
   let filmOpen = false;
   const resync = new Set();
-  document.addEventListener('pharmasnap:promo', e => { filmOpen = !!(e.detail && e.detail.open); resync.forEach(fn => fn()); });
+  let film = false, resting = false;  // resting: "Pause the movement" (hold.js)
+  const settle = () => { filmOpen = film || resting; resync.forEach(fn => fn()); };
+  document.addEventListener('pharmasnap:promo', e => { film = !!(e.detail && e.detail.open); settle(); });
+  document.addEventListener('pharmasnap:hold', e => { resting = e.detail; settle(); });
   const watch = (el, cb, threshold = 0.3) => {
     const io = new IntersectionObserver(([e]) => cb(e.isIntersecting), {threshold});
     io.observe(el);

@@ -35,11 +35,17 @@
 //    page. Each frame reads the opening's place once (frame.js, pharmaFrame) and writes
 //    each value only to the layer that uses it, and only when it changed: written on the
 //    whole opening, every value made the browser restyle everything inside it.
+// Into the companion (founder, 28 Dec 2026: "changing the orange orb to a companion"): the
+//    app's Home shows your companion where the orb was, so the dive flies into that one
+//    instead (.hero-pal, pals.js), unless the orange orb is picked (.hero--orb) or the page
+//    has no companions. It shuts its eyes, and you come out in the light of its own colour
+//    (--h-flash) on the white where the companions stand.
 (() => {
   const hero = document.querySelector('.hero--app');
   const screen = hero && hero.querySelector('.hero-screen');
   if (!screen || !('IntersectionObserver' in window)) return;
-  const orb = screen.querySelector('.hero-orb');
+  const orange = screen.querySelector('.hero-orb'), pal = screen.querySelector('.hero-pal');
+  let orb = pal || orange;
   const root = document.documentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const wide = matchMedia('(min-width: 1069px)');
@@ -61,7 +67,8 @@
   const clouds = hero.querySelector('.hero-clouds');
   const pastel = hero.querySelector('.hero-pastel');
   const veil = hero.querySelector('.hero-veil');
-  const words = [hero.querySelector('.hero-scene > .wrap'), hero.querySelector('.hero-scrim')].filter(Boolean);
+  const words = ['.hero-scene > .wrap', '.hero-scrim', '.hold-all--hero'].map(s => hero.querySelector(s)).filter(Boolean);
+  const flash = hero.querySelector('.hero-flash');
   const written = new Map();
   const put = (els, name, value) => {
     const text = value.toFixed(4);
@@ -80,6 +87,7 @@
   // Where the phone goes: the middle of the screen, 80% of its height and never wider
   // than 92% of it. Layout positions only, so the scroll's own moves never feed back.
   function aim() {
+    orb = pal && !hero.classList.contains('hero--orb') ? pal : orange;
     let y = 0;
     for (let el = phone; el && el !== stage; el = el.offsetParent) y += el.offsetTop;
     const h = phone.offsetHeight, H = stage.clientHeight;
@@ -95,7 +103,8 @@
     hero.style.setProperty('--rise-s', s.toFixed(3));
     hero.style.setProperty('--orb-o', `${oy.toFixed(1)}px`);
     hero.style.setProperty('--orb-d', `${(s * (h / 2 - oy)).toFixed(1)}px`);
-    const sphere = (orb ? orb.offsetWidth * .6 : phone.offsetWidth) * s;
+    // The companion's body is a third of its picture, the orb's sphere 60% of it.
+    const sphere = (orb ? orb.offsetWidth * (orb === pal ? .36 : .6) : phone.offsetWidth) * s;
     diveK = 1 - 1 / Math.max(2, Math.hypot(innerWidth, H) * 1.1 / sphere);
   }
 
@@ -115,6 +124,7 @@
     root.classList.toggle('hero-staged', staged);
     if (staged) aim();
     else hero.classList.remove('is-faded', 'is-through', 'is-dusk', 'is-dawn', 'is-veiled', 'is-rising', 'is-dived');
+    if (!staged && pal) pal.classList.remove('is-asleep');
     if (past) {
       const shift = next.getBoundingClientRect().top - before;
       if (Math.abs(shift) > 1) scrollBy({top: shift, behavior: 'instant'});
@@ -158,7 +168,9 @@
       put([phone], '--h-open', smooth(seg(p, .46, .58)));
       put([phone], '--h-blink', seg(p, .6, .68));
       put([phone], '--h-clear', smooth(seg(p, .69, .74)));
-      hero.classList.toggle('is-rising', p > .02);
+      if (flash) put([flash], '--h-flash', smooth(seg(p, .62, .72)) * (1 - smooth(seg(p, .75, .9))));
+      if (pal) pal.classList.toggle('is-asleep', p > .6);
+      if (hero.classList.contains('is-rising') !== p > .02) { hero.classList.toggle('is-rising', p > .02); document.dispatchEvent(new CustomEvent('pharmasnap:rise', {detail: p > .02})); }
       hero.classList.toggle('is-dived', p > .74);
       hero.classList.toggle('is-faded', p > .2);
       hero.classList.toggle('is-through', p > .365);
@@ -184,6 +196,7 @@
     kick();
   }).observe(hero);
   addEventListener('scroll', kick, {passive: true});
+  document.addEventListener('pharmasnap:pal', () => { if (staged) { aim(); last = -1; kick(); } });
   let resized = 0;
   addEventListener('resize', () => { clearTimeout(resized); resized = setTimeout(setStage, 150); });
   for (const query of [reduce, wide]) {

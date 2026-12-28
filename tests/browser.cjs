@@ -64,10 +64,10 @@ const server=http.createServer((req,res)=>{
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     for(const size of [{width:1440,height:1000},{width:820,height:1000},{width:390,height:844},{width:320,height:750}]) {
-      await page.setViewportSize(size);await page.goto(base);await page.locator('.hero-screen img').evaluate(img=>img.decode());
+      await page.setViewportSize(size);await page.goto(base);await page.locator('.hero-screen > img').evaluate(img=>img.decode());
       assert((await page.locator('.lede').textContent()).includes('medicines and health documents'));
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-      assert.equal(await page.locator('.hero-screen img').getAttribute('src'),'/img/app/00-home-660.webp');
+      assert.equal(await page.locator('.hero-screen > img').getAttribute('src'),'/img/app/01-home-pal-660.webp');
       const phone=await page.locator('.hero-phone').boundingBox(),copy=await page.locator('.hero-copy').boundingBox();assert(phone.x>=0&&phone.x+phone.width<=size.width,`The app preview fits at ${size.width}`);assert(phone.y>=copy.y+copy.height-1,`The app preview sits under the words at ${size.width}`);assert(Math.abs(phone.x+phone.width/2-size.width/2)<=2,`The app preview is centred at ${size.width}`);
       assert((await page.locator('#ingredients').textContent()).includes('Choose several allergens'));
       assert((await page.locator('#ingredients').textContent()).includes('enter your own name'));

@@ -400,14 +400,34 @@
   .hero.is-stage .hero-pastel .hero-cloud { animation: none; }
   .hero.is-stage .hero-pastel .hero-cloud img { animation: hero-drift 80s linear -25s infinite alternate; }
 
-  /* 4. Lavender rises and fills the screen (--h-veil), the colour the features
-     begin in, so the opening hands over without a seam. */
+  /* 4. White rises and fills the screen (--h-veil), the colour the next part begins in
+     (since 28 Dec 2026 the companions on white, or the health part in the page without
+     them), so the opening hands over without a seam. */
   .hero.is-stage .hero-veil {
     left: 0; right: 0; top: 0; height: 150%;
-    background: linear-gradient(180deg, #8587D900 0%, #8587D9B3 18%, #8587D9 33.4%, #8587D9 100%);
+    background: linear-gradient(180deg, #FFFFFF00 0%, #FFFFFFB3 18%, #FFFFFF 33.4%, #FFFFFF 100%);
     translate: 0 calc(66.67% - var(--h-veil, 0) * 100%);
   }
   .hero.is-stage:not(.is-veiled) .hero-veil { visibility: hidden; }
-  /* The features' own cloud band would repeat the sky: it steps aside. */
-  html.hero-staged #features .calm-clouds { display: none; }
 }
+
+/* ── Pause the movement (hold.js) ─────────────────────────────────────────────
+   Only what moves by itself and never ends is stopped: a picture that is just arriving
+   would stay half there. tests/next.cjs looks for any that is missing here. */
+.hold-all { padding: 6px 4px; border: 0; background: none; color: #4B4163; font: inherit; font-size: 14.5px; font-weight: 560; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.hold-all[hidden] { display: none; }
+.hold-all:focus-visible { outline: 3px solid #5B2BC4; outline-offset: 2px; border-radius: 8px; }
+.hold-all--hero { position: absolute; z-index: 6; right: max(20px, env(safe-area-inset-right)); bottom: 22px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #1B0F33A6; box-shadow: inset 0 0 0 1px #FFFFFF47; color: #FFFFFF; }
+.hold-all--hero:focus-visible { outline-color: #FFFFFF; border-radius: 50%; }
+.hold-all--hero path { fill: currentColor; }
+.hold-all--hero .hold-go, .is-held .hold-all--hero .hold-stop { display: none; }
+.is-held .hold-all--hero .hold-go { display: block; }
+.hero.is-stage .hold-all--hero { opacity: calc(1 - var(--h-out, 0)); }
+.hero.is-stage.is-faded .hold-all--hero { visibility: hidden; }
+@media (max-width: 734px) { .hold-all--hero { right: 8px; bottom: 14px; width: 40px; height: 40px; } }
+@media (max-width: 360px) { .hold-all--hero { right: 5px; width: 38px; height: 38px; } }
+@media print { .hold-all { display: none; } }
+.is-held :is(.hero-cloud img, .hero-orb i, .mascot-body, .run-in, .run-act, .run-stars i, .hero-pal > .pal, .pals-stage > .pal > img, .pals-stage .pal-face, .pals-stage .pal-worn, .pals-grid img, .sync-big img, .night-stars, .night-pal .pal, .night-z, .calm-cloud, .calm-puff, .closing-cloud img, .closing h2 .w, .spark, .bars rect, .ask-orb, .orb-aura, .scan-line, .pfs-preview-orb, .me .dot, .me .card, .you .halo, .ripple, .bob, .mic, .voice-line) { animation-play-state: paused !important; }
+.is-held :is(.calm-tile--lead, .calm-stat, .band, .closing, .promo-play, .play)::before, .is-held :is(.calm-tile--lead, .calm-stat, .band, .closing, .promo-play, .play, .typed)::after { animation-play-state: paused !important; }
+/* The first of these two brings them in; only the second goes on for ever. */
+.is-held :is(.hero-answer, .closing .mark) { animation-play-state: running, paused !important; }

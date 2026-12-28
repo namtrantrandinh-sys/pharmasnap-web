@@ -1,0 +1,225 @@
+/* ══ THE COMPANIONS ON THE PAGE ════════════════════════════════════════════════
+   Founder, 28 Dec 2026: "allow companions to be seen at homepage as well. changing the
+   orange orb to a companion. Make the companion featuring on the white background".
+   Behaviour: pals.js. Every picture is the app's own drawing (img/pals).
+
+   🚨 A COMPANION IS TWO PICTURES: <key>-m.webp (or the big <key>.webp) without eyes, and
+      <key>-f.webp, three faces side by side: eyes open, shut, smiling. The face lies at
+      30% / 32.9167%, 40% x 21.6667% of the picture. --mx and --my (-1 to 1, on the host)
+      say where the eyes look; how far they go is the app's own (engine/stillFace.ts).
+   🚨 THE COMPANIONS CAN BE TAKEN OUT whole: node tools/without-companions.cjs.
+   🚨 CONTRAST: on white, running words are #22183A and #4B4163.
+   🚨 MOTION is at the end, under prefers-reduced-motion: no-preference. */
+
+.pal { position: relative; display: block; aspect-ratio: 1; }
+.pal > img { display: block; width: 100%; height: 100%; object-fit: contain; -webkit-user-drag: none; user-select: none; }
+.pal-face { position: absolute; left: 30%; top: 32.9167%; width: 40%; height: 21.6667%; pointer-events: none; }
+.pal-face i { position: absolute; inset: 0; background: var(--face) 0 0 / 300% 100% no-repeat; translate: calc(var(--mx, 0) * var(--aside, 1) * 9.9%) calc(var(--my, 0) * 18%); }
+.pal-face i:nth-child(2) { background-position: 50% 0; opacity: 0; }
+.pal-face i:nth-child(3) { background-position: 100% 0; opacity: 0; translate: calc(var(--mx, 0) * 4.2%) 0; }
+.pal.is-armour .pal-face i { translate: calc(var(--mx, 0) * 9.9%) calc(var(--my, 0) * 3%); }
+.is-blink .pal-face i:nth-child(1), .is-happy .pal-face i:nth-child(1), .is-asleep .pal-face i:nth-child(1) { opacity: 0; }
+.is-blink:not(.is-happy) .pal-face i:nth-child(2), .is-asleep .pal-face i:nth-child(2) { opacity: 1; }
+.is-happy:not(.is-asleep) .pal-face i:nth-child(3) { opacity: 1; }
+.is-asleep .pal-face i { translate: 0 14%; }
+/* The orange orb: two upright pills, no mouth. */
+.pal.is-orb > img { scale: .8; }
+.pal.is-orb .pal-face { inset: 0; width: auto; height: auto; }
+.pal.is-orb .pal-face i { inset: auto; top: 45.5%; width: 3.9%; height: 6.8%; border-radius: 99px; background: #1F1714; opacity: 1; translate: calc(var(--mx, 0) * 90%) calc(var(--my, 0) * 40%); }
+.pal.is-orb .pal-face i:nth-child(1) { left: 42.3%; }
+.pal.is-orb .pal-face i:nth-child(2) { right: 42.3%; }
+.pal.is-orb .pal-face i:nth-child(3) { display: none; }
+:is(.is-blink, .is-happy, .is-asleep) .pal.is-orb .pal-face i { scale: 1 .14; }
+
+/* ── The opening ───────────────────────────────────────────────────────────────
+   As on the app's Home: the companion's picture is 140 of 402 points wide, its middle at
+   201 x 273. The one in the round picture at the top right is the same one. */
+.hero-pal { position: absolute; left: calc(131 / 402 * 100%); top: calc(203 / 874 * 100%); width: calc(140 / 402 * 100%); aspect-ratio: 1; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; z-index: 1; -webkit-tap-highlight-color: transparent; }
+.hero--app:not(.hero--orb) .hero-pal ~ .hero-orb, .hero--orb .hero-pal, .hero--orb .hero-ava { display: none; }
+.hero-ava { position: absolute; left: calc(342 / 402 * 100%); top: calc(78.2 / 874 * 100%); width: calc(43.8 / 402 * 100%); aspect-ratio: 1; border-radius: 50%; overflow: clip; background: radial-gradient(circle at 34% 30%, #FFFFFFB3, color-mix(in srgb, var(--glow, #85C8F2) 34%, #E9E4FF) 78%); box-shadow: 0 0 0 calc(var(--hw) * .005) #FFFFFFD9, 0 calc(var(--hw) * .012) calc(var(--hw) * .03) #5A3FA640; }
+.hero-screen .hero-ava img { position: absolute; left: -8%; top: -9%; width: 116%; height: 116%; }
+/* It runs about on the phone's screen, bumps into the sides of the phone, tumbles over and
+   lies there (founder, 28 Dec 2026: "make the mascot on the screen have animation and move
+   around running and hitting the phone", "then just laying there and animated"). While it
+   does, a sheet of pictures takes the place of the still one (<key>-r.webp: 8 x 2, the
+   middle 66% of the whole; eight run, then the bump, the flight, and six lying down
+   without eyes, for the face to lie over). pals.js moves it. */
+.hero-pal .pal, .run-in { transform-origin: 50% 45.5%; }
+.run-in { position: absolute; inset: 0; cursor: pointer; }
+.hero-screen .run-in > img { width: 100%; height: 100%; }
+.run-act { position: absolute; left: 17%; top: 11%; width: 66%; height: 66%; background: var(--act) 0 0 / 800% 200% no-repeat; visibility: hidden; }
+.is-acting .run-in > img { visibility: hidden; }
+.is-acting .run-act { visibility: visible; }
+.is-acting:not(.is-lying) .pal-face { visibility: hidden; }
+.run-floor { position: absolute; left: 24%; top: 72%; width: 52%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, #3A145E70, #3A145E00); visibility: hidden; }
+.is-acting .run-floor { visibility: visible; }
+.run-stars { display: none; }
+/* Only the body can be tapped, not the empty corners of the picture. */
+.run-in::after { content: ""; position: absolute; inset: 16% 27% 25%; border-radius: 30%; pointer-events: auto; }
+.hero-pal:focus-visible { outline: none; }
+.hero-pal:focus-visible .run-in::after { outline: 3px solid #5B2BC4; outline-offset: 2px; }
+/* The bump: a star where it hit. */
+.hero-hit { position: absolute; width: 30%; aspect-ratio: 1; translate: -50% -50%; pointer-events: none; z-index: 3; background: linear-gradient(#FFF6D8, #FFC24A); clip-path: polygon(50% 0, 59% 27%, 82% 12%, 74% 37%, 100% 42%, 78% 56%, 94% 80%, 67% 74%, 60% 100%, 47% 77%, 26% 95%, 29% 70%, 2% 71%, 22% 53%, 0 34%, 28% 34%, 23% 9%, 42% 26%); opacity: 0; }
+.hero-tip { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; margin: 0; white-space: nowrap; }
+.hero-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF) 34%, color-mix(in srgb, var(--glow, #85C8F2) 62%, #FFFFFF) 72%, color-mix(in srgb, var(--glow, #85C8F2) 76%, #FFFFFF) 100%); }
+
+/* ── The eleven to find ───────────────────────────────────────────────────────
+   Dark shapes with lit eyes (<key>-q.webp, <key>-qf.webp; small, <key>-qs.webp) until
+   goals unlock them. Powering one up lights it for a moment. */
+.pal.is-secret { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF00)); }
+
+/* ── The white stage ───────────────────────────────────────────────────────── */
+.pals { position: relative; z-index: 1; margin-top: -42px; padding: clamp(84px, 11vh, 120px) 0 clamp(44px, 8vh, 88px); border-radius: 42px 42px 0 0; background: #FFFFFF; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
+.hero-staged .pals { margin-top: 0; border-radius: 0; }
+.pals h2, .pals h3, .pals p { margin: 0; }
+.pals-room { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 56px); align-items: center; }
+.pals-left { min-width: 0; text-align: center; }
+.pals-stage { position: relative; width: min(100%, 480px, 50svh); aspect-ratio: 1; margin: 0 auto; isolation: isolate; }
+/* A soft light in its own colour, and the floor it stands on. */
+.pals-stage::before { content: ""; position: absolute; z-index: -2; inset: 4%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--glow, #85C8F2) 30%, #FFFFFF) 0%, color-mix(in srgb, var(--glow, #85C8F2) 10%, #FFFFFF) 56%, #FFFFFF00 100%); }
+.pals-stage::after { content: ""; position: absolute; z-index: -1; left: 26%; right: 26%; bottom: 17.5%; height: 5%; border-radius: 50%; background: radial-gradient(closest-side, #22183A33, #22183A00); }
+.pals-stage .pal { position: absolute; inset: 0; }
+.pals-touch { position: absolute; inset: 4% 10%; z-index: 5; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.pals-stage.is-dragged .pals-touch { cursor: grabbing; }
+.pals-turned { position: absolute; inset: 0; z-index: 2; opacity: 0; background: center / 600% 600% no-repeat; mix-blend-mode: multiply; pointer-events: none; }
+.pals-stage.is-turned .pals-turned { opacity: 1; }
+.pals-stage.is-turned .pal { visibility: hidden; }
+.pal-worn { position: absolute; inset: 0; pointer-events: none; }
+.pal-worn img { position: absolute; display: block; }
+.pals-card { position: relative; z-index: 1; min-height: 104px; margin-top: -2.5%; }
+.pals-name { color: #1B1233; font-size: clamp(27px, 2.7vw, 38px); line-height: 1.1; font-weight: 580; letter-spacing: -.04em; }
+.pals-line { margin-top: 6px !important; color: #4B4163; font-size: 17px; line-height: 1.4; }
+.pals-level { display: inline-block; margin-top: 10px !important; padding: 5px 13px; border-radius: 99px; background: #F1EEFB; color: #4B3A86; font-size: 13px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
+.pals-level[data-tier="1"] { background: #E2F0FF; color: #17528F; }
+.pals-level[data-tier="2"] { background: #EFE4FF; color: #5B2AA8; }
+.pals-level[data-tier="3"] { background: #FFEFCB; color: #7A4A00; }
+.pals-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+.pals-do button, .pals-tabs button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: #F3F0FC; color: #22183A; font: 600 16px/1.2 var(--a-font); letter-spacing: -.012em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pals-do button:first-child { background: #22183A; color: #FFFFFF; }
+.pals-do button:hover, .pals-tabs button:hover { background: #E7E1F9; }
+.pals-do button:first-child:hover { background: #3A2B5E; }
+.pals-hint { margin-top: 12px !important; color: #625879; font-size: 14.5px; line-height: 1.45; }
+
+.pals-right { min-width: 0; }
+.pals-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.pals-tabs button { min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 560; }
+.pals-tabs button[aria-pressed="true"] { background: #22183A; color: #FFFFFF; }
+.pals-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pals-grid li { min-width: 0; }
+.pals-grid button { position: relative; display: block; width: 100%; aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 27%; background: #F7F5FD; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; }
+.pals-grid button img { display: block; width: 112%; height: 112%; margin: -6%; pointer-events: none; }
+.pals-grid button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pals-grid button:hover { background: #ECE7FB; }
+.pals-grid button[data-tier]::after { content: ""; position: absolute; right: 6%; top: 6%; width: 9px; height: 9px; border-radius: 50%; background: #3C8BE0; box-shadow: 0 0 0 2px #FFFFFF; }
+.pals-grid button[data-tier="2"]::after { background: #8A45F0; }
+.pals-grid button[data-tier="3"]::after { background: #F2A516; }
+.pals-grid button[aria-pressed="true"] { background: #FFFFFF; box-shadow: 0 0 0 3px #6A45C9; }
+.pals-keys { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; list-style: none; color: #4B4163; font-size: 14px; line-height: 1.4; }
+.pals-keys li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--dot); }
+.pals-things { margin-top: 22px; padding: 16px 18px 18px; border-radius: 26px; background: #FAF8FF; box-shadow: inset 0 0 0 1px #ECE7FB; }
+.pals-things h3 { margin: 0 0 10px; color: #22183A; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; }
+.pals-things div { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; }
+.pals-things button { display: grid; place-items: center; min-width: 0; aspect-ratio: 1; margin: 0; padding: 7%; border: 0; border-radius: 27%; background: #FFFFFF; box-shadow: 0 0 0 1px #E7E1F6; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pals-things button img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pals-things button:hover { background: #F1EDFD; }
+.pals-things button[aria-pressed="true"] { box-shadow: 0 0 0 3px #6A45C9; }
+.pals-things button:disabled { opacity: .32; cursor: default; }
+.pals :is(button):focus-visible { outline: 3px solid #E0670F; outline-offset: 3px; }
+.pals-note { max-width: 700px; margin: clamp(26px, 5vh, 48px) auto 0 !important; color: #4B4163; font-size: 15.5px; line-height: 1.5; text-align: center; text-wrap: balance; }
+
+@media (max-width: 1068px) and (min-width: 700px) { .pals-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .pals-things div { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* A phone: the stage and two rows of companions fit on one screen, so you see the one
+   you tap. The rows run sideways inside their own strip. */
+@media (max-width: 699px) {
+  .pals-room { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .pals-left, .pals-right { display: contents; }
+  .pals-stage { order: 1; width: min(80vw, 34svh); }
+  .pals-card { order: 2; min-height: 98px; margin-bottom: 14px; text-align: center; }
+  .pals-tabs { order: 3; }
+  .pals-room .pals-grid { order: 4; }
+  .pals-keys { order: 5; justify-content: center; margin-top: 6px; }
+  .pals-do { order: 6; flex-wrap: nowrap; gap: 6px; margin-top: 18px; }
+  .pals-do button { flex: 1 1 auto; padding: 0 8px; font-size: 14.5px; white-space: nowrap; }
+  .pals-hint { order: 7; text-align: center; text-wrap: balance; }
+  .pals-hold { order: 7; text-align: center; }
+  .pals-things { order: 8; }
+  .pals-tabs { flex-wrap: nowrap; gap: 6px; }
+  .pals-tabs button { flex: 1 1 auto; padding: 0 10px; font-size: 14px; }
+  .pals-grid { display: grid; grid-auto-flow: column; grid-template: repeat(2, 74px) / none; grid-auto-columns: 74px; gap: 8px; margin: 0 -16px; padding: 6px 16px 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+  .pals-grid::-webkit-scrollbar { display: none; }
+  .pals-grid li { scroll-snap-align: start; }
+  .pals-things div { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* ── Motion ────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .pal-host .pal { transition: scale .15s ease-in, opacity .15s ease-in; }
+  .pal-host.is-leaving .pal { scale: .72; opacity: 0; }
+  .pal-host.is-arriving .pal { animation: pal-in .7s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes pal-in { from { scale: .5; opacity: .2; } 45% { opacity: 1; } to { scale: 1; opacity: 1; } }
+  .pal-host.is-arriving::before { animation: none; }
+  .is-blink .pal-face i, .is-happy .pal-face i { transition: none; }
+
+  /* Lying there it breathes, rolls a little, kicks its feet and looks about. */
+  .is-lying .run-in { animation: run-breathe 2.9s ease-in-out infinite alternate, run-roll 5.6s ease-in-out infinite alternate; }
+  @keyframes run-breathe { from { scale: 1 1; } to { scale: 1.05 .99; } }
+  @keyframes run-roll { from { rotate: -4deg; } to { rotate: 5deg; } }
+  .is-lying .run-act { animation: run-kick 4.4s step-end infinite; }
+  @keyframes run-kick { 0%, 57%, 73%, 89% { background-position: 28.5714% 100%; } 59%, 75% { background-position: 42.8571% 100%; } 62%, 78% { background-position: 57.1429% 100%; } 65%, 81% { background-position: 71.4286% 100%; } 68%, 84% { background-position: 85.7143% 100%; } 71%, 87% { background-position: 100% 100%; } }
+  .is-lying:hover .run-act { animation-duration: 1.7s; }
+  .is-lying:hover .pal-face i:nth-child(1), .is-lying:hover .pal-face i:nth-child(2) { opacity: 0; }
+  .is-lying:hover .pal-face i:nth-child(3) { opacity: 1; }
+  .is-dizzy .run-stars { display: block; position: absolute; left: 50%; top: 45.5%; width: 0; height: 0; pointer-events: none; }
+  .run-stars i { position: absolute; width: calc(var(--hw) * .062); aspect-ratio: 1; margin: calc(var(--hw) * -.031); background: #FFC93C; clip-path: polygon(50% 0, 63% 35%, 100% 38%, 71% 61%, 81% 98%, 50% 77%, 19% 98%, 29% 61%, 0 38%, 37% 35%); animation: star-x .62s ease-in-out infinite alternate, star-y .62s ease-in-out -.31s infinite alternate; }
+  .run-stars i:nth-child(2) { animation-delay: -.41s, -.72s; background: #8E5BF0; } .run-stars i:nth-child(3) { animation-delay: -.83s, -1.14s; background: #FF7FA0; }
+  @keyframes star-x { from { translate: calc(var(--hw) * -.12) 0; } to { translate: calc(var(--hw) * .12) 0; } }
+  @keyframes star-y { from { transform: translateY(calc(var(--hw) * -.03)) scale(.7); } to { transform: translateY(calc(var(--hw) * .03)) scale(1.1); } }
+  .hero.is-away .hero-pal * { animation-play-state: paused; }
+  .hero-pal:not(.is-acting) > .pal { animation: hero-pal-float 4.6s ease-in-out infinite alternate; }
+  .hero-pal.is-arriving > .pal { animation: pal-in .7s cubic-bezier(.2, 1.4, .4, 1); }
+  .hero.is-rising .hero-pal > .pal, .hero.is-away .hero-pal > .pal { animation: none; }
+  @keyframes hero-pal-float { from { transform: translateY(-1.6%); } to { transform: translateY(1.6%); } }
+
+  /* The dive (hero-app.js): it gets up and stands in its place as the phone rises, shuts its
+     eyes as it fills the screen, and you come out in the light of its own colour. */
+  .hero.is-stage.is-rising .hero-pal { opacity: 1; }
+  .hero.is-stage .hero-ava { opacity: calc(1 - var(--h-open, 0)); }
+  .hero.is-stage .hero-flash { opacity: var(--h-flash, 0); }
+  .hero.is-stage:not(.is-through) .hero-flash, .hero.is-stage.is-away .hero-flash { visibility: hidden; }
+
+  /* The stage. */
+  .pals-stage .pal { transform-origin: 50% 80%; }
+  .pals-stage > .pal > img, .pals-stage .pal-face, .pals-stage .pal-worn { animation: pals-breathe 3.6s ease-in-out infinite alternate; transform-origin: 50% 80%; }
+  @keyframes pals-breathe { from { transform: scale(1, 1); } to { transform: scale(1.008, .988); } }
+  .is-resting .pals-stage * { animation-play-state: paused; }
+  .pals-stage.is-hop .pal { animation: pals-hop .74s cubic-bezier(.3, .1, .3, 1); }
+  @keyframes pals-hop { 0% { transform: none; } 16% { transform: scale(1.07, .9); } 44% { transform: translateY(-13%) scale(.96, 1.05); } 74% { transform: translateY(0) scale(1.06, .93); } 100% { transform: none; } }
+  .pals-stage.is-charging .pal { animation: pals-shake .11s linear infinite alternate; transition: filter 1.1s ease-in, scale 1.1s ease-in; scale: 1.07; filter: brightness(1.16) saturate(1.2) drop-shadow(0 0 26px var(--glow, #85C8F2)); }
+  @keyframes pals-shake { from { transform: translateX(-.7%); } to { transform: translateX(.7%); } }
+  .pals-power { position: absolute; inset: -4%; z-index: -1; pointer-events: none; opacity: 0; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--glow, #85C8F2) 62%, #FFFFFF) 0 9deg, #FFFFFF00 9deg 30deg); -webkit-mask: radial-gradient(closest-side, #0000 22%, #000 40%, #0000 96%); mask: radial-gradient(closest-side, #0000 22%, #000 40%, #0000 96%); }
+  .pals-stage.is-charging .pals-power { opacity: .85; transition: opacity 1s ease-in; animation: pals-rays 7s linear infinite; }
+  .pals-stage.is-burst .pals-power { animation: pals-rays-out 1.4s ease-out forwards; }
+  @keyframes pals-rays { to { rotate: 360deg; } }
+  @keyframes pals-rays-out { 0% { opacity: 1; scale: .9; } 100% { opacity: 0; scale: 1.24; rotate: 70deg; } }
+  .pals-stage.is-burst .pal { animation: pals-burst 1.2s cubic-bezier(.2, 1.2, .4, 1); }
+  @keyframes pals-burst { 0% { transform: scale(1.07); filter: brightness(1.5) drop-shadow(0 0 40px var(--glow, #85C8F2)); } 24% { transform: translateY(-9%) scale(1.15); filter: brightness(1.28) drop-shadow(0 0 54px var(--glow, #85C8F2)); } 100% { transform: none; filter: none; } }
+  .pals-ring { position: absolute; inset: 12%; z-index: -1; border-radius: 50%; border: 10px solid var(--glow, #85C8F2); opacity: 0; pointer-events: none; }
+  .pals-stage.is-burst .pals-ring { animation: pals-ring 1.1s ease-out; }
+  @keyframes pals-ring { 0% { opacity: .9; scale: .5; } 100% { opacity: 0; scale: 1.5; border-width: 1px; } }
+  .pals-sparks i { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; margin: -6px; border-radius: 50% 50% 50% 0; background: color-mix(in srgb, var(--glow, #85C8F2) 80%, #FFFFFF); opacity: 0; rotate: calc(var(--i) * 30deg); pointer-events: none; }
+  .pals-stage.is-burst .pals-sparks i { animation: pals-spark 1.15s cubic-bezier(.1, .8, .3, 1) calc(var(--i) * 12ms); }
+  @keyframes pals-spark { 0% { opacity: 1; transform: translateX(60px) scale(1.2); } 100% { opacity: 0; transform: translateX(270px) scale(.3); } }
+  .pal-worn img.is-on { animation: worn-on .5s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes worn-on { from { opacity: 0; transform: translateY(-22%) scale(.7); } }
+  .pals-grid button, .pals-things button { transition: scale .22s cubic-bezier(.2, 1.5, .4, 1), background-color .15s ease, box-shadow .15s ease; }
+  .pals-grid button:hover { scale: 1.12; z-index: 1; }
+  .pals-grid [data-secret] img { animation: secret-lit 5s ease-in-out infinite alternate; }
+  .pals-grid li:nth-child(odd) [data-secret] img { animation-delay: -2.6s; }
+  @keyframes secret-lit { from { filter: brightness(1); } to { filter: brightness(1.5); } }
+  .is-resting .pals-grid img { animation-play-state: paused; }
+  .pals-grid button:active, .pals-things button:active { scale: .92; }
+  .pals-do button, .pals-tabs button { transition: background .2s ease, scale .15s ease; }
+  .pals-do button:active { scale: .96; }
+}
+@media (prefers-reduced-motion: reduce) { .pals-power, .pals-ring, .pals-sparks { display: none; } }
+@media print { .pals-do { display: none; } }

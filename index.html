@@ -26,14 +26,21 @@
 <link rel="stylesheet" href="/_mascot.css">
 <link rel="stylesheet" href="/_hero-app.css">
 <link rel="stylesheet" href="/_aurora.css">
+<!-- COMPANIONS ON --><link rel="stylesheet" href="/_pals.css"><!-- /COMPANIONS ON -->
+<link rel="stylesheet" href="/_health.css">
+<link rel="stylesheet" href="/_next.css">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/frame.js" defer></script>
+<script src="/hold.js" defer></script>
 <script src="/promo.js" defer></script>
 <script src="/motion.js" defer></script>
 <script src="/functions.js" defer></script>
 <script src="/mascot.js" defer></script>
 <script src="/hero-app.js" defer></script>
 <script src="/lower.js" defer></script>
+<!-- COMPANIONS ON --><script src="/pals.js" defer></script><!-- /COMPANIONS ON -->
+<script src="/health.js" defer></script>
+<script src="/next.js" defer></script>
 </head><body>
 
 <!-- One icon set, drawn once and reused with <use>. Line icons, 24px grid. -->
@@ -64,9 +71,11 @@
       <span class="wordmark">Pharma<span class="wordmark-snap">SNAP</span> <span class="wordmark-ai">AI</span></span>
     </a>
     <nav aria-label="Sections">
+      <!-- COMPANIONS ON --><a class="hide-sm" href="#companions">Companions</a><!-- /COMPANIONS ON -->
+      <a class="hide-sm" href="#health">Health</a>
       <a class="hide-sm" href="#features">Features</a>
-      <a class="hide-xs" href="#languages">Languages</a>
-      <a class="hide-sm" href="#pharmacies">Pharmacies</a>
+      <a class="hide-xs hide-md" href="#languages">Languages</a>
+      <a class="hide-sm hide-md" href="#pharmacies">Pharmacies</a>
       <a class="hide-xs" href="/privacy">Privacy</a>
       <a class="bar-get" href="https://apps.apple.com/app/id6800983602">Get the app</a>
     </nav>
@@ -153,10 +162,191 @@
           <div class="hero-app">
             <div class="hero-phone">
               <div class="hero-screen">
-                <img src="/img/app/00-home-660.webp" srcset="/img/app/00-home-330.webp 330w, /img/app/00-home-660.webp 660w, /img/app/00-home-1206.webp 1206w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" fetchpriority="high" decoding="async" alt="The PharmaSNAP AI Home screen: Good evening, the orange sphere to tap and talk, a box to ask about a medicine, and today’s doses and days covered."><span class="hero-orb" aria-hidden="true"><i></i><i></i></span>
+                <!-- COMPANIONS ON --><img src="/img/app/01-home-pal-660.webp" srcset="/img/app/01-home-pal-330.webp 330w, /img/app/01-home-pal-660.webp 660w, /img/app/01-home-pal-1206.webp 1206w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" fetchpriority="high" decoding="async" alt="The PharmaSNAP AI Home screen: Good afternoon, your AI companion to tap and talk to, a box to ask about a medicine, and today’s goals." data-orb-src="/img/app/00-home-660.webp" data-orb-srcset="/img/app/00-home-330.webp 330w, /img/app/00-home-660.webp 660w, /img/app/00-home-1206.webp 1206w" data-orb-alt="The PharmaSNAP AI Home screen: Good evening, the orange sphere to tap and talk, a box to ask about a medicine, and today’s doses and days covered."><span class="hero-ava" aria-hidden="true"><img src="/img/pals/gumdrop-s.webp" width="200" height="200" alt="" decoding="async"></span><button class="hero-pal pal-host" type="button" data-big aria-label="Gumdrop, on the phone. Tap to make it run." style="--glow:#F22451"><span class="run-floor"></span><span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><span class="run-in"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="(max-width: 1068px) 20vw, 100px" width="480" height="480" alt="" decoding="async" draggable="false"><span class="run-act"></span><span class="pal-face"><i></i><i></i><i></i></span></span></span><span class="run-stars"><i></i><i></i><i></i></span></button><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <img src="/img/app/00-home-660.webp" srcset="/img/app/00-home-330.webp 330w, /img/app/00-home-660.webp 660w, /img/app/00-home-1206.webp 1206w" sizes="(max-width: 1068px) 58vw, 260px" width="660" height="1435" fetchpriority="high" decoding="async" alt="The PharmaSNAP AI Home screen: Good evening, the orange sphere to tap and talk, a box to ask about a medicine, and today’s doses and days covered."> /COMPANIONS OFF --><span class="hero-orb" aria-hidden="true"><i></i><i></i></span>
               </div>
             </div>
           </div>
+        </div>
+        <!-- COMPANIONS ON --><div class="hero-flash" aria-hidden="true"></div><!-- /COMPANIONS ON -->
+        <button class="hold-all hold-all--hero" type="button" aria-label="Pause the movement" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path class="hold-stop" d="M6.2 4h2.6v12H6.2zM11.2 4h2.6v12h-2.6z"/><path class="hold-go" d="M6.6 3.8v12.4L16 10z"/></svg></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPANIONS ON. Everything between these two marks goes when the page is made
+       without the companions: node tools/without-companions.cjs (see that file). -->
+  <!-- THE COMPANIONS, ON WHITE (founder, 28 Dec 2026: "Make the companion featuring on the
+       white background instead", "Make the website more interactive"). You fly through the
+       one in the phone and it stands here: turn it, dress it, power it up, or pick another.
+       The names, the levels and which 11 are unlocked with goals are the app's own; those
+       11 stand in the dark (founder, same day: "make some as a shadow to give mysterious
+       to unlock") (img/pals, pals.js, _pals.css). -->
+  <section class="pals" id="companions" aria-labelledby="pals-title">
+    <div class="wrap">
+      <div class="part-head">
+        <p class="part-eyebrow">AI companions</p>
+        <h2 id="pals-title">Choose your AI companion.</h2>
+        <p>48 to pick from. Your companion greets you on Home and in your chats. It changes how your AI looks, never what it says.</p>
+        <p class="part-note">Everything you see here is on its way. It is not in the App Store yet.</p>
+      </div>
+      <div class="pals-room">
+        <div class="pals-left">
+          <div class="pals-stage pal-host" data-big style="--glow:#F22451">
+            <span class="pals-power" aria-hidden="true"></span><span class="pals-ring" aria-hidden="true"></span><span class="pals-sparks" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i></span>
+            <span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="(max-width: 699px) 86vw, 520px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span><span class="pal-worn"></span></span>
+            <div class="pals-turned" aria-hidden="true"></div>
+            <div class="pals-touch" aria-hidden="true"></div>
+          </div>
+          <div class="pals-card" aria-live="polite">
+            <h3 class="pals-name">Gumdrop</h3>
+            <p class="pals-line">A wobbly raspberry jelly</p>
+            <p class="pals-level" data-tier="0">Open from the start</p>
+          </div>
+          <div class="pals-do">
+            <button type="button" data-do="surprise">Surprise me</button><button type="button" data-do="turn">Turn it round</button><button type="button" data-do="power">Power up</button>
+          </div>
+          <p class="pals-hint">Drag to turn it. Press and hold to power it up. Power up a shadow to see who is there, for a moment.</p>
+          <p class="pals-hold"><button class="hold-all" type="button" hidden>Pause the movement</button></p>
+        </div>
+        <div class="pals-right">
+          <div class="pals-tabs" role="group" aria-label="Which companions to show">
+            <button type="button" data-show="all" aria-pressed="true">All 48</button><button type="button" data-show="open" aria-pressed="false">Open now</button><button type="button" data-show="goals" aria-pressed="false">Mystery 11</button>
+          </div>
+          <ul class="pals-grid" role="list">
+            <li><button type="button" data-pal="orb" data-line="Warm, round and the first of them all" data-glow="FF8A3C"><img src="/img/pals/orb-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Orange orb</span></button></li>
+            <li><button type="button" data-pal="monkey" data-line="A red cape and a cloud to ride" data-tier="3" data-glow="F2982F" data-secret="Monkey King"><img src="/img/pals/monkey-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, super rare</span></button></li>
+            <li><button type="button" data-pal="ninefox" data-line="Nine tails that fan out" data-tier="3" data-glow="F2AD8C" data-secret="Nine-Tailed Fox"><img src="/img/pals/ninefox-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, super rare</span></button></li>
+            <li><button type="button" data-pal="guardian" data-line="White wings and a soft halo" data-tier="2" data-glow="246AF2" data-secret="Sky Guardian"><img src="/img/pals/guardian-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="phoenix" data-line="Flame wings that open wide" data-tier="2" data-glow="F26624" data-secret="Phoenix"><img src="/img/pals/phoenix-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="tidekoi" data-line="Long fins and a ring of water" data-tier="2" data-glow="F26A75" data-secret="Tide Koi"><img src="/img/pals/tidekoi-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="thunder" data-line="A storm cloud and bright bolts" data-tier="2" data-glow="6E47F2" data-secret="Thunder"><img src="/img/pals/thunder-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="moonrabbit" data-line="Long ears and a round moon" data-tier="2" data-glow="C2A8F2" data-secret="Moon Rabbit"><img src="/img/pals/moonrabbit-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="spiritfox" data-line="Five tails and small blue lights" data-tier="2" data-glow="E4BBF2" data-secret="Spirit Fox"><img src="/img/pals/spiritfox-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="peacock" data-line="A fan of bright feathers" data-tier="2" data-glow="24EEF2" data-secret="Peacock"><img src="/img/pals/peacock-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, legendary</span></button></li>
+            <li><button type="button" data-pal="cloud" data-line="Soft, white and light as air" data-tier="1" data-glow="F2B8B9" data-secret="Cloud"><img src="/img/pals/cloud-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, rare</span></button></li>
+            <li><button type="button" data-pal="shadow" data-line="Dark, soft and drifting" data-tier="1" data-glow="7631F2" data-secret="Smoky Shadow"><img src="/img/pals/shadow-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, rare</span></button></li>
+            <li><button type="button" data-pal="frost" data-line="Cool and glassy" data-glow="85C8F2"><img src="/img/pals/frost-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Frost</span></button></li>
+            <li><button type="button" data-pal="moss" data-line="Soft green" data-glow="61F266"><img src="/img/pals/moss-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Moss</span></button></li>
+            <li><button type="button" data-pal="galaxy" data-line="A starry night print" data-glow="6B3AF2"><img src="/img/pals/galaxy-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Galaxy</span></button></li>
+            <li><button type="button" data-pal="blossom" data-line="Shy and pink" data-glow="F273B2"><img src="/img/pals/blossom-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Blossom</span></button></li>
+            <li><button type="button" data-pal="sunbeam" data-line="Golden and cheerful" data-glow="F2C84E"><img src="/img/pals/sunbeam-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Sunbeam</span></button></li>
+            <li><button type="button" data-pal="tide" data-line="Calm sea blue" data-glow="3FDBF2"><img src="/img/pals/tide-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Tide</span></button></li>
+            <li><button type="button" data-pal="spark" data-line="Bright and quick" data-glow="F2D124"><img src="/img/pals/spark-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Spark</span></button></li>
+            <li><button type="button" data-pal="cinder" data-line="Warm glow, like a coal" data-glow="F27224"><img src="/img/pals/cinder-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Cinder</span></button></li>
+            <li><button type="button" data-pal="night" data-line="Deep and quiet" data-glow="F27AA4"><img src="/img/pals/night-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Night</span></button></li>
+            <li><button type="button" data-pal="crystal" data-line="Faceted and bright" data-glow="B35DF2"><img src="/img/pals/crystal-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Crystal</span></button></li>
+            <li><button type="button" data-pal="hologram" data-line="Shimmering light" data-glow="958FF2"><img src="/img/pals/hologram-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Hologram</span></button></li>
+            <li><button type="button" data-pal="aurora" data-line="Rippling ribbons of colour" data-glow="4DF2EF"><img src="/img/pals/aurora-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Aurora</span></button></li>
+            <li><button type="button" data-pal="biscuit" data-line="Soft felt and floppy ears" data-glow="F29046"><img src="/img/pals/biscuit-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Biscuit</span></button></li>
+            <li><button type="button" data-pal="gumdrop" data-line="A wobbly raspberry jelly" data-glow="F22451"><img src="/img/pals/gumdrop-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Gumdrop</span></button></li>
+            <li><button type="button" data-pal="glaze" data-line="White china with blue scales" data-glow="9F92F2"><img src="/img/pals/glaze-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Glaze</span></button></li>
+            <li><button type="button" data-pal="maple" data-line="Warm wood with two leaves" data-glow="F28F3A"><img src="/img/pals/maple-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Maple</span></button></li>
+            <li><button type="button" data-pal="peppermint" data-line="A mint and cream swirl" data-glow="74F2CC"><img src="/img/pals/peppermint-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Peppermint</span></button></li>
+            <li><button type="button" data-pal="pebble" data-line="River stone, calm and heavy" data-glow="CAF0F2"><img src="/img/pals/pebble-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Pebble</span></button></li>
+            <li><button type="button" data-pal="copper" data-line="Rose copper, with a key to wind" data-glow="F2733E"><img src="/img/pals/copper-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Copper</span></button></li>
+            <li><button type="button" data-pal="gold" data-line="Polished like a mirror" data-glow="F2AA24"><img src="/img/pals/gold-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Sunlit Gold</span></button></li>
+            <li><button type="button" data-pal="rosegold" data-line="Pink metal with fine brushed lines" data-glow="F2684F"><img src="/img/pals/rosegold-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Rose Gold</span></button></li>
+            <li><button type="button" data-pal="nightgold" data-line="Black gloss with veins of gold" data-glow="F2A538"><img src="/img/pals/nightgold-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Night Gold</span></button></li>
+            <li><button type="button" data-pal="neon" data-line="Tubes of light in dark glass" data-glow="7C5CF2"><img src="/img/pals/neon-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Neon</span></button></li>
+            <li><button type="button" data-pal="moonjelly" data-line="A clear lamp with strands of light" data-glow="A8BCF2"><img src="/img/pals/moonjelly-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Moon Jelly</span></button></li>
+            <li><button type="button" data-pal="lampjelly" data-line="Slow bright drops in clear teal" data-glow="A9F275"><img src="/img/pals/lampjelly-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Lamp Jelly</span></button></li>
+            <li><button type="button" data-pal="spiral" data-line="A slow galaxy with a warm middle" data-glow="8373F2"><img src="/img/pals/spiral-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Spiral</span></button></li>
+            <li><button type="button" data-pal="nebula" data-line="Soft clouds of rose, plum and green" data-glow="F23EA7"><img src="/img/pals/nebula-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Rose Nebula</span></button></li>
+            <li><button type="button" data-pal="deepfield" data-line="A deep blue sky of near and far stars" data-glow="3169F2"><img src="/img/pals/deepfield-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Deep Field</span></button></li>
+            <li><button type="button" data-pal="prism" data-line="White silver with crisp slanting colour bands" data-glow="B059F2"><img src="/img/pals/prism-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Prism</span></button></li>
+            <li><button type="button" data-pal="lattice" data-line="A glowing honeycomb, cyan turning to pink" data-glow="693FF2"><img src="/img/pals/lattice-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Lattice</span></button></li>
+            <li><button type="button" data-pal="ripple" data-line="Black gloss with slow rainbow rings" data-glow="8D4AF2"><img src="/img/pals/ripple-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Ripple</span></button></li>
+            <li><button type="button" data-pal="mossy" data-line="Soft moss, small flowers, one big eye" data-glow="9AF224"><img src="/img/pals/mossy-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mossy Zombie</span></button></li>
+            <li><button type="button" data-pal="patches" data-line="Stitched squares and odd-sized eyes" data-glow="CFF289"><img src="/img/pals/patches-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Patchwork Zombie</span></button></li>
+            <li><button type="button" data-pal="apex_ember" data-line="Dark plates with an ember glow" data-glow="F26E9E"><img src="/img/pals/apex_ember-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Ember armour</span></button></li>
+            <li><button type="button" data-pal="apex_galaxy" data-line="Titanium plates with a crystal glow" data-glow="D06BF2"><img src="/img/pals/apex_galaxy-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Titanium armour</span></button></li>
+            <li><button type="button" data-pal="apex_solar" data-line="White gold plates and a soft cape" data-glow="F2BA40"><img src="/img/pals/apex_solar-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>White gold armour</span></button></li>
+          </ul>
+          <ul class="pals-keys" role="list"><li style="--dot:#F2A516">Super rare</li><li style="--dot:#8A45F0">Legendary</li><li style="--dot:#3C8BE0">Rare</li></ul>
+          <div class="pals-things" role="group" aria-labelledby="pals-things"><h3 id="pals-things">Dress it up</h3><div><button type="button" data-thing="beanie" aria-pressed="false" aria-label="Little beanie"><img src="/img/pals/wear/chip-beanie.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="partyhat" aria-pressed="false" aria-label="Party hat"><img src="/img/pals/wear/chip-partyhat.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="cowboy" aria-pressed="false" aria-label="Cowboy hat"><img src="/img/pals/wear/chip-cowboy.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="headphones" aria-pressed="false" aria-label="Headphones"><img src="/img/pals/wear/chip-headphones.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="scarf" aria-pressed="false" aria-label="Cosy scarf"><img src="/img/pals/wear/chip-scarf.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="bowtie" aria-pressed="false" aria-label="Bow tie"><img src="/img/pals/wear/chip-bowtie.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="balloon" aria-pressed="false" aria-label="Balloon"><img src="/img/pals/wear/chip-balloon.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="umbrella" aria-pressed="false" aria-label="Umbrella"><img src="/img/pals/wear/chip-umbrella.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="guitar" aria-pressed="false" aria-label="Little guitar"><img src="/img/pals/wear/chip-guitar.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="skateboard" aria-pressed="false" aria-label="Skateboard"><img src="/img/pals/wear/chip-skateboard.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button></div></div>
+        </div>
+      </div>
+      <p class="pals-note" id="unlock">37 are open from the start. The 11 in the dark are for you to find: points from your own goals unlock them, which one comes is a surprise, and never one you already have. Safety and emergency replies always show the plain orange orb.</p>
+    </div>
+  </section>
+  <!-- /COMPANIONS ON -->
+
+  <!-- HEALTH SYNC AND SLEEP (founder, 28 Dec 2026: "emphasize on health sync and tracking,
+       Sleeping tracked etc. with health devices"). Right after the companions. What it
+       says is what the app does: it reads Apple Health with permission, on the phone
+       (_health.css, health.js). The numbers are made up and the devices are our own
+       drawings of no maker's product; the page says so. The sleep part goes to night, and
+       its foot is the dusk that the features' clouds rise from. -->
+  <section class="health" id="health" aria-labelledby="health-title">
+    <div class="wrap health-top">
+      <div class="part-head">
+        <p class="part-eyebrow">Health sync and tracking</p>
+        <h2 id="health-title">Your sleep, heart and activity, in one place.</h2>
+        <p>Wear a watch or a ring, or just carry your iPhone. With your permission, PharmaSNAP AI reads what they add to Apple Health and shows it beside your medicines.</p>
+        <!-- COMPANIONS OFF <p class="part-note">Everything you see here is on its way. It is not in the App Store yet.</p> /COMPANIONS OFF -->
+      </div>
+      <div class="sync" data-from="watch">
+        <svg class="sync-wires" aria-hidden="true"><path/><path/></svg><i class="sync-dot" style="--i:0"></i><i class="sync-dot" style="--i:1"></i><i class="sync-dot" style="--i:2"></i><i class="sync-dot" style="--i:3"></i><i class="sync-dot" style="--i:4"></i><i class="sync-dot sync-dot--on" style="--i:0"></i><i class="sync-dot sync-dot--on" style="--i:1"></i><i class="sync-dot sync-dot--on" style="--i:2"></i><i class="sync-dot sync-dot--on" style="--i:3"></i><i class="sync-dot sync-dot--on" style="--i:4"></i>
+        <ul class="sync-devices" role="list" aria-label="Choose a device">
+            <li><button class="sync-device" type="button" data-device="watch" data-gives="sleep heart hrv breath oxygen temp steps distance stairs workouts minutes light" data-says="A watch can add your sleep, heart, breathing, steps and workouts." aria-pressed="true"><img src="/img/health/watch-320.webp" srcset="/img/health/watch-320.webp 320w, /img/health/watch-640.webp 640w" sizes="200px" width="320" height="320" loading="lazy" decoding="async" alt=""><span>Watch</span></button></li>
+            <li><button class="sync-device" type="button" data-device="ring" data-gives="sleep heart hrv breath steps workouts" data-says="A ring can add your sleep, heart, breathing and steps." aria-pressed="false"><img src="/img/health/ring-320.webp" srcset="/img/health/ring-320.webp 320w, /img/health/ring-640.webp 640w" sizes="200px" width="320" height="320" loading="lazy" decoding="async" alt=""><span>Ring</span></button></li>
+            <li><button class="sync-device" type="button" data-device="iPhone" data-gives="steps distance stairs" data-says="Your iPhone counts your steps, distance and stairs by itself." aria-pressed="false"><!-- COMPANIONS ON --><img src="/img/pals/phone-320.webp" srcset="/img/pals/phone-320.webp 320w, /img/pals/phone-640.webp 640w" sizes="200px" width="320" height="320" loading="lazy" decoding="async" alt=""><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <img src="/img/health/phone-320.webp" srcset="/img/health/phone-320.webp 320w, /img/health/phone-640.webp 640w" sizes="200px" width="320" height="320" loading="lazy" decoding="async" alt=""> /COMPANIONS OFF --><span>iPhone</span></button></li>
+        </ul>
+        <div class="sync-mid">
+          <div class="sync-big" aria-hidden="true"><img src="/img/health/watch-640.webp" width="640" height="640" loading="lazy" decoding="async" alt="" data-device="watch" class="is-on"><img src="/img/health/ring-640.webp" width="640" height="640" loading="lazy" decoding="async" alt="" data-device="ring"><!-- COMPANIONS ON --><img src="/img/pals/phone-640.webp" width="640" height="640" loading="lazy" decoding="async" alt="" data-device="iPhone"><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <img src="/img/health/phone-640.webp" width="640" height="640" loading="lazy" decoding="async" alt="" data-device="iPhone"> /COMPANIONS OFF --></div>
+          <div class="sync-phone"><img src="/img/next/my-health-660.webp" srcset="/img/next/my-health-330.webp 330w, /img/next/my-health-660.webp 660w" sizes="300px" width="660" height="590" loading="lazy" decoding="async" alt="My health in PharmaSNAP AI, opening on sleep, 7 hours 12 minutes, and resting heart rate, 59 beats a minute."></div>
+        </div>
+        <div class="sync-side">
+          <p class="sync-says" aria-live="polite">A watch can add your sleep, heart, breathing, steps and workouts.</p>
+          <ul class="sync-reads" role="list">
+            <li class="is-on" data-read="sleep" style="--tint:#E1E3FF;--ink:#3B3FC4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-9M3 14h18v4M21 14v-1a3 3 0 0 0-3-3h-7v4"/><circle cx="7" cy="11" r="1.6"/></svg><span>Sleep</span><b>7 h 12 min</b><small>from your watch</small></li>
+            <li class="is-on" data-read="heart" style="--tint:#FFE0EE;--ink:#B81E68"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Resting heart rate</span><b>59 bpm</b><small>from your watch</small></li>
+            <li class="is-on" data-read="hrv" style="--tint:#FFE0EE;--ink:#B81E68"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l3-6 3 8 3-11 3 9 3-5 3 4"/></svg><span>Heart rate variability</span><b>46 ms</b><small>from your watch</small></li>
+            <li class="is-on" data-read="breath" style="--tint:#DDF1FF;--ink:#17629B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a2.5 2.5 0 1 0-2.4-3.2M3 13h15a2.5 2.5 0 1 1-2.4 3.2M3 17h7"/></svg><span>Breathing rate</span><b>14.2 breaths/min</b><small>from your watch</small></li>
+            <li class="is-on" data-read="oxygen" style="--tint:#DDF1FF;--ink:#17629B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 4.3 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 1.9-5.7 5.5-10z"/></svg><span>Blood oxygen</span><b>97%</b><small>from your watch</small></li>
+            <li class="is-on" data-read="temp" style="--tint:#FFE9D6;--ink:#A8470A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 10v6"/></svg><span>Wrist temperature</span><b>35.60 °C</b><small>from your watch</small></li>
+            <li class="is-on" data-read="steps" style="--tint:#D6F5E6;--ink:#0C6B49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4.5h.01M9 21l2-6-2-3 1-5 3 1 1.5 3 3 1M11 15l3 2 .5 4M10 7l-3 2-.5 3"/></svg><span>Steps</span><b>6,500 steps</b><small>from your watch</small></li>
+            <li class="is-on" data-read="distance" style="--tint:#D6F5E6;--ink:#0C6B49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c5 0 1-8 6-8s2-8 6-8"/><circle cx="6" cy="20" r="1.5"/><circle cx="18" cy="4" r="1.5"/></svg><span>Distance</span><b>4.6 km</b><small>from your watch</small></li>
+            <li class="is-on" data-read="stairs" style="--tint:#D6F5E6;--ink:#0C6B49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg><span>Stairs</span><b>9 floors</b><small>from your watch</small></li>
+            <li class="is-on" data-read="workouts" style="--tint:#ECE0FF;--ink:#6330BE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg><span>Workouts</span><b>3 this week</b><small>from your watch</small></li>
+            <li class="is-on" data-read="minutes" style="--tint:#ECE0FF;--ink:#6330BE"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span>Exercise minutes</span><b>34 min</b><small>from your watch</small></li>
+            <li class="is-on" data-read="light" style="--tint:#FFF0C4;--ink:#7D5700"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span>Time in daylight</span><b>52 min</b><small>from your watch</small></li>
+          </ul>
+        </div>
+      </div>
+      <p class="health-fine">What shows depends on your device and what it adds to Apple Health. The numbers here are made up, and the devices are drawings. iPhone only, in English.</p>
+      <ul class="health-facts" role="list">
+        <li><strong>You choose what it reads.</strong>You choose what to share from Apple Health, and it is read on your phone. A reading is sent only when you ask about it, or when you choose to share an activity on the boards.</li>
+        <li><strong>Beside your medicines.</strong>Charts of sleep, resting heart rate, heart rate variability and steps mark the day you started a saved medicine.</li>
+        <li><strong>Your readings, as they are.</strong>No scores and no warnings. If you ask about a chart, you first see the exact summary that goes with your question.</li>
+      </ul>
+    </div>
+    <div class="night" id="sleep">
+      <div class="night-stars" aria-hidden="true"></div>
+      <div class="wrap night-room">
+        <div class="night-copy">
+          <p class="part-eyebrow">Sleep tracking</p>
+          <h3>See how long you slept.</h3>
+          <p>Your watch or ring notes how long you slept. In the morning the night is waiting in My health, beside the ones before it and beside your medicines.</p>
+          <div class="night-bed" aria-hidden="true">
+            <span class="night-moon"></span><span class="night-cloud"></span>
+            <!-- COMPANIONS ON --><span class="night-pal pal-host is-asleep" style="--glow:#F22451"><span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="270px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span></span></span><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <span class="night-orb"><img src="/img/orb-mascot.png" width="224" height="224" loading="lazy" decoding="async" alt=""><i></i><i></i></span> /COMPANIONS OFF -->
+            <span class="night-z">z</span><span class="night-z">z</span>
+          </div>
+        </div>
+        <div class="night-card">
+          <div class="night-read" aria-live="polite"><div><p class="night-long">7 h 12 min</p><p class="night-when">Last night</p></div><p class="night-mean">7-day average 7 h 7 min</p></div>
+          <ul class="night-bars" role="list" aria-label="Seven nights. Choose one to see how long it was">
+            <li class="night-hours" aria-hidden="true"><i style="--h:4">4 h</i><i style="--h:6">6 h</i><i style="--h:8">8 h</i></li>
+            <li><button type="button" data-long="6 h 40 min" data-when="Monday night" aria-pressed="false" aria-label="Monday night, 6 h 40 min" style="--h:6.667"><i></i>Mon</button></li>
+            <li><button type="button" data-long="7 h 25 min" data-when="Tuesday night" aria-pressed="false" aria-label="Tuesday night, 7 h 25 min" style="--h:7.417"><i></i>Tue</button></li>
+            <li><button type="button" data-long="6 h 55 min" data-when="Wednesday night" aria-pressed="false" aria-label="Wednesday night, 6 h 55 min" style="--h:6.917"><i></i>Wed</button></li>
+            <li><span class="night-start" aria-hidden="true"><span>Medicine started</span></span><button type="button" data-long="7 h 30 min" data-when="Thursday night" aria-pressed="false" aria-label="Thursday night, 7 h 30 min" style="--h:7.500"><i></i>Thu</button></li>
+            <li><button type="button" data-long="6 h 20 min" data-when="Friday night" aria-pressed="false" aria-label="Friday night, 6 h 20 min" style="--h:6.333"><i></i>Fri</button></li>
+            <li><button type="button" data-long="7 h 50 min" data-when="Saturday night" aria-pressed="false" aria-label="Saturday night, 7 h 50 min" style="--h:7.833"><i></i>Sat</button></li>
+            <li><button type="button" data-long="7 h 12 min" data-when="Last night" aria-pressed="true" aria-label="Last night, 7 h 12 min" style="--h:7.200"><i></i>Sun</button></li>
+          </ul>
+          <p class="night-fine">Tap a night, or slide along the week. The dashed line is the day a saved medicine was started: it marks the date only. The numbers here are made up.</p>
         </div>
       </div>
     </div>
@@ -267,34 +457,31 @@
               <p class="service-fine">With your permission, relevant Health details and current Cabinet medicines help answer medicine and health questions, including questions about a new medicine photo or a chosen saved health document. Keep your list current and say whose medicines you mean.</p>
             </div>
           </article>
-          <!-- COMING SOON (founder, 4 Dec 2026: the page "doesn't have all the new
-               functions like journal and linking up to health devices"). Neither is in
-               the App Store yet: the Journal waits for build 105, and the Apple Health
-               link is a TestFlight prototype with founder decisions still open. So each
-               card says "Coming soon", and the overview tiles below list released
-               features only. The words follow the app's own notes (docs/MOOD_DIARY.md,
+          <!-- JOURNAL AND APPLE HEALTH (founder, 4 Dec 2026: the page "doesn't have all the
+               new functions like journal and linking up to health devices"; 28 Dec 2026:
+               "remove the the coming soon"). The words follow the app's own notes (docs/MOOD_DIARY.md,
                docs/HEALTH_LINK.md in the app repo): the journal never claims to
                monitor, detect or treat anything, and moods are "brighter, lower or about
                the same"; the Health link only reads, keeps readings on the phone, and
                gives no scores and no warnings. The phones show the real screens of build 105
                (7 Dec 2026), taken in the iOS Simulator. -->
-          <article class="service-card service-card--soon" id="journal">
+          <article class="service-card" id="journal">
             <!-- The real Journal screen of build 105 (site scroll fix, 7 Dec 2026: "the website
                  app needs to update to the update app screen"). Until then this phone was an
                  HTML stand-in that wrote words with a pen when pressed (journal.js). -->
             <div class="service-art"><div class="calm-phone"><img src="/img/app/08-journal-660.webp" srcset="/img/app/08-journal-330.webp 330w, /img/app/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Journal: “Talk through your day. Your words stay on this phone.” above the sphere. Tap the orb and talk, or type instead."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Journal <span class="calm-soon">Coming soon</span></span><span class="calm-count" aria-hidden="true">08 / 09</span></p>
+              <p class="calm-eyebrow"><span>Journal</span><span class="calm-count" aria-hidden="true">08 / 09</span></p>
               <h3>Keep a private journal.</h3>
               <p class="service-lead">Tap once and talk. Your words appear as you speak.</p>
               <ul class="service-chips" role="list"><li>A mood for each entry</li><li>Photos and videos</li><li>Face ID lock</li></ul>
               <p class="service-fine">Look back on four weeks of moods, and see whether the last seven days were brighter, lower or about the same. Entries stay on your phone, encrypted and locked with Face ID, and are never sent to PharmaSNAP AI. Get help now is on every journal screen, with Lifeline on 13 11 14.</p>
             </div>
           </article>
-          <article class="service-card service-card--soon" id="apple-health">
+          <article class="service-card" id="apple-health">
             <div class="service-art"><div class="calm-phone"><img src="/img/app/09-apple-health-660.webp" srcset="/img/app/09-apple-health-330.webp 330w, /img/app/09-apple-health-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Linking Apple Health in PharmaSNAP AI: read only, you choose what to share, and your readings stay on this phone."></div></div>
             <div class="service-copy">
-              <p class="calm-eyebrow"><span>Apple Health <span class="calm-soon">Coming soon</span></span><span class="calm-count" aria-hidden="true">09 / 09</span></p>
+              <p class="calm-eyebrow"><span>Apple Health</span><span class="calm-count" aria-hidden="true">09 / 09</span></p>
               <h3>See your Apple Health readings beside your medicines.</h3>
               <p class="service-lead">With your permission, read sleep, heart and step readings, including those a watch or ring saves to Apple Health.</p>
               <ul class="service-chips" role="list"><li>Read only</li><li>Medicine start dates</li><li>Kept on your phone</li></ul>
@@ -330,6 +517,117 @@
         <p class="feature-fine">Medicine links can include supported same-ingredient findings and label warnings. They are not a complete check of every interaction. A first document reading may show only what is printed; ask a follow-up to connect relevant saved details.</p>
       </div>
       <p class="service-limit">PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.</p>
+    </div>
+  </section>
+
+  <!-- GOALS, FRIENDS AND MORE (founder, 28 Dec 2026: "add in all the new features"; and,
+       later that day, "remove the the coming soon"). Only what the app really does: friends
+       and boards start as Only me, helping somebody works on one phone, and nothing here is
+       a health claim. Pictures are crops of its real screens (img/next). Styles _next.css,
+       motion next.js: without them, or under Reduce Motion, a plain, still list. -->
+  <section class="next" id="goals" aria-labelledby="goals-title">
+    <!-- THE STORY (founder, 28 Dec 2026: "show and feature the new health tracking to track and
+         show friends and leader boards - health tracking and syncing. Daily goals and goals
+         to unlock new things."). Said the way the app says it before anybody shares:
+         sleep, body readings, medicines, mood and Journal are never on a board. -->
+    <div class="next-story" id="track-and-goals">
+      <div class="wrap">
+        <div class="next-title">
+          <h2 id="goals-title"><span>Track your day.</span> <span>Reach your goals.</span> <span>Bring your friends.</span></h2>
+          <p>Health tracking, daily goals and boards with friends, in one app.</p>
+        </div>
+        <ol class="next-grid" role="list">
+        <li class="next-card next-step next-card--blue" id="daily-goals">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span><b>1</b>Daily goals</span></p>
+            <h4>Pick goals that suit you.</h4>
+            <p class="next-lead">Some are counted by your iPhone, watch or ring, like steps. Others you tick off yourself, like push-ups, stretching or a glass of water.</p>
+            <p class="next-fine">Nothing is lost if you miss a day.</p>
+          </div>
+          <div class="next-art"><div class="calm-phone"><img src="/img/next/goals-660.webp" srcset="/img/next/goals-330.webp 330w, /img/next/goals-660.webp 660w" sizes="300px" width="660" height="854" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,120 of 5,000, push-ups at 10 of 20, and reading for ten minutes, done for today."></div></div>
+        </li>
+        <li class="next-card next-step next-card--rose" id="unlock-new-things">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span><b>2</b>Unlock new things</span></p>
+            <h4>Goals earn points. Points unlock new things.</h4>
+            <p class="next-lead"><!-- COMPANIONS ON -->Hats, props, badges and, now and then, a surprise companion.<!-- /COMPANIONS ON --><!-- COMPANIONS OFF Hats, props and badges. /COMPANIONS OFF --></p>
+            <p class="next-fine">Medicines, sleep, mood and your Journal never earn anything. Nothing you already have is ever locked.</p>
+          </div>
+          <div class="next-art"><div class="next-glimpse"><!-- COMPANIONS ON --><img src="/img/next/companions/shelf-660.webp" srcset="/img/next/companions/shelf-330.webp 330w, /img/next/companions/shelf-660.webp 660w" sizes="300px" width="660" height="850" loading="lazy" decoding="async" alt="Trophy shelf, what you have earned with goals: Smoky Shadow, Cloud, a cowboy hat, a kite, a skateboard, a propeller cap and a little guitar."><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <img src="/img/next/shelf-things-660.webp" srcset="/img/next/shelf-things-330.webp 330w, /img/next/shelf-things-660.webp 660w" sizes="300px" width="660" height="422" loading="lazy" decoding="async" alt="Things earned with goals: a kite, a skateboard, a propeller cap and a little guitar."> /COMPANIONS OFF --></div></div>
+        </li>
+        <li class="next-card next-step next-step--full next-card--violet" id="friends-and-boards">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span><b>3</b>Friends and leaderboards</span></p>
+            <h4>Boards with friends, if you want them.</h4>
+            <p class="next-lead">You get a nickname from our word lists, never your name. For each activity you choose who sees it: Only me, Friends or Everyone. The boards for friends, your country and the world start again every Monday.</p>
+            <p class="next-fine">Everything is off until you choose who sees it. Never shown to anybody: medicines, doses, Journal, mood, chats, scans, blood results, heart and other body readings, sleep, weight and where you are. For people aged 16 or over.</p>
+          </div>
+          <div class="next-art"><!-- COMPANIONS ON --><div class="calm-phone"><img src="/img/next/companions/friends-board-660.webp" srcset="/img/next/companions/friends-board-330.webp 330w, /img/next/companions/friends-board-660.webp 660w" sizes="300px" width="660" height="1180" loading="lazy" decoding="async" alt="Boards, Friends: Sunny Wombat 27 first, Quiet Koala 18 second and You third, then Brave Lorikeet 41 and Mellow Platypus 52. Everybody starts at 0 each Monday."></div><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <div class="calm-phone"><img src="/img/next/sharing-660.webp" srcset="/img/next/sharing-330.webp 330w, /img/next/sharing-660.webp 660w" sizes="300px" width="660" height="898" loading="lazy" decoding="async" alt="What others see: companion, trophy shelf and achievements, each set to Only me, with Friends and Everyone as the other choices."></div> /COMPANIONS OFF --><div class="next-glimpse"><img src="/img/next/choices-660.webp" srcset="/img/next/choices-330.webp 330w, /img/next/choices-660.webp 660w" sizes="300px" width="660" height="640" loading="lazy" decoding="async" alt="Each activity has its own choice: steps are shown to Friends, walking and running and stairs climbed to Only me."></div></div>
+        </li>
+        <li class="next-card next-step next-step--full" id="your-profile">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span><b>4</b>Your profile page</span></p>
+            <h4>A page that is yours.</h4>
+            <p class="next-lead"><!-- COMPANIONS ON -->Your companion, your badges and what you chose to show, together on one page.<!-- /COMPANIONS ON --><!-- COMPANIONS OFF Your badges and what you chose to show, together on one page. /COMPANIONS OFF --></p>
+            <p class="next-fine">The names and numbers in these pictures are made up.</p>
+          </div>
+          <div class="next-art"><!-- COMPANIONS ON --><div class="calm-phone"><img src="/img/next/companions/profile-660.webp" srcset="/img/next/companions/profile-330.webp 330w, /img/next/companions/profile-660.webp 660w" sizes="300px" width="660" height="1135" loading="lazy" decoding="async" alt="My profile: the companion Frost, called Pip, in a striped scarf, with points for this week, points for all time and goals reached."></div><!-- /COMPANIONS ON --><!-- COMPANIONS OFF  /COMPANIONS OFF --><div class="next-glimpse"><img src="/img/next/badges-660.webp" srcset="/img/next/badges-330.webp 330w, /img/next/badges-660.webp 660w" sizes="300px" width="660" height="618" loading="lazy" decoding="async" alt="Badges on the profile page: Getting stronger, Three in a day, 50 goals, Bookworm, 10 goals and First goal."></div></div>
+        </li>
+        </ol>
+      </div>
+    </div>
+    <div class="wrap next-day">
+      <div class="next-title">
+        <h3>And there is more.</h3>
+      </div>
+      <ul class="next-grid" role="list">
+        <li class="next-card next-card--rose" id="check-page">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span>Check</span></p>
+            <h4>One simple Check page.</h4>
+            <p class="next-lead">Pick what you avoid, then type a medicine, snap the pack or ask by voice.</p>
+            <p class="next-fine">If you have a severe allergy or are at risk of anaphylaxis, speak with your pharmacist or doctor before using the product.</p>
+          </div>
+          <div class="next-art"><div class="next-glimpse"><img src="/img/next/check-660.webp" srcset="/img/next/check-330.webp 330w, /img/next/check-660.webp 660w" sizes="300px" width="660" height="966" loading="lazy" decoding="async" alt="Check ingredients: a note for severe allergies at the top, then what you avoid, such as gluten, gelatin, lactose and milk."></div></div>
+        </li>
+        <li class="next-card next-card--violet" id="journal-languages">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span>Journal languages</span></p>
+            <h4>Your Journal, in more languages.</h4>
+            <p class="next-lead">Speak or write in your own language. Your words are written down on your phone.</p>
+            <p class="next-fine">The safety check reads English only, so entries in other languages always show help numbers. The rest of the Journal stays in English.</p>
+          </div>
+          <div class="next-art"><div class="calm-phone"><img src="/img/next/journal-660.webp" srcset="/img/next/journal-330.webp 330w, /img/next/journal-660.webp 660w" sizes="300px" width="660" height="908" loading="lazy" decoding="async" alt="Language you talk in: English is chosen, with Arabic, Cantonese, Catalan, Croatian, Czech and more to pick from."></div></div>
+        </li>
+        <li class="next-card" id="people-you-help">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span>People you help</span></p>
+            <h4>Help someone with their medicines.</h4>
+            <p class="next-lead">A separate list for up to three people, each with their own medicines, allergies and reminders.</p>
+            <p class="next-fine">Kept on your phone. When you ask about someone, their list goes with your question. For people aged 16 or over who agree to it.</p>
+          </div>
+          <div class="next-art"><div class="calm-phone"><img src="/img/next/people-660.webp" srcset="/img/next/people-330.webp 330w, /img/next/people-660.webp 660w" sizes="300px" width="660" height="908" loading="lazy" decoding="async" alt="People you help: Mum with 3 medicines and 1 allergy, Dad with 1 medicine, and a button to add a person."></div></div>
+        </li>
+        <!-- COMPANIONS ON -->
+        <li class="next-card next-card--half" id="reminder-look">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span>Reminders</span></p>
+            <h4>Reminders with your companion on them.</h4>
+            <p class="next-lead">The companion you picked comes along on the reminder, dressed the way you left it.</p>
+          </div>
+          <div class="next-art"><div class="next-glimpse"><img src="/img/next/companions/reminder-660.webp" srcset="/img/next/companions/reminder-330.webp 330w, /img/next/companions/reminder-660.webp 660w" sizes="300px" width="660" height="452" loading="lazy" decoding="async" alt="The picture on a reminder: a purple galaxy companion in a woollen hat and scarf, with a balloon and an umbrella."></div></div>
+        </li>
+        <!-- /COMPANIONS ON -->
+        <li class="next-card next-card--half next-card--blue" id="live-talk">
+          <div class="next-copy">
+            <p class="next-eyebrow"><span>Live talk</span></p>
+            <h4>Talk live, and read along.</h4>
+            <p class="next-lead">What you say and what you hear also appear in coloured bubbles while you talk.</p>
+            <p class="next-fine">AI can make mistakes. For your dose, go by your label.</p>
+          </div>
+          <div class="next-art"><div class="next-glimpse"><img src="/img/next/live-660.webp" srcset="/img/next/live-330.webp 330w, /img/next/live-660.webp 660w" sizes="300px" width="660" height="329" loading="lazy" decoding="async" alt="Live talk as bubbles: an answer in a green bubble, then your question, “Thanks. What if I miss a day?”, in a dark one."></div></div>
+        </li>
+      </ul>
     </div>
   </section>
 
