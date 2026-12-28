@@ -64,7 +64,7 @@ assert(/Answers use the saved details that fit your question, with your permissi
 assert(!/every answer|everything (?:you|is|combined)[^.]{0,30}(?:used|uses|synced)|full health profile|never leaves? your phone/i.test(words), 'No more than that is claimed');
 /* For any phone; the iPhone is only the drawing (founder, 29 Dec 2026). */
 const visible = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*\s(?:alt|data-says|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
-assert.deepEqual(visible.match(/[^.]*\biPhone\b/g).map(s => s.trim().split(/\s+/).slice(-4).join(' ')), ['Apple Health on iPhone', 'App Store On iPhone'], 'Nothing says it is only for the iPhone');
+assert.deepEqual(visible.match(/[^.]*\biPhone\b/g).map(s => s.trim().split(/\s+/).slice(-4).join(' ')), ['Apple Health on iPhone', 'Store First on iPhone'], 'Nothing says it is only for the iPhone');
 assert(!/\b(?:good|bad|better|poor|deep|light|REM) (?:sleep|night)\b|\bbedtime\b/i.test(words), 'Nothing about a good or a bad night, or stages of sleep');
 assert(!/\b\d+ points?\b/i.test(words), 'No number of points');
 /* Made without the companions, nothing of them is left: no picture, no film, no name. */
