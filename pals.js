@@ -4,8 +4,8 @@
    1. The opening: your companion stands where the orange orb stood on the phone's Home
       screen and looks at you; a tap makes it hop. Others play outside the phone (cast.js).
    2. #companions: a white stage. The one you pick turns, dresses up and powers up: the
-      orange orb everybody starts with and the five from the opening. The other forty-two stay
-      in the dark, with a hint: who they are is seen in the app, once goals unlock them.
+      orange orb everybody starts with and the five they pick one from. The others stay in
+      the dark, with a hint: who they are is seen in the app, once goals earn them.
    3. Your pick is also the one that answers, and the one asleep, in #health. Nothing is stored. The corner of the
       page keeps the orange orb (mascot.js).
 
@@ -162,11 +162,11 @@
   near.observe(stage); eye.observe(stage);
   if (asleep) near.observe(asleep);
   for (const h of [helper, talker, carded]) if (h) { near.observe(h); eye.observe(h); }
-  const LEVEL = ['Unlock it with goals', 'Rare. Unlock it with goals', 'Legendary. Unlock it with goals', 'Super rare. Unlock it with goals'];
+  const LEVEL = ['Earn it with goals', 'Rare. Earn it with goals', 'Legendary. Earn it with goals', 'Super rare. Earn it with goals'];
   function card(key) {
     const p = all.get(key), dark = p.secret;
     $('.pals-name', said).textContent = dark ? 'Who is this?' : p.name; $('.pals-line', said).textContent = dark ? 'A hint: ' + p.line[0].toLowerCase() + p.line.slice(1) : p.line;
-    const l = $('.pals-level', said); l.textContent = key === 'orb' ? 'Yours from the start' : LEVEL[p.tier]; l.dataset.tier = p.tier;
+    const l = $('.pals-level', said); l.textContent = key === 'orb' ? 'Yours from the start' : dark ? LEVEL[p.tier] : 'One of the five you pick from'; l.dataset.tier = p.tier;
     dressAgain();
   }
   grid.addEventListener('click', e => { const b = e.target.closest('button[data-pal]'); if (b) { back(); show(b.dataset.pal); } });

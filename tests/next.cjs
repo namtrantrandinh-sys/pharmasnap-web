@@ -50,9 +50,9 @@ if (withThem) {
   assert.equal(all.length, 48, 'All 48 of them, the orange orb first'); assert.equal(all[0].key, 'orb');
   assert.equal(new Set(all.map(p => p.name)).size, 48, 'Each with a name of its own');
   assert.deepEqual([1, 2, 3].map(n => all.filter(p => p.tier === n).map(p => p.name).sort()), [['Cloud', 'Smoky Shadow'], ['Moon Rabbit', 'Peacock', 'Phoenix', 'Sky Guardian', 'Spirit Fox', 'Thunder', 'Tide Koi'], ['Monkey King', 'Nine-Tailed Fox']], 'The eleven with a level of their own, as the app gives it');
-  assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five from the opening');
-  assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', rare', ', legendary', ', super rare'][p.tier] && p.src.endsWith('-qs.webp')), 'The other forty-two stand in the dark, without their names');
-  assert(/Everybody starts with the orange orb\. Reach your goals to unlock 47 more\./.test(words) && !/open from the start/i.test(words), 'Only the orange orb is there from the start');
+  assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five you pick from');
+  assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', rare', ', legendary', ', super rare'][p.tier] && p.src.endsWith('-qs.webp')), 'All the others stand in the dark, without their names');
+  assert(/Everybody starts with the orange orb and picks one of these five\. Reach your goals to earn the other 46\./.test(words) && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest are earned');
   for (const p of all) {
     assert(fs.existsSync(path.join(root, p.src)), `Its small picture is there: ${p.src}`);
     if (p.key !== 'orb') for (const end of p.secret ? ['-q', '-qf'] : ['', '-m', '-f', '-t']) assert(fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `${p.name} has its picture ${end}`);
@@ -76,9 +76,11 @@ assert(!/every answer|everything (?:you|is|combined)[^.]{0,30}(?:used|uses|synce
 const visible = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*\s(?:alt|data-says|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
 assert.deepEqual(visible.match(/[^.]*\biPhone\b/g).map(s => s.trim().split(/\s+/).slice(-4).join(' ')), ['Apple Health on iPhone', 'Store First on iPhone'], 'Nothing says it is only for the iPhone');
 assert(!/\b(?:good|bad|better|poor|deep|light|REM) (?:sleep|night)\b|\bbedtime\b/i.test(words), 'Nothing about a good or a bad night, or stages of sleep');
-/* The points, exactly as the app counts them (goalsLadder.ts; founder, 28 Dec 2026). */
-assert.deepEqual([...goals.matchAll(/<dt>([^<]+)<\/dt><dd>(\d+ points?)<\/dd>/g)].map(m => m[1] + ': ' + m[2]), ['A goal that is counted for you: 3 points', 'A goal you tick off yourself: 1 point'], 'What a goal is worth');
-assert.deepEqual([...goals.matchAll(/<li><b>(\d+)<\/b>([^<]+)<\/li>/g)].map(m => `${m[1]} ${m[2]}`), ['6 Cowboy hat', '15 Kite', '30 Skateboard', withThem ? '45 Surprise companion' : '65 Propeller cap'], 'and what points unlock first');
+/* No numbers of points until the app's new ladder has them (29 Dec 2026). A picture of the app may show some. */
+assert(!/\b\d+ points?\b/.test(goals.replace(/<[^>]+>/g, ' ')) && !/<b>\d{2,}<\/b>/.test(goals), 'No number of points yet');
+/* Friends: a username people pick themselves (founder, 29 Dec 2026). */
+assert(/Pick your own username, and find friends by searching for theirs\./.test(words) && /You decide who sees each one: only you, your friends, or everyone\./.test(words) && /Rude words are not allowed in usernames\./.test(words) && !/nickname/i.test(spoken), 'A username of your own, never a nickname from a list');
+assert(/Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are\./.test(words), 'What nobody ever sees there');
 /* Made without the companions, nothing of them is left: no picture, no film, no name. */
 {
   const to = path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'site-')), 'without');
@@ -208,16 +210,16 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('.mascot .pal').count(), 0, `and the corner keeps the orange orb ${at}`);
         const card = () => page.locator('.pals-card').evaluate(c => ['.pals-name', '.pals-line', '.pals-level'].map(q => c.querySelector(q).textContent));
         await act('button[data-pal="guardian"]'); await page.waitForTimeout(1200);
-        assert.deepEqual([await shown('.pals-stage'), await card(), await shown('.hero-pal')], ['guardian', ['Who is this?', 'A hint: white wings and a soft halo', 'Legendary. Unlock it with goals'], first], `One of the forty-two stands in the dark, and is not yours yet ${at}`);
+        assert.deepEqual([await shown('.pals-stage'), await card(), await shown('.hero-pal')], ['guardian', ['Who is this?', 'A hint: white wings and a soft halo', 'Legendary. Earn it with goals'], first], `One of the others stands in the dark, and is not yours yet ${at}`);
         assert(await page.locator('.pals-stage .pal').evaluate(p => p.classList.contains('is-secret') && p.querySelector('img').getAttribute('src').endsWith('guardian-q.webp')) && await page.locator('.pals-things button:enabled').count() === 0, `as a shadow, which nobody dresses ${at}`);
         await act('[data-do="turn"]'); await page.waitForTimeout(300);
         assert(!await page.evaluate(() => document.querySelector('.pals-stage').classList.contains('is-turned')), `or turns round ${at}`);
         await act('[data-do="power"]'); await page.waitForTimeout(motion === 'reduce' ? 200 : 1700);
         assert.deepEqual([(await card())[0], await page.locator('.pals-stage .pal').evaluate(p => p.classList.contains('is-secret'))], ['Who is this?', true], `Powered up, it still does not say who it is ${at}`);
         await act('button[data-pal="moss"]'); await page.waitForTimeout(700);
-        assert.deepEqual([(await card())[0], (await card())[2], await shown('.hero-pal')], ['Who is this?', 'Unlock it with goals', first], `The same for one without a level ${at}`);
+        assert.deepEqual([(await card())[0], (await card())[2], await shown('.hero-pal')], ['Who is this?', 'Earn it with goals', first], `The same for one without a level ${at}`);
         await act('button[data-pal="gumdrop"]'); await page.waitForTimeout(1200);
-        assert.deepEqual([await shown('.pals-stage'), await page.locator('.pals-name').innerText(), await page.locator('.pals-level').innerText(), await page.locator('.pals-grid [aria-pressed="true"]').count()], ['gumdrop', 'Gumdrop', 'Unlock it with goals', 1], `A tap in the list puts it on the stage ${at}`);
+        assert.deepEqual([await shown('.pals-stage'), await page.locator('.pals-name').innerText(), await page.locator('.pals-level').innerText(), await page.locator('.pals-grid [aria-pressed="true"]').count()], ['gumdrop', 'Gumdrop', 'One of the five you pick from', 1], `A tap in the list puts it on the stage ${at}`);
         for (let i = 0; i < 3; i++) { const was = await shown('.pals-stage'); await act('[data-do="surprise"]'); await page.waitForTimeout(motion === 'reduce' ? 300 : 900); const now = await shown('.pals-stage'); assert(now !== was && ['gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'].includes(now), `A surprise is one of the five you can see ${at}: ${now}`); }
         await act('button[data-pal="gumdrop"]'); await page.waitForTimeout(700);
         await act('[data-thing="beanie"]'); await act('[data-thing="scarf"]'); await act('[data-thing="cowboy"]');

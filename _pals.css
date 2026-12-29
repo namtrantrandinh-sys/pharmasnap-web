@@ -53,9 +53,9 @@
 .hero-tip { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; margin: 0; white-space: nowrap; }
 .hero-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF) 34%, color-mix(in srgb, var(--glow, #85C8F2) 62%, #FFFFFF) 72%, color-mix(in srgb, var(--glow, #85C8F2) 76%, #FFFFFF) 100%); }
 
-/* ── The forty-two to find ─────────────────────────────────────────────────────
+/* ── The ones to earn ─────────────────────────────────────────────────────
    Dark shapes with lit eyes (<key>-q.webp, <key>-qf.webp; small, <key>-qs.webp): who they
-   are is only seen in the app, once goals unlock them. */
+   are is only seen in the app, once goals earn them. */
 .pal.is-secret { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF00)); }
 
 /* ── The white stage ───────────────────────────────────────────────────────── */

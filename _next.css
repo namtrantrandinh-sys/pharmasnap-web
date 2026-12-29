@@ -67,16 +67,14 @@
 .next-list div { padding: 12px 16px; border-radius: 16px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #E6E1F7; }
 .next-list dt { color: #5A3FA6; font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
 .next-list dd { margin: 2px 0 0; color: #22183A; font-size: 16.5px; line-height: 1.4; }
-.next-list--points div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
-.next-list--points dt { color: #22183A; font-size: 16.5px; font-weight: 440; }
-.next-list--points dd { flex: none; margin: 0; color: #5A3FA6; font-size: 19px; font-weight: 640; letter-spacing: -.02em; }
 .next .next-ladder-head { margin: 14px 0 0; color: #5A3FA6; font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
-.next-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
-.next-ladder li { padding: 10px 6px 11px; border-radius: 16px; background: #F1ECFE; color: #22183A; font-size: 13.5px; line-height: 1.25; font-weight: 540; text-align: center; }
-.next-ladder b { display: block; color: #5A3FA6; font-size: 23px; line-height: 1.15; font-weight: 640; letter-spacing: -.03em; }
+.next-ladder { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.next-ladder li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 8px 12px; border-radius: 16px; background: #F1ECFE; color: #22183A; font-size: 14px; line-height: 1.3; font-weight: 560; text-align: center; text-wrap: balance; }
+.next-ladder img { width: 62px; height: 62px; object-fit: contain; }
 @media (max-width: 734px) {
-  .next-ladder { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .next-ladder li { display: flex; align-items: center; gap: 9px; padding: 9px 12px; font-size: 14.5px; text-align: left; }
+  .next-ladder { grid-template-columns: 1fr; gap: 6px; }
+  .next-ladder li { flex-direction: row; gap: 12px; padding: 6px 14px; font-size: 16px; text-align: left; }
+  .next-ladder img { width: 48px; height: 48px; }
 }
 .next-fine { margin-top: 12px !important; color: #4B4163; font-size: 14px; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; }
 .next-art { position: relative; display: grid; align-items: end; justify-items: center; min-width: 0; }
