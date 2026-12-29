@@ -1,0 +1,75 @@
+/* THE APP, PLAYING IN THE CARDS (show.js has the story). The still picture gives the phone
+   its size; the screens lie over it. Sizes inside are the phone's own points (402 wide). */
+.next .calm-phone.show { --pw: clamp(236px, 38svh, 306px); padding: 8px; border-radius: 48px; cursor: pointer; }
+.next .calm-phone.show > img { border-radius: 40px; aspect-ratio: 402 / 874; object-fit: cover; object-position: top; }
+.next .calm-phone.show { box-shadow: 0 0 0 1px #D4D7F3, 0 30px 60px -34px #23268A99, inset 0 1px 1px #FFFFFF; }
+.show { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.show-screen { position: absolute; z-index: 1; inset: 8px; overflow: hidden; border-radius: 40px; contain: strict; }
+.calm-phone.show::after { z-index: 2; }
+.calm-phone .show-layer { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 0; background: none; visibility: hidden; }
+.calm-phone .show-layer.is-front { z-index: 2; visibility: visible; }
+.calm-phone .show-pin { z-index: 5; }
+.calm-phone .show-layer.is-soft { z-index: 3; }
+.calm-phone .show-over { z-index: 4; }
+.show-over, .show-layer.is-soft { -webkit-mask-image: linear-gradient(#0000 var(--from), #000 var(--full)); mask-image: linear-gradient(#0000 var(--from), #000 var(--full)); }
+.show-layer.is-soft.is-upward { -webkit-mask-image: linear-gradient(#000 var(--from), #0000 var(--full)); mask-image: linear-gradient(#000 var(--from), #0000 var(--full)); }
+.show-over.is-upward { -webkit-mask-image: none; mask-image: none; }
+.show-pin[data-side="top"] { -webkit-mask-image: linear-gradient(#000 calc(var(--cut) * .82), #0000 var(--cut)); mask-image: linear-gradient(#000 calc(var(--cut) * .82), #0000 var(--cut)); }
+.show-pin[data-side="foot"] { -webkit-mask-image: linear-gradient(to top, #000 calc(var(--cut) * .92), #0000 var(--cut)); mask-image: linear-gradient(to top, #000 calc(var(--cut) * .92), #0000 var(--cut)); }
+.show-press { position: absolute; z-index: 6; opacity: 0; background: #FFFFFF8C; box-shadow: inset 0 0 0 2px #5A3FA6B3; }
+.show-finger { position: absolute; z-index: 7; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; opacity: 0; background: #1B0F3340; box-shadow: inset 0 0 0 2px #FFFFFFE6, 0 3px 10px #1B0F3359; }
+.show-ring { position: absolute; z-index: 6; opacity: 0; box-shadow: 0 0 0 3px #5A3FA6, 0 0 0 6px #FFFFFFB3; pointer-events: none; }
+.show-ring.is-on { opacity: 1; }
+
+/* The steps: a plain list until show.js makes each one a button. */
+.show-steps { display: grid; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: show; }
+.show-steps li { counter-increment: show; margin: 0; color: #22183A; font-size: 16.5px; line-height: 1.35; font-weight: 560; }
+.show-steps li:not(:has(button)), .show-steps button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 16px 8px 11px; border-radius: 16px; }
+.show-steps li:not(:has(button))::before, .show-steps button::before { content: counter(show); flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #E9E2FC; color: #5A3FA6; font-size: 14px; font-weight: 640; }
+.show-steps button { text-wrap: balance; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; transition: background-color .25s ease, box-shadow .25s ease; }
+.show-steps button:hover { background: #FFFFFFB3; }
+.show-steps button[aria-current] { background: #FFFFFF; box-shadow: inset 0 0 0 1px #D9D0F5, 0 12px 26px -20px #2A1060B3; }
+.show-steps button[aria-current]::before { background: #5A3FA6; color: #FFFFFF; }
+.show-steps button:focus-visible { outline: 3px solid #5B2BC4; outline-offset: 2px; }
+.next .show-how { margin: 14px 0 0; color: #5A3FA6; font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
+.show-how[hidden] { display: none; }
+.show-say { position: absolute; width: 1px; height: 1px; margin: -1px !important; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* In the features' deck: three small steps in a row, and a phone that the card cuts. */
+#features .show-steps--row { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
+#features .show-steps--row li { color: var(--calm-ink); font-size: 14px; }
+#features .show-steps--row li:not(:has(button)), #features .show-steps--row button { gap: 8px; width: auto; min-height: 44px; padding: 6px 14px 6px 8px; border-radius: 14px; background: #FFFFFF; box-shadow: inset 0 0 0 1px #DADDF6; }
+#features .show-steps--row :is(li:not(:has(button)), button)::before { width: 24px; height: 24px; font-size: 12.5px; }
+#features .show-steps--row button[aria-current] { box-shadow: inset 0 0 0 2px #5A3FA6; }
+#features .show-how { margin: 0 0 8px; color: var(--calm-eyebrow); font-size: 13px; line-height: 1.4; font-weight: 600; }
+.calm-phone.show { cursor: pointer; }
+#features .show-screen { inset: calc(var(--pw) * .026); border-radius: calc(var(--pw) * .14); }
+
+/* A card with a whole phone: words on one side, the phone on the other. */
+.next .next-card.next-card--show .next-art { grid-auto-flow: column; align-items: center; height: auto; min-height: 0; }
+@media (min-width: 700px) {
+  .next .next-card.next-card--show { grid-column: 1 / -1; grid-template: 1fr / minmax(0, 1fr) minmax(0, 306px); gap: clamp(28px, 5vw, 76px); align-items: center; padding: clamp(28px, 3vw, 44px) clamp(28px, 4vw, 60px); }
+  .next .next-card.next-card--turn { grid-template-columns: minmax(0, 306px) minmax(0, 1fr); }
+  .next-card--turn .next-art { order: -1; }
+  .next-card--show .next-eyebrow { justify-content: flex-start; }
+}
+@media (min-width: 1100px) {
+  .next .next-card.next-card--show { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
+  .next .next-card.next-card--turn { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+  .next-card--show .next-copy h4 { font-size: clamp(27px, 2.7vw, 38px); }
+}
+/* One above the other, the phone stands right under the steps that move it, and what is
+   still to read comes after it. */
+@media (max-width: 699px) {
+  .next .next-card.next-card--show { display: flex; flex-direction: column; align-items: stretch; gap: 0; grid-column: 1 / -1; padding-bottom: var(--pad); }
+  .next .calm-phone.show { --pw: clamp(230px, 32svh, 272px); }
+  .next-card--show .next-copy { display: contents; }
+  .next-card--show .next-art { order: 1; margin: 18px 0 8px; }
+  .show-steps ~ * { order: 2; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .show-ring.is-on { animation: show-ring 1.7s ease-in-out infinite; }
+  .is-held .show-ring.is-on { animation: none; }
+  @keyframes show-ring { 50% { opacity: .35; scale: 1.02; } }
+}

@@ -16,7 +16,7 @@ assert(whole && health && goals, 'The first part, the health part and the goals 
 const part = whole + (pals || '') + health + goals, withThem = !!pals;
 
 /* 1. The words, alt texts included. */
-const words = (part.replace(/<[^>]*?\salt="([^"]*)"[^>]*>/g, ' $1 ').replace(/<\/(?:li|d[dt]|h\d|p)>/g, ' | ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '); // | ends a line that has no full stop
+const words = (part.replace(/<[^>]*?\s(?:alt|data-say)="([^"]*)"[^>]*>/g, ' $1 | ').replace(/<\/(?:li|d[dt]|h\d|p)>/g, ' | ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '); // | ends a line that has no full stop
 const banned = [
   [/[\u2014\u2013]/, 'a long dash'],
   [/\b(?:identif\w*|diagnos\w*|analys\w*|analyz\w*|verif\w*|confirm\w*)\b/i, 'a word the page may not use'],
@@ -52,10 +52,10 @@ if (withThem) {
   assert.deepEqual([1, 2, 3].map(n => all.filter(p => p.tier === n).map(p => p.name).sort()), [['Cloud', 'Smoky Shadow'], ['Moon Rabbit', 'Peacock', 'Phoenix', 'Sky Guardian', 'Spirit Fox', 'Thunder', 'Tide Koi'], ['Monkey King', 'Nine-Tailed Fox']], 'The eleven with a level of their own, as the app gives it');
   assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five you pick from');
   assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', rare', ', legendary', ', super rare'][p.tier] && p.src.endsWith('-qs.webp')), 'All the others stand in the dark, without their names');
-  assert(/Everybody starts with the orange orb and picks one of these five\. Reach your goals to earn the other 46\./.test(words) && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest are earned');
+  assert(/Everybody starts with the orange orb and picks one of these five\. Reach goals and level up to unlock the other 46\./.test(words) && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest come with the levels');
   /* 🚨 NO PICTURE GIVES A DARK ONE AWAY (founder, 29 Dec 2026: "dont show and super rares on the score board just yet"): boards, profiles, trophies
      and reminders show the orange orb and the five only. A description must say who is in a picture, so a new one is caught here by its words. */
-  const alts = [...html.matchAll(/<img [^>]*?src="\/(img\/(?:app|next|features)\/[^"]+)"[^>]*?alt="([^"]*)"/g)];
+  const alts = [...html.matchAll(/<img [^>]*?src="\/(img\/(?:app|next|features|show)\/[^"]+)"[^>]*?alt="([^"]*)"/g)];
   assert(alts.length > 15, 'The pictures of the app are found');
   for (const [, src, alt] of alts) for (const p of all.filter(p => p.secret)) assert(!new RegExp(`\\b${p.name}\\b`).test(alt), `${src} does not show ${p.name}`);
   for (const [, src, alt] of alts) assert(!/\b(?:Wombat|Koala|Numbat|Lorikeet|Platypus) \d/.test(alt), `Usernames have no spaces: ${src}`);
@@ -67,7 +67,7 @@ if (withThem) {
   for (const key of ['peppermint', 'biscuit', 'spark', 'frost']) for (const end of ['-o', '-of', '-os', '-osf']) assert(fs.existsSync(path.join(root, `img/pals/${key}${end}.webp`)), `${key} has its poses ${end}`);
   assert((html.match(/class="hero-pal /g) || []).length === 1 && (html.match(/class="mate mate--/g) || []).length === 4, 'One companion on the phone\'s screen, and four outside it');
   assert(/<div class="mascot" aria-hidden="true"><div class="mascot-body"><img src="\/img\/orb-mascot\.png"/.test(html), 'The corner keeps the orange orb');
-  assert(/Which one comes is a surprise, and never one you already have/.test(words), 'Nobody is told they can pick which one they unlock');
+  assert(/Who comes next is a surprise, and never one you already have/.test(words), 'Nobody is told they can pick which one they unlock');
   assert(/changes how your AI looks, never what it says\./.test(words) && /Safety and emergency replies always show the plain orange orb\./.test(words), 'What a companion does not change');
 }
 assert(/The numbers here are made up, and the devices are drawings\./.test(words) && /The numbers are made up\./.test(words) && /names and numbers in these pictures are made up\./.test(words), 'Made-up numbers are called made up, by day, by night and on the boards');
@@ -82,8 +82,11 @@ assert(!/every answer|everything (?:you|is|combined)[^.]{0,30}(?:used|uses|synce
 const visible = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*\s(?:alt|data-says|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
 assert.deepEqual(visible.match(/[^.]*\biPhone\b/g).map(s => s.trim().split(/\s+/).slice(-4).join(' ')), ['Apple Health on iPhone', 'Store First on iPhone'], 'Nothing says it is only for the iPhone');
 assert(!/\b(?:good|bad|better|poor|deep|light|REM) (?:sleep|night)\b|\bbedtime\b/i.test(words), 'Nothing about a good or a bad night, or stages of sleep');
-/* No numbers of points until the app's new ladder has them (29 Dec 2026). A picture of the app may show some. */
-assert(!/\b\d+ points?\b/.test(goals.replace(/<[^>]+>/g, ' ')) && !/<b>\d{2,}<\/b>/.test(goals), 'No number of points yet');
+/* The levels (29 Dec 2026): these numbers and times and no others, with the pace they are true for; and a missed day costs nothing. */
+const said = goals.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+assert.deepEqual([...goals.matchAll(/<dt>(\d[^<]*)<\/dt>/g)].map(m => m[1]), ['3 points', '1 point', '5 extra'], 'What a goal gives'); assert.equal((said.match(/\b\d+ (?:extra )?points?\b/g) || []).length, 2, 'and no other number of points');
+if (withThem) assert(/two goals a day, five days a week Just over a week Your first new companion About six months Your first legendary one About a year The first of the two rarest/.test(said), 'How long it takes, and for which pace');
+assert.deepEqual([...words.matchAll(/[^.]*\bmiss(?:ed|ing)?\b[^.]*/g)].map(m => m[0].trim()).filter(s => /\bdays?\b/.test(s)), ['Nothing is lost if you miss a day'], 'A missed day costs nothing');
 /* Friends: a username people pick themselves (founder, 29 Dec 2026). */
 assert(/Pick your own username, and find friends by searching for theirs\./.test(words) && /You decide who sees each one: only you, your friends, or everyone\./.test(words) && /Rude words are not allowed in usernames\./.test(words) && !/nickname/i.test(spoken), 'A username of your own, never a nickname from a list');
 assert(/Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are\./.test(words), 'What nobody ever sees there');
@@ -130,7 +133,7 @@ const server = http.createServer((req, res) => {
       const page = await ctx.newPage(), errors = [], asked = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-      page.on('request', r => { if (/\/img\/(next|health)\/|\/img\/pals\/(phone|\w+-t\.)/.test(r.url()) && !early.some(n => r.url().includes(n))) asked.push(r.url()); });
+      page.on('request', r => { if (/\/img\/(next|health|show)\/|\/img\/pals\/(phone|\w+-t\.)/.test(r.url()) && !early.some(n => r.url().includes(n))) asked.push(r.url()); });
       await page.goto(base + '/', {waitUntil: 'load'});
       if (withThem && motion !== 'reduce') {
         /* Outside the phone one of them runs right round it, bumps into its side, lands on its bottom and looks about. */
@@ -165,7 +168,7 @@ const server = http.createServer((req, res) => {
       await page.waitForTimeout(900);
       const seen = await page.locator('#goals').evaluate(sec => ({
         dim: [...sec.querySelectorAll('.next-card')].filter(c => getComputedStyle(c).opacity !== '1').map(c => c.id),
-        broken: [...sec.querySelectorAll('img')].filter(i => !i.complete || !i.naturalWidth).map(i => i.currentSrc || i.src),
+        broken: [...sec.querySelectorAll('img')].filter(i => i.getAttribute('src') && (!i.complete || !i.naturalWidth)).map(i => i.currentSrc || i.src),
         wide: [...sec.querySelectorAll('.next-card, .next-card h3, .next-card p')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > innerWidth + 1; }).length,
       }));
       assert.deepEqual(seen, {dim: [], broken: [], wide: 0}, `Every card is in, whole and lit ${at}`);

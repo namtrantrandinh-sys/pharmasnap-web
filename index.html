@@ -29,6 +29,7 @@
 <!-- COMPANIONS ON --><link rel="stylesheet" href="/_pals.css"><link rel="stylesheet" href="/_cast.css"><!-- /COMPANIONS ON -->
 <link rel="stylesheet" href="/_health.css">
 <link rel="stylesheet" href="/_next.css">
+<link rel="stylesheet" href="/_show.css">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/frame.js" defer></script>
 <script src="/hold.js" defer></script>
@@ -42,6 +43,7 @@
 <script src="/cast.js" defer></script><!-- /COMPANIONS ON -->
 <script src="/health.js" defer></script>
 <script src="/next.js" defer></script>
+<script src="/show.js" defer></script>
 </head><body>
 
 <!-- One icon set, drawn once and reused with <use>. Line icons, 24px grid. -->
@@ -236,7 +238,7 @@
         <li class="whole-tile whole-tile--third">
           <div class="whole-copy">
             <h3>Reach goals. Share your wins.</h3>
-            <p>Earn points for steps, workouts and push-ups, unlock new <!-- COMPANIONS ON -->companions<!-- /COMPANIONS ON --><!-- COMPANIONS OFF things /COMPANIONS OFF -->, and show your friends if you want to.</p>
+            <p>Reach small goals, level up, unlock new <!-- COMPANIONS ON -->companions<!-- /COMPANIONS ON --><!-- COMPANIONS OFF things /COMPANIONS OFF -->, and show your friends if you want to.</p>
           </div>
           <div class="whole-phone"><img src="/img/next/goals-day-660.webp" srcset="/img/next/goals-day-330.webp 330w, /img/next/goals-day-660.webp 660w" sizes="280px" width="660" height="1357" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,120 of 5,000, push-ups at 10 of 20, and reading for ten minutes, done for today."></div>
         </li>
@@ -264,7 +266,7 @@
       <div class="part-head">
         <p class="part-eyebrow">AI companions</p>
         <h2 id="pals-title">Meet your AI companion.</h2>
-        <p>Everybody starts with the orange orb and picks one of these five. Reach your goals to earn the other 46. Your companion greets you on Home and in your chats, and changes how your AI looks, never what it says.</p>
+        <p>Everybody starts with the orange orb and picks one of these five. Reach goals and level up to unlock the other 46. Your companion greets you on Home and in your chats, and changes how your AI looks, never what it says.</p>
       </div>
       <div class="pals-room">
         <div class="pals-left">
@@ -295,7 +297,7 @@
             <li><button type="button" data-pal="biscuit" data-line="Soft felt and floppy ears" data-glow="F29046"><img src="/img/pals/biscuit-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Biscuit</span></button></li>
             <li><button type="button" data-pal="peppermint" data-line="A mint and cream swirl" data-glow="74F2CC"><img src="/img/pals/peppermint-s.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Peppermint</span></button></li>
           </ul>
-          <h3 class="pals-sub" id="pals-dark">Still in the dark, for you to earn</h3>
+          <h3 class="pals-sub" id="pals-dark">Still in the dark, for you to unlock</h3>
           <ul class="pals-grid pals-grid--dark" role="list" aria-labelledby="pals-dark">
             <li><button type="button" data-pal="monkey" data-line="A red cape and a cloud to ride" data-tier="3" data-glow="F2982F" data-secret="Monkey King"><img src="/img/pals/monkey-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, super rare</span></button></li>
             <li><button type="button" data-pal="ninefox" data-line="Nine tails that fan out" data-tier="3" data-glow="F2AD8C" data-secret="Nine-Tailed Fox"><img src="/img/pals/ninefox-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, super rare</span></button></li>
@@ -344,7 +346,7 @@
           <div class="pals-things" role="group" aria-labelledby="pals-things"><h3 id="pals-things">Dress it up</h3><div><button type="button" data-thing="beanie" aria-pressed="false" aria-label="Little beanie"><img src="/img/pals/wear/chip-beanie.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="partyhat" aria-pressed="false" aria-label="Party hat"><img src="/img/pals/wear/chip-partyhat.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="cowboy" aria-pressed="false" aria-label="Cowboy hat"><img src="/img/pals/wear/chip-cowboy.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="headphones" aria-pressed="false" aria-label="Headphones"><img src="/img/pals/wear/chip-headphones.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="scarf" aria-pressed="false" aria-label="Cosy scarf"><img src="/img/pals/wear/chip-scarf.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="bowtie" aria-pressed="false" aria-label="Bow tie"><img src="/img/pals/wear/chip-bowtie.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="balloon" aria-pressed="false" aria-label="Balloon"><img src="/img/pals/wear/chip-balloon.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="umbrella" aria-pressed="false" aria-label="Umbrella"><img src="/img/pals/wear/chip-umbrella.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="guitar" aria-pressed="false" aria-label="Little guitar"><img src="/img/pals/wear/chip-guitar.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="skateboard" aria-pressed="false" aria-label="Skateboard"><img src="/img/pals/wear/chip-skateboard.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button></div></div>
         </div>
       </div>
-      <p class="pals-note" id="unlock">Keep reaching your goals, and new companions step out of the dark. Which one comes is a surprise, and never one you already have. Safety and emergency replies always show the plain orange orb.</p>
+      <p class="pals-note" id="unlock">Every new level brings a new companion or something for yours to wear, and each level takes a little longer than the last. Who comes next is a surprise, and never one you already have. Safety and emergency replies always show the plain orange orb.</p>
     </div>
   </section>
   <!-- /COMPANIONS ON -->
@@ -523,13 +525,18 @@
             </div>
           </article>
           <article class="service-card" id="journal">
-            <div class="service-art"><div class="calm-phone"><img src="/img/app/08-journal-660.webp" srcset="/img/app/08-journal-330.webp 330w, /img/app/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Journal: “Talk through your day. Your words stay on this phone.” above the sphere. Tap the orb and talk, or type instead."></div></div>
+            <div class="service-art"><div class="calm-phone show" data-show="journal"><img src="/img/app/08-journal-660.webp" srcset="/img/app/08-journal-330.webp 330w, /img/app/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Journal: “Talk through your day. Your words stay on this phone.” Under the orange orb you can tap how you are today, tap to talk, or type instead."></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Journal</span><span class="calm-count" aria-hidden="true">04 / 04</span></p>
               <h3>Keep a private journal.</h3>
               <p class="service-lead">Talk or write about your day, in your own language.</p>
-              <ul class="service-chips" role="list"><li>A mood for each entry</li><li>Photos and videos</li><li>Locked on your phone</li></ul>
-              <p class="service-fine">Entries stay on your phone, encrypted and locked, and are never sent to PharmaSNAP AI. The safety check reads English only, so entries in other languages always show help numbers. Get help now is on every journal screen, with Lifeline on 13 11 14.</p>
+              <p class="show-how" hidden>Tap a step, or tap the phone.</p>
+              <ol class="show-steps show-steps--row">
+                <li data-say="Journal: Good is tapped and a small sun comes up. Then Tap to talk, and the words come up as they are said.">Say how your day was</li>
+                <li data-say="Your entry: your words, with room for photos, videos and a song.">Add a mood and photos</li>
+                <li data-say="Your mood and how you are feeling, then Save to journal. The entry is saved on this phone.">Save it on your phone</li>
+              </ol>
+              <p class="service-fine">Entries stay on your phone, encrypted and locked, and are never sent to PharmaSNAP AI. The safety check reads English only, so entries in other languages always show help numbers. A link to Lifeline, on 13 11 14, is always in the Journal.</p>
             </div>
           </article>
         </div>
@@ -559,33 +566,41 @@
       <div class="wrap">
         <div class="next-title">
           <h2 id="goals-title"><span>Track your day.</span> <span>Reach your goals.</span> <span>Bring your friends.</span></h2>
-          <p>Set small goals, earn points when you reach them, and compare your week with friends if you want to.</p>
+          <p>Set small goals, level up as you reach them, and compare your week with friends if you want to.</p>
         </div>
         <ul class="next-grid" role="list">
-        <li class="next-card next-step next-card--blue" id="daily-goals">
+        <li class="next-card next-card--show next-card--blue" id="daily-goals">
           <div class="next-copy">
             <p class="next-eyebrow"><span><b>1</b>Daily goals</span></p>
             <h4>Pick up to three small goals, like 5,000 steps a day.</h4>
+            <p class="show-how" hidden>Tap a step, or tap the phone.</p>
+            <ol class="show-steps">
+              <li data-say="My goals, and the list to choose from: squats, sit-ups, lunges, star jumps and more.">Choose a goal</li>
+              <li data-say="Squats: 10 times a day, with a minus and a plus, and a button to add the goal.">Set your own number</li>
+              <li data-say="Squats, done for today, under steps and push-ups.">Tick it off when you have done it</li>
+            </ol>
             <dl class="next-list">
               <div><dt>Counted for you by your phone, watch or ring</dt><dd>Steps, stairs, workouts, running, swimming, cycling</dd></div>
               <div><dt>Ticked off by you</dt><dd>Push-ups, squats, stretching, a glass of water, or your own</dd></div>
             </dl>
             <p class="next-fine">You choose the goal and the number. Nothing is lost if you miss a day.</p>
           </div>
-          <div class="next-art"><div class="calm-phone"><img src="/img/next/goals-day-660.webp" srcset="/img/next/goals-day-330.webp 330w, /img/next/goals-day-660.webp 660w" sizes="300px" width="660" height="1357" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,120 of 5,000, push-ups at 10 of 20, and reading for ten minutes, done for today."></div></div>
+          <div class="next-art"><div class="calm-phone show" data-show="goals"><img src="/img/show/goals-mine.webp" width="660" height="1435" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,120 of 5,000 and push-ups at 10 of 20, and a button to add a goal."></div></div>
         </li>
-        <li class="next-card next-step next-card--rose" id="unlock-new-things">
+        <li class="next-card next-step next-step--full next-card--turn next-card--rose" id="unlock-new-things">
           <div class="next-copy">
-            <p class="next-eyebrow"><span><b>2</b>Points and unlocks</span></p>
-            <h4>Reach a goal, earn points, unlock <!-- COMPANIONS ON -->a companion<!-- /COMPANIONS ON --><!-- COMPANIONS OFF something new /COMPANIONS OFF -->.</h4>
-            <!-- NO NUMBERS HERE until the app's new ladder has them (29 Dec 2026): a <dd> beside
-                 each <dt>, and a <b> before each step, take them. -->
-            <dl class="next-list">
-              <div><dt>More points</dt><dd>Goals your phone, watch or ring counts, like steps and workouts</dd></div>
-              <div><dt>Fewer points</dt><dd>Goals you tick off yourself, like push-ups or a glass of water</dd></div>
+            <p class="next-eyebrow"><span><b>2</b>Levels and unlocks</span></p>
+            <h4>Reach goals, level up, unlock <!-- COMPANIONS ON -->companions<!-- /COMPANIONS ON --><!-- COMPANIONS OFF something new /COMPANIONS OFF -->.</h4>
+            <!-- The app's levels (29 Dec 2026): 55 of them, one thing each, each longer than the last.
+                 The times are the app's own, for two goals on five days a week. -->
+            <dl class="next-list next-list--points">
+              <div><dt>3 points</dt><dd>A goal your phone, watch or ring counts, like steps or a workout</dd></div>
+              <div><dt>1 point</dt><dd>A goal you tick off yourself, like push-ups or a glass of water</dd></div>
+              <div><dt>5 extra</dt><dd>Goals on any five days in one week</dd></div>
             </dl>
-            <p class="next-ladder-head" id="ladder">What your points unlock</p>
-            <ol class="next-ladder" aria-labelledby="ladder"><!-- COMPANIONS ON --><li><img src="/img/pals/wear/chip-cowboy.webp" width="112" height="112" loading="lazy" decoding="async" alt="">Things to wear and hold</li><li><img src="/img/pals/moss-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt="">New companions</li><li><img src="/img/pals/monkey-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt="">The rarest ones, after months</li><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <li>Hats</li><li>Things to hold</li><li>Badges</li> /COMPANIONS OFF --></ol>
+            <!-- COMPANIONS ON --><p class="next-ladder-head" id="ladder">What to expect with two goals a day, five days a week</p>
+            <ol class="next-ladder" aria-labelledby="ladder"><li><img src="/img/pals/spark-m.webp" width="480" height="480" loading="lazy" decoding="async" alt=""><span><b>Just over a week</b> Your first new companion</span></li><li><img src="/img/pals/phoenix-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span><b>About six months</b> Your first legendary one</span></li><li><img src="/img/pals/monkey-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span><b>About a year</b> The first of the two rarest</span></li></ol><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <p class="next-ladder-head" id="ladder">What you unlock</p>
+            <ol class="next-ladder" aria-labelledby="ladder"><li>Hats</li><li>Things to hold</li><li>Badges</li></ol> /COMPANIONS OFF -->
             <p class="next-fine">Medicines, mood and your Journal never earn anything. What you unlock is yours to keep.</p>
           </div>
           <div class="next-art"><div class="next-glimpse"><img src="/img/next/points-660.webp" srcset="/img/next/points-330.webp 330w, /img/next/points-660.webp 660w" sizes="300px" width="660" height="324" loading="lazy" decoding="async" alt="22 points this week. Next: a surfboard, with a bar that is almost full."></div><div class="next-glimpse"><img src="/img/next/shelf-things-660.webp" srcset="/img/next/shelf-things-330.webp 330w, /img/next/shelf-things-660.webp 660w" sizes="300px" width="660" height="422" loading="lazy" decoding="async" alt="Things earned with goals: a kite, a skateboard, a propeller cap and a little guitar."></div></div>
@@ -594,30 +609,42 @@
           <div class="next-copy">
             <p class="next-eyebrow"><span><b>3</b>Friends and leaderboards</span></p>
             <h4>Show off your wins.</h4>
-            <p class="next-lead">Pick your own username, and find friends by searching for theirs. Show them your steps, your exercise goals and <!-- COMPANIONS ON -->your rarest companions. The rarest ones take months of goals to earn.<!-- /COMPANIONS ON --><!-- COMPANIONS OFF the things you have earned. /COMPANIONS OFF --></p>
+            <p class="next-lead">Pick your own username, and find friends by searching for theirs. Show them your steps, your exercise goals and <!-- COMPANIONS ON -->your rarest companions. The rarest take about a year to unlock.<!-- /COMPANIONS ON --><!-- COMPANIONS OFF the things you have earned. /COMPANIONS OFF --></p>
             <p class="next-lead">You decide who sees each one: only you, your friends, or everyone. On the weekly boards, everybody starts again at 0 each Monday.</p>
             <p class="next-fine">Everything is off until you choose who sees it. Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are. A search only finds people who made their profile public. Rude words are not allowed in usernames. For people aged 16 or over. The names and numbers in these pictures are made up.</p>
           </div>
           <div class="next-art"><div class="next-glimpse"><img src="/img/next/achievements-660.webp" srcset="/img/next/achievements-330.webp 330w, /img/next/achievements-660.webp 660w" sizes="300px" width="660" height="409" loading="lazy" decoding="async" alt="Achievements on a friend’s profile: 100 goals, 5 million steps, and out and about, 10 days with a goal outdoors."></div><div class="next-glimpse"><img src="/img/next/choices-660.webp" srcset="/img/next/choices-330.webp 330w, /img/next/choices-660.webp 660w" sizes="300px" width="660" height="640" loading="lazy" decoding="async" alt="Each activity has its own choice: steps are shown to Friends, walking and running and stairs climbed to Only me."></div></div>
         </li>
-        <li class="next-card next-card--half next-card--rose" id="carer-mode">
+        <li class="next-card next-card--show next-card--turn next-card--rose" id="carer-mode">
           <div class="next-copy">
             <p class="next-eyebrow"><span>Carer Mode</span></p>
             <h4>Look after someone else’s medicines too.</h4>
             <p class="next-lead">For Mum, Dad or anyone you care for. Keep a separate list for up to three people, each with their own medicines, allergies and reminders, and mark when a dose was taken.</p>
+            <p class="show-how" hidden>Tap a step, or tap the phone.</p>
+            <ol class="show-steps">
+              <li data-say="People you help: Mum with 3 medicines and 1 allergy, and Dad with 1 medicine.">Pick who you are helping</li>
+              <li data-say="Mum’s medicines: her allergies, a button to ask about Mum, and Metformin with a button to mark it as taken.">See their medicines and allergies</li>
+              <li data-say="Marked as taken, for the last 7 days: each medicine with its time and a tick.">See which doses were marked as taken</li>
+            </ol>
             <p class="next-fine">Kept on your phone. When you ask about someone, their list goes with your question. For people aged 16 or over who agree to it.</p>
           </div>
-          <div class="next-art"><div class="calm-phone"><img src="/img/next/people-660.webp" srcset="/img/next/people-330.webp 330w, /img/next/people-660.webp 660w" sizes="300px" width="660" height="908" loading="lazy" decoding="async" alt="People you help: Mum with 3 medicines and 1 allergy, Dad with 1 medicine, and a button to add a person."></div></div>
+          <div class="next-art"><div class="calm-phone show" data-show="carer"><img src="/img/show/carer-list.webp" width="660" height="1435" loading="lazy" decoding="async" alt="People you help: Mum with 3 medicines and 1 allergy, Dad with 1 medicine, and a button to add a person."></div></div>
         </li>
         <!-- COMPANIONS ON -->
-        <li class="next-card next-card--half" id="reminder-look">
+        <li class="next-card next-card--show" id="reminder-look">
           <div class="next-copy">
             <p class="next-eyebrow"><span>Medicine reminders</span></p>
             <h4>Be reminded when it is time to take your medicines.</h4>
             <p class="next-lead">Set the times for each medicine. When it is time, your companion comes up on your phone. Tap Taken, or be reminded again in 10 minutes.</p>
-            <p class="next-fine">With a chime, a calm voice or a cheeky one. The phone in this picture is a drawing.</p>
+            <p class="show-how" hidden>Tap a step, or tap the phone.</p>
+            <ol class="show-steps">
+              <li data-say="The reminder for Metformin: 8:00 am, and 6:00 pm just added.">Add the times for each medicine</li>
+              <li data-say="How it alerts: a chime, a calm voice or a cheeky one.">Choose how it sounds</li>
+              <li data-say="The front of a phone at 6:00: Time for your Metformin, with Gumdrop, and two buttons, Taken and Remind me in 10 minutes.">When it is time, tap Taken</li>
+            </ol>
+            <p class="next-fine">With a chime, a calm voice or a cheeky one. The front of the phone in the last step is a drawing.</p>
           </div>
-          <div class="next-art"><div class="calm-phone"><img src="/img/next/companions/reminder-lock-660.webp" srcset="/img/next/companions/reminder-lock-330.webp 330w, /img/next/companions/reminder-lock-660.webp 660w" sizes="300px" width="660" height="1151" loading="lazy" decoding="async" alt="A medicine reminder on the front of a phone at 6:00: “Time for your Metformin”, Gumdrop in a woollen hat and a scarf, holding a balloon, and two buttons, Taken and Remind me in 10 minutes."></div></div>
+          <div class="next-art"><div class="calm-phone show" data-show="reminder" data-from="/img/next/companions/"><img src="/img/next/companions/reminder-times.webp" width="660" height="1435" loading="lazy" decoding="async" alt="The reminder for a medicine in PharmaSNAP AI: 8:00 am, and a button to add a time."></div></div>
         </li>
         <!-- /COMPANIONS ON -->
         </ul>
