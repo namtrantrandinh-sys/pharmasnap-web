@@ -20,3 +20,18 @@ th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink3
 border-radius:0 10px 10px 0;padding:16px 18px;margin:22px 0;box-shadow:0 2px 8px var(--shadow)}
 .callout p{margin:0;color:var(--ink)}
 footer{margin-top:56px;padding-top:22px;border-top:1px solid var(--rule);color:var(--ink3);font-size:14px}
+table.rows td:first-child{min-width:9.5em}
+/* On a phone three columns leave no room for a word, so each row stands on its own. */
+@media(max-width:640px){
+table.rows,table.rows tbody,table.rows tr,table.rows td{display:block;overflow:visible}
+table.rows tr{padding:14px 0;border-bottom:1px solid var(--rule)}
+table.rows tr:first-child{position:absolute;width:1px;height:1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%)}
+table.rows tr:last-child{border-bottom:0}
+table.rows td{padding:0;border:0}
+table.rows td:first-child{min-width:0;font-size:17px;font-weight:700;line-height:1.4}
+table.rows td+td{margin-top:6px;color:var(--ink2)}
+table.rows td+td::before{font-weight:600;color:var(--ink)}
+table.rows-who td:nth-child(2)::before{content:"Receives: "}
+table.rows-who td:nth-child(3)::before,table.rows-kept td:nth-child(2)::before{content:"Why: "}
+table.rows-kept td:nth-child(3)::before{content:"Kept: "}
+}
