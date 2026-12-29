@@ -92,6 +92,11 @@
 /* A piece of a screen, on its own. */
 .next-glimpse { width: min(100%, 330px); margin-bottom: var(--pad); padding: 7px; border-radius: 30px; background: linear-gradient(160deg, #FFFFFF 10%, #E7E9FA 90%); box-shadow: 0 0 0 1px #D4D7F3, 0 26px 44px -30px #23268A8C; }
 .next-card--half .next-glimpse { width: min(100%, 440px); }
+/* The points on their way, and under them what they brought. */
+.next-glimpse + .next-glimpse { margin-top: 0; }
+#unlock-new-things .next-art { grid-template-rows: auto 1fr; min-height: 456px; }
+#unlock-new-things .next-glimpse:first-child { margin-bottom: 14px; }
+@media (min-width: 900px) { #unlock-new-things .next-art { min-height: 400px; } #unlock-new-things .next-glimpse { width: min(100%, 286px); } }
 .next-glimpse img { display: block; width: 100%; height: auto; border-radius: 23px; }
 
 @media (min-width: 900px) {

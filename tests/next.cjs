@@ -53,6 +53,12 @@ if (withThem) {
   assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five you pick from');
   assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', rare', ', legendary', ', super rare'][p.tier] && p.src.endsWith('-qs.webp')), 'All the others stand in the dark, without their names');
   assert(/Everybody starts with the orange orb and picks one of these five\. Reach your goals to earn the other 46\./.test(words) && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest are earned');
+  /* 🚨 NO PICTURE GIVES A DARK ONE AWAY (founder, 29 Dec 2026: "dont show and super rares on the score board just yet"): boards, profiles, trophies
+     and reminders show the orange orb and the five only. A description must say who is in a picture, so a new one is caught here by its words. */
+  const alts = [...html.matchAll(/<img [^>]*?src="\/(img\/(?:app|next|features)\/[^"]+)"[^>]*?alt="([^"]*)"/g)];
+  assert(alts.length > 15, 'The pictures of the app are found');
+  for (const [, src, alt] of alts) for (const p of all.filter(p => p.secret)) assert(!new RegExp(`\\b${p.name}\\b`).test(alt), `${src} does not show ${p.name}`);
+  for (const [, src, alt] of alts) assert(!/\b(?:Wombat|Koala|Numbat|Lorikeet|Platypus) \d/.test(alt), `Usernames have no spaces: ${src}`);
   for (const p of all) {
     assert(fs.existsSync(path.join(root, p.src)), `Its small picture is there: ${p.src}`);
     if (p.key !== 'orb') for (const end of p.secret ? ['-q', '-qf'] : ['', '-m', '-f', '-t']) assert(fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `${p.name} has its picture ${end}`);
@@ -87,6 +93,7 @@ assert(/Never on a board or a profile: medicines, doses, Journal, mood, chats, s
   require('node:child_process').execFileSync(process.execPath, [path.join(root, 'tools/without-companions.cjs'), to]);
   const bare = fs.readFileSync(path.join(to, 'index.html'), 'utf8');
   assert(!/COMPANIONS O(?:N|FF)|\/next\/companions\/|\/img\/pals|01-home-pal|card-pal|_pals\.css|pals\.js"|_cast\.css|cast\.js|class="mate|is-pal|Monkey King|Smoky Shadow|surprise companion|AI companion/.test(bare), 'Nothing of the companions is left in the page made without them');
+  assert(fs.readFileSync(path.join(to, 'img/og.jpg')).equals(fs.readFileSync(path.join(root, 'img/og-orb.jpg'))), 'A shared link shows the orb alone then');
   for (const gone of ['img/pals', 'img/next/companions', 'img/app/01-home-pal-660.webp', 'pals.js', '_pals.css', 'cast.js', '_cast.css']) assert(!fs.existsSync(path.join(to, gone)), `Nor is ${gone}`);
   for (const [, src] of bare.matchAll(/(?:src|href)="\/([^"]+)"/g)) if (/\.\w+$/.test(src.split('?')[0])) assert(fs.existsSync(path.join(to, src.split('?')[0])), `The page without them asks for nothing that is gone: ${src}`);
   for (const tag of ['div', 'section', 'li', 'ul', 'ol', 'p']) for (const [name, text] of [['with', html], ['without', bare.replace(/<!--[\s\S]*?-->/g, '')]])
