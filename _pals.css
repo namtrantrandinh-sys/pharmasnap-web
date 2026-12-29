@@ -44,19 +44,22 @@
 .hero-screen .pal > img { width: 100%; height: 100%; }
 .hero-pal:focus-visible { outline: none; }
 .hero-pal:focus-visible .pal::after { outline: 3px solid #5B2BC4; outline-offset: 2px; }
+/* The same Home screen on the card about talking: your companion stands on it there too. */
+.card-pal { position: absolute; left: calc(2.4% + 131 / 402 * 95.2%); top: calc(1.2% + 203 / 874 * 97.6%); width: calc(140 / 402 * 95.2%); aspect-ratio: 1; }
+.card-ava { position: absolute; left: calc(2.4% + 342 / 402 * 95.2%); top: calc(1.2% + 78.2 / 874 * 97.6%); width: calc(43.8 / 402 * 95.2%); aspect-ratio: 1; border-radius: 50%; overflow: clip; background: radial-gradient(circle at 34% 30%, #FFFFFFB3, #E9E4FF 78%); box-shadow: 0 0 0 1.5px #FFFFFFD9, 0 3px 8px #5A3FA640; }
+.calm-phone :is(.card-pal, .card-ava) img { border-radius: 0; background: none; }
+.calm-phone .card-pal img { height: 100%; }
+.calm-phone .card-ava img { position: absolute; left: -8%; top: -9%; width: 116%; height: 116%; }
 .hero-tip { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; margin: 0; white-space: nowrap; }
 .hero-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF) 34%, color-mix(in srgb, var(--glow, #85C8F2) 62%, #FFFFFF) 72%, color-mix(in srgb, var(--glow, #85C8F2) 76%, #FFFFFF) 100%); }
 
-/* ── The eleven to find ───────────────────────────────────────────────────────
-   Dark shapes with lit eyes (<key>-q.webp, <key>-qf.webp; small, <key>-qs.webp) until
-   goals unlock them. Powering one up lights it for a moment. */
+/* ── The forty-two to find ─────────────────────────────────────────────────────
+   Dark shapes with lit eyes (<key>-q.webp, <key>-qf.webp; small, <key>-qs.webp): who they
+   are is only seen in the app, once goals unlock them. */
 .pal.is-secret { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF00)); }
 
 /* ── The white stage ───────────────────────────────────────────────────────── */
-.pals { position: relative; z-index: 1; margin-top: -42px; padding: clamp(84px, 11vh, 120px) 0 clamp(44px, 8vh, 88px); border-radius: 42px 42px 0 0; background: #FFFFFF; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
-/* While the opening holds the screen, this part comes up over its last stretch, its top edge
-   only light, so you never scroll through an empty white screen (29 Dec 2026). */
-.hero-staged .pals { margin-top: -58vh; margin-top: -58svh; padding-top: 38vh; padding-top: 38svh; border-radius: 0; background: linear-gradient(180deg, #FFFFFF00 0, #FFFFFFB3 16svh, #FFFFFF 30svh); scroll-margin-top: -26vh; scroll-margin-top: -26svh; }
+.pals { position: relative; padding: clamp(44px, 8vh, 88px) 0; background: #FFFFFF; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
 .pals h2, .pals h3, .pals p { margin: 0; }
 .pals-room { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 56px); align-items: center; }
 .pals-left { min-width: 0; text-align: center; }
@@ -80,23 +83,23 @@
 .pals-level[data-tier="2"] { background: #EFE4FF; color: #5B2AA8; }
 .pals-level[data-tier="3"] { background: #FFEFCB; color: #7A4A00; }
 .pals-do { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
-.pals-do button, .pals-tabs button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: #F3F0FC; color: #22183A; font: 600 16px/1.2 var(--a-font); letter-spacing: -.012em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pals-do button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 99px; background: #F3F0FC; color: #22183A; font: 600 16px/1.2 var(--a-font); letter-spacing: -.012em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .pals-do button:first-child { background: #22183A; color: #FFFFFF; }
-.pals-do button:hover, .pals-tabs button:hover { background: #E7E1F9; }
+.pals-do button:hover { background: #E7E1F9; }
 .pals-do button:first-child:hover { background: #3A2B5E; }
 .pals-hint { margin-top: 12px !important; color: #625879; font-size: 14.5px; line-height: 1.45; }
 
 .pals-right { min-width: 0; }
-.pals-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
-.pals-tabs button { min-height: 44px; padding: 0 16px; font-size: 15px; font-weight: 560; }
-.pals-tabs button[aria-pressed="true"] { background: #22183A; color: #FFFFFF; }
-.pals-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pals .pals-sub { margin: 0 0 12px; color: #22183A; font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; }
+.pals .pals-grid + .pals-sub { margin-top: 26px; }
+.pals-grid { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pals-grid--six { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
 .pals-grid li { min-width: 0; }
 .pals-grid button { position: relative; display: block; width: 100%; aspect-ratio: 1; margin: 0; padding: 0; border: 0; border-radius: 27%; background: #F7F5FD; cursor: pointer; overflow: visible; -webkit-tap-highlight-color: transparent; }
 .pals-grid button img { display: block; width: 112%; height: 112%; margin: -6%; pointer-events: none; }
 .pals-grid button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .pals-grid button:hover { background: #ECE7FB; }
-.pals-grid button[data-tier]::after { content: ""; position: absolute; right: 6%; top: 6%; width: 9px; height: 9px; border-radius: 50%; background: #3C8BE0; box-shadow: 0 0 0 2px #FFFFFF; }
+.pals-grid button[data-tier]::after { content: ""; position: absolute; right: 4%; top: 4%; width: 8px; height: 8px; border-radius: 50%; background: #3C8BE0; box-shadow: 0 0 0 2px #FFFFFF; }
 .pals-grid button[data-tier="2"]::after { background: #8A45F0; }
 .pals-grid button[data-tier="3"]::after { background: #F2A516; }
 .pals-grid button[aria-pressed="true"] { background: #FFFFFF; box-shadow: 0 0 0 3px #6A45C9; }
@@ -113,27 +116,25 @@
 .pals :is(button):focus-visible { outline: 3px solid #E0670F; outline-offset: 3px; }
 .pals-note { max-width: 700px; margin: clamp(26px, 5vh, 48px) auto 0 !important; color: #4B4163; font-size: 15.5px; line-height: 1.5; text-align: center; text-wrap: balance; }
 
-@media (max-width: 1068px) and (min-width: 700px) { .pals-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } .pals-things div { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-/* A phone: the stage and two rows of companions fit on one screen, so you see the one
-   you tap. The rows run sideways inside their own strip. */
+@media (max-width: 1068px) and (min-width: 700px) { .pals-grid:not(.pals-grid--six) { grid-template-columns: repeat(7, minmax(0, 1fr)); } .pals-things div { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+/* A phone: the stage and the six fit on one screen, so you see the one you tap. The dark
+   ones run sideways inside their own strip. */
 @media (max-width: 699px) {
   .pals-room { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
   .pals-left, .pals-right { display: contents; }
   .pals-stage { order: 1; width: min(80vw, 34svh); }
   .pals-card { order: 2; min-height: 98px; margin-bottom: 14px; text-align: center; }
-  .pals-tabs { order: 3; }
-  .pals-room .pals-grid { order: 4; }
+  .pals-right .pals-sub, .pals-right .pals-grid { order: 4; }
+  .pals .pals-right .pals-sub { margin: 12px 0 4px; text-align: center; }
   .pals-keys { order: 5; justify-content: center; margin-top: 6px; }
   .pals-do { order: 6; flex-wrap: nowrap; gap: 6px; margin-top: 18px; }
   .pals-do button { flex: 1 1 auto; padding: 0 8px; font-size: 14.5px; white-space: nowrap; }
   .pals-hint { order: 7; text-align: center; text-wrap: balance; }
   .pals-hold { order: 7; text-align: center; }
   .pals-things { order: 8; }
-  .pals-tabs { flex-wrap: nowrap; gap: 6px; }
-  .pals-tabs button { flex: 1 1 auto; padding: 0 10px; font-size: 14px; }
-  .pals-grid { display: grid; grid-auto-flow: column; grid-template: repeat(2, 74px) / none; grid-auto-columns: 74px; gap: 8px; margin: 0 -16px; padding: 6px 16px 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
-  .pals-grid::-webkit-scrollbar { display: none; }
-  .pals-grid li { scroll-snap-align: start; }
+  .pals-grid--dark { display: grid; grid-auto-flow: column; grid-template: repeat(2, 74px) / none; grid-auto-columns: 74px; gap: 8px; margin: 0 -16px; padding: 6px 16px 10px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
+  .pals-grid--dark::-webkit-scrollbar { display: none; }
+  .pals-grid--dark li { scroll-snap-align: start; }
   .pals-things div { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 
@@ -191,7 +192,7 @@
   @keyframes secret-lit { from { filter: brightness(1); } to { filter: brightness(1.5); } }
   .is-resting .pals-grid img { animation-play-state: paused; }
   .pals-grid button:active, .pals-things button:active { scale: .92; }
-  .pals-do button, .pals-tabs button { transition: background .2s ease, scale .15s ease; }
+  .pals-do button { transition: background .2s ease, scale .15s ease; }
   .pals-do button:active { scale: .96; }
 }
 @media (prefers-reduced-motion: reduce) { .pals-power, .pals-ring, .pals-sparks { display: none; } }

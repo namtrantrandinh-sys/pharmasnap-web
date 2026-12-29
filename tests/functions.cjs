@@ -215,8 +215,8 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await at(1);
       assert.equal(await v('--h-veil'), 1, 'White fills the screen');
       assert.equal((await orb()).light, 0, 'and its light has gone');
-      assert.equal(await page.locator('#companions').evaluate(f => /rgb\(255, 255, 255\) [\d.]+[a-z]+\)$/.test(getComputedStyle(f).backgroundImage)), true, 'The companions stand on the same white');
-      assert(await page.locator('#pals-title').evaluate(t => t.getBoundingClientRect().bottom < innerHeight), 'and are there as the white is: no empty screen between');
+      assert.equal(await page.locator('#everything').evaluate(f => /rgb\(255, 255, 255\) [\d.]+[a-z]+\)$/.test(getComputedStyle(f).backgroundImage)), true, 'The main functions stand on the same white');
+      assert(await page.locator('#whole-title').evaluate(t => t.getBoundingClientRect().bottom < innerHeight), 'and are there as the white is: no empty screen between');
       assert.equal(await sideways(page), false, 'No sideways scroll at the hand-over');
       // Tabbing from the bar into the stepped-back words brings the opening back to the top.
       await at(.5);
@@ -308,7 +308,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await at(.92);
       assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
       await at(1);
-      assert.equal(await page.locator('#companions').evaluate(f => { const r = f.getBoundingClientRect(); return r.top <= innerHeight + 1; }), true, 'The companions follow straight on');
+      assert.equal(await page.locator('#everything').evaluate(f => { const r = f.getBoundingClientRect(); return r.top <= innerHeight + 1; }), true, 'The main functions follow straight on');
       assert.deepEqual(errors, []);
       await context.close();
       for (const [opts, why] of [[{viewport: {width: 844, height: 390}, isMobile: true, hasTouch: true, reducedMotion: 'no-preference'}, 'A phone on its side'], [{viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true, reducedMotion: 'reduce'}, 'A phone under Reduce Motion']]) {

@@ -1,4 +1,4 @@
-/* THE COMPANIONS, HEALTH SYNC AND SLEEP, GOALS AND FRIENDS (#companions, #health, #goals;
+/* ALL OF IT EARLY, THE COMPANIONS, HEALTH SYNC AND SLEEP, GOALS AND FRIENDS (#everything, #companions, #health, #goals;
    28 and 29 Dec 2026). The words: none of them makes a claim the page may not make, and nothing
    says it is coming. The page: a companion can be picked, dressed and turned; a device and
    a night can be chosen; pictures load only when near; it stands still under Reduce Motion
@@ -11,12 +11,12 @@ const {chromium} = require('playwright');
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8').replace(/<!--[\s\S]*?-->/g, '');
 const section = id => (html.match(new RegExp(`<section class="[a-z]+" id="${id}"[\\s\\S]*?<\\/section>`)) || [])[0];
-const pals = section('companions'), health = section('health'), goals = section('goals');
-assert(health && goals, 'The health part and the goals part are on the page');
-const part = (pals || '') + health + goals, withThem = !!pals;
+const whole = section('everything'), pals = section('companions'), health = section('health'), goals = section('goals');
+assert(whole && health && goals, 'The first part, the health part and the goals part are on the page');
+const part = whole + (pals || '') + health + goals, withThem = !!pals;
 
 /* 1. The words, alt texts included. */
-const words = (part.replace(/<[^>]*?\salt="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+const words = (part.replace(/<[^>]*?\salt="([^"]*)"[^>]*>/g, ' $1 ').replace(/<\/(?:li|d[dt]|h\d|p)>/g, ' | ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '); // | ends a line that has no full stop
 const banned = [
   [/[\u2014\u2013]/, 'a long dash'],
   [/\b(?:identif\w*|diagnos\w*|analys\w*|analyz\w*|verif\w*|confirm\w*)\b/i, 'a word the page may not use'],
@@ -27,36 +27,46 @@ const banned = [
   [/\b(?:depress\w*|anxiety)\b/i, 'a condition'],
   [/\bultra rare\b/i, 'a companion that is not built'],
   [/\bcrowns?\b/i, 'crown: no companion wears one'],
-  [/points?[^.]{0,60}\b(?:doses?|medicines?|tablets?|pills?)\b|\b(?:doses?|medicines?|tablets?|pills?)\b[^.]{0,60}points?/i, 'points beside medicines'],
+  [/points?[^.|]{0,60}\b(?:doses?|medicines?|tablets?|pills?)\b|\b(?:doses?|medicines?|tablets?|pills?)\b[^.|]{0,60}points?/i, 'points beside medicines'],
 ];
 for (const [re, what] of banned) assert(!re.test(words), `No ${what}: “${(words.match(re) || [])[0]}”`);
 const spoken = html.replace(/<[^>]*\salt="([^"]*)"[^>]*>/g, ' $1 ');
 assert(!/coming soon|next version/i.test(spoken), 'No label says "Coming soon"');
-/* The app is not out: one plain line says so, at the head of the first of these parts. */
-const line = 'Everything you see here is on its way. It is not in the App Store yet.';
-assert(spoken.split(line).length === 2 && (spoken.match(/on its way|not in the App Store yet/g) || []).length === 2 && (pals || health).includes(`<p class="part-note">${line}</p>`), 'One line, once, says that the app is not in the App Store yet');
-const cards = [...goals.matchAll(/<(li|article) class="next-card[^"]*"[^>]*id="([^"]+)"[\s\S]*?<\/\1>/g)];
+/* Founder, 29 Dec 2026: "dont need to say this". */
+assert(!/on its way|not in the App Store yet/i.test(spoken), 'Nothing says that the app is on its way');
+/* Straight after the opening, the main functions, in his order. */
+assert(/<h1 id="hero-title"><span class="hero-headline">SNAP it\. CHAT to it\.<\/span> <span class="hero-answer">Your complete health assistant\.<\/span><\/h1>/.test(html), 'The title says what it is');
+assert.deepEqual([...html.matchAll(/<section class="([a-z]+)[ "]/g)].slice(0, 2).map(m => m[1]), ['hero', 'whole'], 'The main functions come straight after the opening');
+assert.deepEqual([...whole.matchAll(/<h3>([^<]+)<\/h3>/g)].map(m => m[1]), ['Talk about any health concern.', 'Snap it. Get it explained.', 'Keep a private journal.', 'Sync your health.', 'Reach goals. Share your wins.'], 'All five of them');
+for (const [, to] of whole.matchAll(/href="#([^"]+)"/g)) assert(html.includes(` id="${to}"`), `Its link goes somewhere: #${to}`);
+assert.deepEqual([...whole.matchAll(/<li lang="([^"]+)"/g)].map(m => m[1]), ['en', 'vi', 'zh-Hans', 'ar', 'es', 'hi'], 'Each question says which language it is in');
+assert(/30 languages, 24 of them out loud/.test(words) && !/\b(?:any|every|all) languages?\b/i.test(spoken), 'It says how many languages, never "any"');
+assert(/Your words stay on your phone, encrypted and locked\./.test(words) && /Information, not medical advice\. AI can make mistakes\. In an emergency, call 000\./.test(words), 'What it is, and what it is not');
+const cards = goals.split(/(?=<li class="next-card)/).slice(1).map(c => [c, '', (c.match(/ id="([^"]+)"/) || [])[1]]);
 assert.equal(cards.length, 5, `All the cards are there (${cards.length})`);
 for (const [card, , id] of cards) assert(/<img [^>]*alt="[^"]{12,}"/.test(card), `${id} has a described picture`);
 if (withThem) {
   const all = [...pals.matchAll(/<button type="button" data-pal="([^"]+)" data-line="([^"]+)"(?: data-tier="(\d)")? data-glow="[0-9A-F]{6}"(?: data-secret="([^"]+)")?><img src="\/([^"]+)"[^>]*><span>([^<]+)<\/span>/g)].map(m => ({key: m[1], line: m[2], tier: +m[3] || 0, secret: m[4], src: m[5], said: m[6], name: m[4] || m[6]}));
   assert.equal(all.length, 48, 'All 48 of them, the orange orb first'); assert.equal(all[0].key, 'orb');
   assert.equal(new Set(all.map(p => p.name)).size, 48, 'Each with a name of its own');
-  assert.deepEqual([1, 2, 3].map(n => all.filter(p => p.tier === n).map(p => p.name).sort()), [['Cloud', 'Smoky Shadow'], ['Moon Rabbit', 'Peacock', 'Phoenix', 'Sky Guardian', 'Spirit Fox', 'Thunder', 'Tide Koi'], ['Monkey King', 'Nine-Tailed Fox']], 'The eleven that goals unlock, each at the level the app gives it');
-  assert(all.every(p => !!p.tier === !!p.secret) && all.filter(p => p.secret).every(p => /^Mystery companion, (?:rare|legendary|super rare)$/.test(p.said) && p.src.endsWith('-qs.webp')), 'Those eleven stand in the dark, without their names');
+  assert.deepEqual([1, 2, 3].map(n => all.filter(p => p.tier === n).map(p => p.name).sort()), [['Cloud', 'Smoky Shadow'], ['Moon Rabbit', 'Peacock', 'Phoenix', 'Sky Guardian', 'Spirit Fox', 'Thunder', 'Tide Koi'], ['Monkey King', 'Nine-Tailed Fox']], 'The eleven with a level of their own, as the app gives it');
+  assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five from the opening');
+  assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', rare', ', legendary', ', super rare'][p.tier] && p.src.endsWith('-qs.webp')), 'The other forty-two stand in the dark, without their names');
+  assert(/Everybody starts with the orange orb\. Reach your goals to unlock 47 more\./.test(words) && !/open from the start/i.test(words), 'Only the orange orb is there from the start');
   for (const p of all) {
     assert(fs.existsSync(path.join(root, p.src)), `Its small picture is there: ${p.src}`);
-    if (p.key !== 'orb') for (const end of p.secret ? ['', '-m', '-f', '-q', '-qf'] : ['', '-m', '-f', '-t']) assert(fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `${p.name} has its picture ${end}`);
+    if (p.key !== 'orb') for (const end of p.secret ? ['-q', '-qf'] : ['', '-m', '-f', '-t']) assert(fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `${p.name} has its picture ${end}`);
+    if (p.secret) for (const end of ['', '-m', '-f', '-s', '-t']) assert(!fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `and ${p.key} is not shown lit anywhere: ${end}`);
   }
   for (const key of ['peppermint', 'biscuit', 'spark', 'frost']) for (const end of ['-o', '-of', '-os', '-osf']) assert(fs.existsSync(path.join(root, `img/pals/${key}${end}.webp`)), `${key} has its poses ${end}`);
   assert((html.match(/class="hero-pal /g) || []).length === 1 && (html.match(/class="mate mate--/g) || []).length === 4, 'One companion on the phone\'s screen, and four outside it');
   assert(/<div class="mascot" aria-hidden="true"><div class="mascot-body"><img src="\/img\/orb-mascot\.png"/.test(html), 'The corner keeps the orange orb');
-  assert(/which one comes is a surprise, and never one you already have/.test(words), 'Nobody is told they can pick which one they unlock');
+  assert(/Which one comes is a surprise, and never one you already have/.test(words), 'Nobody is told they can pick which one they unlock');
   assert(/changes how your AI looks, never what it says\./.test(words) && /Safety and emergency replies always show the plain orange orb\./.test(words), 'What a companion does not change');
 }
 assert(/The numbers here are made up, and the devices are drawings\./.test(words) && /The numbers are made up\./.test(words) && /names and numbers in these pictures are made up\./.test(words), 'Made-up numbers are called made up, by day, by night and on the boards');
 assert(/What shows depends on your phone, your device and what it adds\./.test(words), 'No promise about what a device can do');
-assert(/No scores and no warnings: your readings, as they are\./.test(words) && /only marks the date a saved medicine was started/.test(words) && /The mark is a date, not a cause\./.test(words), 'Readings only: no score, no warning, no cause');
+assert(/No scores and no warnings: your readings, as they are\./.test(words) && /only marks the date a saved medicine was started/.test(words) && /It marks the date\. It does not say the medicine was the cause\./.test(words), 'Readings only: no score, no warning, no cause');
 /* What an answer uses: only what the app does (its code, read on 29 Dec 2026). */
 const ways = [...health.matchAll(/data-uses="([^"]+)"/g)].map(m => m[1]);
 assert.deepEqual(ways, ['medicines allergies conditions pack', 'medicines allergies conditions documents', 'medicines allergies conditions readings'], 'A photo never uses the readings, and the documents and readings come only when you choose them');
@@ -66,14 +76,15 @@ assert(!/every answer|everything (?:you|is|combined)[^.]{0,30}(?:used|uses|synce
 const visible = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*\s(?:alt|data-says|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
 assert.deepEqual(visible.match(/[^.]*\biPhone\b/g).map(s => s.trim().split(/\s+/).slice(-4).join(' ')), ['Apple Health on iPhone', 'Store First on iPhone'], 'Nothing says it is only for the iPhone');
 assert(!/\b(?:good|bad|better|poor|deep|light|REM) (?:sleep|night)\b|\bbedtime\b/i.test(words), 'Nothing about a good or a bad night, or stages of sleep');
-assert(!/\b\d+ points?\b/i.test(words), 'No number of points');
+/* The points, exactly as the app counts them (goalsLadder.ts; founder, 28 Dec 2026). */
+assert.deepEqual([...goals.matchAll(/<dt>([^<]+)<\/dt><dd>(\d+ points?)<\/dd>/g)].map(m => m[1] + ': ' + m[2]), ['A goal that is counted for you: 3 points', 'A goal you tick off yourself: 1 point'], 'What a goal is worth');
+assert.deepEqual([...goals.matchAll(/<li><b>(\d+)<\/b>([^<]+)<\/li>/g)].map(m => `${m[1]} ${m[2]}`), ['6 Cowboy hat', '15 Kite', '30 Skateboard', withThem ? '45 Surprise companion' : '65 Propeller cap'], 'and what points unlock first');
 /* Made without the companions, nothing of them is left: no picture, no film, no name. */
 {
   const to = path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'site-')), 'without');
   require('node:child_process').execFileSync(process.execPath, [path.join(root, 'tools/without-companions.cjs'), to]);
   const bare = fs.readFileSync(path.join(to, 'index.html'), 'utf8');
-  assert.equal(bare.split(line).length, 2, 'The page without them says it too, once');
-  assert(!/COMPANIONS O(?:N|FF)|\/next\/companions\/|\/img\/pals|01-home-pal|_pals\.css|pals\.js"|_cast\.css|cast\.js|class="mate|is-pal|Monkey King|Smoky Shadow|surprise companion|AI companion/.test(bare), 'Nothing of the companions is left in the page made without them');
+  assert(!/COMPANIONS O(?:N|FF)|\/next\/companions\/|\/img\/pals|01-home-pal|card-pal|_pals\.css|pals\.js"|_cast\.css|cast\.js|class="mate|is-pal|Monkey King|Smoky Shadow|surprise companion|AI companion/.test(bare), 'Nothing of the companions is left in the page made without them');
   for (const gone of ['img/pals', 'img/next/companions', 'img/app/01-home-pal-660.webp', 'pals.js', '_pals.css', 'cast.js', '_cast.css']) assert(!fs.existsSync(path.join(to, gone)), `Nor is ${gone}`);
   for (const [, src] of bare.matchAll(/(?:src|href)="\/([^"]+)"/g)) if (/\.\w+$/.test(src.split('?')[0])) assert(fs.existsSync(path.join(to, src.split('?')[0])), `The page without them asks for nothing that is gone: ${src}`);
   for (const tag of ['div', 'section', 'li', 'ul', 'ol', 'p']) for (const [name, text] of [['with', html], ['without', bare.replace(/<!--[\s\S]*?-->/g, '')]])
@@ -103,13 +114,14 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
     /* Side by side, so it is quicker: the still ones first, then the two that move. */
+    const early = [...whole.matchAll(/\/img\/next\/([\w\/-]+)-\d+\.webp/g)].map(m => m[1]); // the first part's own pictures come with it
     const visit = async ([width, height, motion, scheme]) => {
       const at = `at ${width}, ${motion === 'reduce' ? 'Reduce Motion' : 'motion'}, ${scheme}`;
       const ctx = await browser.newContext({viewport: {width, height}, reducedMotion: motion, colorScheme: scheme, isMobile: width < 600, hasTouch: width < 600});
       const page = await ctx.newPage(), errors = [], asked = [];
       page.on('pageerror', e => errors.push(e.message));
       page.on('response', r => { if (r.status() >= 400) errors.push(`${r.status()} ${r.url()}`); });
-      page.on('request', r => { if (/\/img\/(next|health)\/|\/img\/pals\/(phone|\w+-t\.)/.test(r.url())) asked.push(r.url()); });
+      page.on('request', r => { if (/\/img\/(next|health)\/|\/img\/pals\/(phone|\w+-t\.)/.test(r.url()) && !early.some(n => r.url().includes(n))) asked.push(r.url()); });
       await page.goto(base + '/', {waitUntil: 'load'});
       if (withThem && motion !== 'reduce') {
         /* Outside the phone one of them runs right round it, bumps into its side, lands on its bottom and looks about. */
@@ -191,35 +203,38 @@ const server = http.createServer((req, res) => {
         }
         const first = 'peppermint';
         await show('.pals-stage'); await page.waitForTimeout(500);
-        await act('[data-pal="peppermint"]'); await page.waitForTimeout(1200);
+        await act('button[data-pal="peppermint"]'); await page.waitForTimeout(1200);
         assert.deepEqual([await shown('.pals-stage'), await shown('.hero-pal'), await page.locator('.hero-pal').getAttribute('aria-label')], [first, first, 'Peppermint, on the phone. Tap to say hello.'], `The one you pick is the one on the phone ${at}`);
         assert.equal(await page.locator('.mascot .pal').count(), 0, `and the corner keeps the orange orb ${at}`);
         const card = () => page.locator('.pals-card').evaluate(c => ['.pals-name', '.pals-line', '.pals-level'].map(q => c.querySelector(q).textContent));
-        await act('[data-pal="guardian"]'); await page.waitForTimeout(1200);
-        assert.deepEqual([await shown('.pals-stage'), await card(), await shown('.hero-pal')], ['guardian', ['Who is this?', 'A hint: white wings and a soft halo', 'Legendary. Unlock it with goals'], first], `One of the eleven stands in the dark, and is not yours yet ${at}`);
+        await act('button[data-pal="guardian"]'); await page.waitForTimeout(1200);
+        assert.deepEqual([await shown('.pals-stage'), await card(), await shown('.hero-pal')], ['guardian', ['Who is this?', 'A hint: white wings and a soft halo', 'Legendary. Unlock it with goals'], first], `One of the forty-two stands in the dark, and is not yours yet ${at}`);
         assert(await page.locator('.pals-stage .pal').evaluate(p => p.classList.contains('is-secret') && p.querySelector('img').getAttribute('src').endsWith('guardian-q.webp')) && await page.locator('.pals-things button:enabled').count() === 0, `as a shadow, which nobody dresses ${at}`);
         await act('[data-do="turn"]'); await page.waitForTimeout(300);
         assert(!await page.evaluate(() => document.querySelector('.pals-stage').classList.contains('is-turned')), `or turns round ${at}`);
-        await act('[data-do="power"]'); await page.waitForFunction(() => document.querySelector('.pals-name').textContent === 'Sky Guardian', null, {timeout: 5000});
-        assert(!await page.locator('.pals-stage .pal').evaluate(p => p.classList.contains('is-secret')), `Powered up, it is lit for a moment ${at}`);
-        await page.waitForFunction(() => document.querySelector('.pals-name').textContent === 'Who is this?' && document.querySelector('.pals-stage .pal').classList.contains('is-secret'), null, {timeout: 5000});
-        await act('[data-pal="gumdrop"]'); await page.waitForTimeout(1200);
-        assert.deepEqual([await shown('.pals-stage'), await page.locator('.pals-name').innerText(), await page.locator('.pals-level').innerText(), await page.locator('.pals-grid [aria-pressed="true"]').count()], ['gumdrop', 'Gumdrop', 'Open from the start', 1], `A tap in the list puts it on the stage ${at}`);
-        await act('[data-show="goals"]');
-        assert.equal(await page.locator('.pals-grid li:visible').count(), 11, `Eleven to unlock with goals ${at}`);
-        await act('[data-show="open"]');
-        assert.equal(await page.locator('.pals-grid li:visible').count(), 37, `Thirty-seven open from the start ${at}`);
-        await act('[data-show="all"]');
+        await act('[data-do="power"]'); await page.waitForTimeout(motion === 'reduce' ? 200 : 1700);
+        assert.deepEqual([(await card())[0], await page.locator('.pals-stage .pal').evaluate(p => p.classList.contains('is-secret'))], ['Who is this?', true], `Powered up, it still does not say who it is ${at}`);
+        await act('button[data-pal="moss"]'); await page.waitForTimeout(700);
+        assert.deepEqual([(await card())[0], (await card())[2], await shown('.hero-pal')], ['Who is this?', 'Unlock it with goals', first], `The same for one without a level ${at}`);
+        await act('button[data-pal="gumdrop"]'); await page.waitForTimeout(1200);
+        assert.deepEqual([await shown('.pals-stage'), await page.locator('.pals-name').innerText(), await page.locator('.pals-level').innerText(), await page.locator('.pals-grid [aria-pressed="true"]').count()], ['gumdrop', 'Gumdrop', 'Unlock it with goals', 1], `A tap in the list puts it on the stage ${at}`);
+        for (let i = 0; i < 3; i++) { const was = await shown('.pals-stage'); await act('[data-do="surprise"]'); await page.waitForTimeout(motion === 'reduce' ? 300 : 900); const now = await shown('.pals-stage'); assert(now !== was && ['gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'].includes(now), `A surprise is one of the five you can see ${at}: ${now}`); }
+        await act('button[data-pal="gumdrop"]'); await page.waitForTimeout(700);
         await act('[data-thing="beanie"]'); await act('[data-thing="scarf"]'); await act('[data-thing="cowboy"]');
         assert.deepEqual(await page.locator('.pal-worn img').evaluateAll(l => l.map(i => i.dataset.thing)), ['scarf', 'cowboy'], `It wears one hat at a time ${at}`);
         await act('[data-do="turn"]');
         await page.waitForFunction(() => document.querySelector('.pals-stage').classList.contains('is-turned'), null, {timeout: 5000});
         if (motion !== 'reduce') await page.waitForFunction(() => !document.querySelector('.pals-stage').classList.contains('is-turned'), null, {timeout: 5000});
         else { await page.waitForTimeout(700); assert(await page.evaluate(() => document.querySelector('.pals-stage').classList.contains('is-turned')), `Under Reduce Motion it turns by a quarter and stays ${at}`); }
-        await act('[data-pal="orb"]'); await page.waitForTimeout(1100);
+        await act('button[data-pal="orb"]'); await page.waitForTimeout(1100);
         assert.deepEqual([await page.locator('.hero').evaluate(h => h.classList.contains('hero--orb')), (await page.locator('.hero-screen > img').getAttribute('src'))], [true, '/img/app/00-home-660.webp'], `The orange orb is there to pick too, everywhere ${at}`);
-        await act('[data-pal="frost"]'); await page.waitForTimeout(1100);
+        await act('button[data-pal="frost"]'); await page.waitForTimeout(1100);
         assert.equal(await page.locator('.hero-screen > img').getAttribute('src'), '/img/app/01-home-pal-660.webp', `and back ${at}`);
+        /* The Home screen on the card about talking has its companion too (founder, 29 Dec 2026). */
+        await show('#voice-questions'); await page.waitForTimeout(1300);
+        const on = await page.locator('#voice-questions .calm-phone').evaluate(ph => { const p = ph.getBoundingClientRect(), of = q => { const e = ph.querySelector(q), r = e.getBoundingClientRect(); return [(r.left + r.width / 2 - p.left) / p.width, (r.top + r.height / 2 - p.top) / p.height, r.width / p.width]; }, near = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < .02), im = ph.querySelector('.card-pal img'); return {pal: near(of('.card-pal'), [.5, .315, .33]), face: near(of('.card-ava'), [.886, .126, .104]), here: im.complete && im.naturalWidth > 0, where: [of('.card-pal'), of('.card-ava')]}; });
+        assert(on.pal && on.face && on.here, `A companion stands on the phone of the talk card ${at}: ${JSON.stringify(on)}`);
+        assert.deepEqual([await shown('.card-pal'), await page.locator('.card-ava img').getAttribute('src')], ['frost', '/img/pals/frost-s.webp'], `and it is the one you picked ${at}`);
         assert.equal(await page.locator('.pal-host .pal > img').evaluateAll(l => l.filter(i => i.currentSrc && i.complete && !i.naturalWidth).length), 0, `No broken companion ${at}`);
       }
       /* What an answer uses: each way lights what it can use, and no more. */

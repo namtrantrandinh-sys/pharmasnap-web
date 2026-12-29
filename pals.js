@@ -3,8 +3,9 @@
 
    1. The opening: your companion stands where the orange orb stood on the phone's Home
       screen and looks at you; a tap makes it hop. Others play outside the phone (cast.js).
-   2. #companions: a white stage. The one you pick turns, dresses up and powers up. The
-      eleven that goals unlock stand in the dark: powering one up lights it for a moment.
+   2. #companions: a white stage. The one you pick turns, dresses up and powers up: the
+      orange orb everybody starts with and the five from the opening. The other forty-two stay
+      in the dark, with a hint: who they are is seen in the app, once goals unlock them.
    3. Your pick is also the one that answers, and the one asleep, in #health. Nothing is stored. The corner of the
       page keeps the orange orb (mascot.js).
 
@@ -14,7 +15,7 @@
    Reduce Motion: everything can still be picked, dressed and turned, but nothing moves
    by itself and no eyes follow. Without this file the page shows still companions. */
 (() => {
-  const grid = document.querySelector('.pals-grid');
+  const grid = document.querySelector('.pals-right');
   if (!grid || !('IntersectionObserver' in window)) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const P = '/img/pals/', $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -24,15 +25,15 @@
   const secret = key => !!all.get(key).secret;
   /* How far to the side the eyes may go on the bodies that are not smooth, as in the app. */
   const ASIDE = {cloud: .73, mossy: .9, patches: .9, prism: .73};
-  /* `now` is yours; `onStage` can also be one of the eleven, which are not yours yet. */
-  let now = $('.hero-pal .pal') ? $('.hero-pal .pal').dataset.pal : 'gumdrop', onStage = now, peek = false;
+  /* `now` is the one you look with; `onStage` can also be one in the dark. */
+  let now = $('.hero-pal .pal') ? $('.hero-pal .pal').dataset.pal : 'gumdrop', onStage = now;
 
   /* ── One companion: its picture and its faces ─────────────────────────── */
   const got = new Map();
   const load = src => { if (!got.has(src)) { const i = new Image(); i.src = src; got.set(src, i.decode().then(() => true, () => false)); } return got.get(src); };
-  const files = (key, host) => key === 'orb' ? ['/img/orb-hd.webp'] : [`${P}${key}${host.dataset.big === undefined ? '-m' : ''}.webp`, `${P}${key}-f.webp`, ...(secret(key) ? [`${P}${key}-q.webp`, `${P}${key}-qf.webp`] : [])];
+  const files = (key, host) => key === 'orb' ? ['/img/orb-hd.webp'] : secret(key) ? [`${P}${key}-q.webp`, `${P}${key}-qf.webp`] : [`${P}${key}${host.dataset.big === undefined ? '-m' : ''}.webp`, `${P}${key}-f.webp`];
   const put = (host, key) => {
-    const pal = $('.pal', host), img = $('img', pal), orb = key === 'orb', dark = secret(key) && !peek;
+    const pal = $('.pal', host), img = $('img', pal), orb = key === 'orb', dark = secret(key);
     pal.dataset.pal = key;
     pal.classList.toggle('is-orb', orb);
     pal.classList.toggle('is-armour', key.startsWith('apex_'));
@@ -114,18 +115,18 @@
   calm.addEventListener('change', () => { if (calm.matches) for (const h of $$('.pal-host')) { h.eyes = null; h.style.removeProperty('--mx'); h.style.removeProperty('--my'); h.classList.remove('is-blink', 'is-happy'); } wake(); });
 
   /* ── The one you pick, everywhere it stands ───────────────────────────── */
-  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), helper = $('.mix-pal');
+  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), helper = $('.mix-pal'), talker = $('.whole-pal'), carded = $('.card-pal'), cardFace = $('.card-ava img');
   const home = $('.hero-screen > img'), homes = home && {src: home.getAttribute('src'), srcset: home.srcset, alt: home.alt};
   const nearNow = new Set();
   const near = new IntersectionObserver(list => {
     for (const e of list) if (e.isIntersecting) { nearNow.add(e.target); change(e.target, e.target === stage ? onStage : now, true); } else nearNow.delete(e.target);
   }, {rootMargin: '120% 0px'});
   const show = key => {
-    onStage = key; peek = false;
+    onStage = key;
     if (nearNow.has(stage)) change(stage, key);
     card(key);
     for (const [k, p] of all) p.button.setAttribute('aria-pressed', String(k === key));
-    /* One of the eleven is not yours yet: the phone and the night keep the one you have. */
+    /* One in the dark is not yours yet: the phone and the night keep the one you have. */
     const was = now;
     if (secret(key) || key === was) return;
     now = key;
@@ -139,7 +140,8 @@
       hero.style.setProperty('--glow', '#' + all.get(key).glow);
       document.dispatchEvent(new Event('pharmasnap:pal'));
     }
-    for (const h of [asleep, helper]) if (h && nearNow.has(h)) change(h, key);
+    for (const h of [asleep, helper, talker, carded]) if (h && nearNow.has(h)) change(h, key);
+    if (cardFace) load(`${P}${key}-s.webp`).then(() => { if (now === key) cardFace.src = `${P}${key}-s.webp`; });
   };
 
   /* ── 1. The opening ───────────────────────────────────────────────────── */
@@ -159,21 +161,15 @@
   const pal = $('.pal', stage), turned = $('.pals-turned', stage), worn = $('.pal-worn', stage), said = $('.pals-card');
   near.observe(stage); eye.observe(stage);
   if (asleep) near.observe(asleep);
-  if (helper) { near.observe(helper); eye.observe(helper); }
-  const LEVEL = ['Open from the start', 'Rare. Unlock it with goals', 'Legendary. Unlock it with goals', 'Super rare. Unlock it with goals'];
+  for (const h of [helper, talker, carded]) if (h) { near.observe(h); eye.observe(h); }
+  const LEVEL = ['Unlock it with goals', 'Rare. Unlock it with goals', 'Legendary. Unlock it with goals', 'Super rare. Unlock it with goals'];
   function card(key) {
-    const p = all.get(key), dark = p.secret && !peek;
-    $('.pals-name', said).textContent = dark ? 'Who is this?' : p.secret || p.name; $('.pals-line', said).textContent = dark ? 'A hint: ' + p.line[0].toLowerCase() + p.line.slice(1) : p.line;
-    const l = $('.pals-level', said); l.textContent = LEVEL[p.tier]; l.dataset.tier = p.tier;
+    const p = all.get(key), dark = p.secret;
+    $('.pals-name', said).textContent = dark ? 'Who is this?' : p.name; $('.pals-line', said).textContent = dark ? 'A hint: ' + p.line[0].toLowerCase() + p.line.slice(1) : p.line;
+    const l = $('.pals-level', said); l.textContent = key === 'orb' ? 'Yours from the start' : LEVEL[p.tier]; l.dataset.tier = p.tier;
     dressAgain();
   }
   grid.addEventListener('click', e => { const b = e.target.closest('button[data-pal]'); if (b) { back(); show(b.dataset.pal); } });
-  const tabs = $$('.pals-tabs button');
-  for (const t of tabs) t.addEventListener('click', () => {
-    for (const o of tabs) o.setAttribute('aria-pressed', String(o === t));
-    for (const p of all.values()) p.button.parentElement.hidden = t.dataset.show === 'goals' ? !p.tier : t.dataset.show === 'open' ? !!p.tier : false;
-    grid.scrollLeft = 0;
-  });
 
   /* Turning: 36 pictures of it, ten degrees apart, fetched only when somebody turns it. */
   let sheet = '', angle = 0, spin = 0;
@@ -209,20 +205,11 @@
 
   /* Powering up: hold it, and let go. */
   let full = 0;
-  const charge = () => { if (calm.matches) { light(); return; } stage.classList.add('is-charging'); full = setTimeout(burst, 1150); };
+  const charge = () => { if (calm.matches) return; stage.classList.add('is-charging'); full = setTimeout(burst, 1150); };
   const burst = () => {
     clearTimeout(full); full = 0;
     stage.classList.remove('is-charging', 'is-burst'); void stage.offsetWidth; stage.classList.add('is-burst'); flash(stage, 'is-happy', 1500);
     setTimeout(() => stage.classList.remove('is-burst'), 1500);
-    light();
-  };
-  /* One of the eleven, lit for a moment: you see who it is, and it goes dark again. */
-  let dims = 0;
-  const light = () => {
-    const key = onStage;
-    if (!secret(key)) return;
-    clearTimeout(dims); peek = true; put(stage, key); card(key);
-    dims = setTimeout(() => { if (onStage !== key) return; peek = false; put(stage, key); card(key); }, 1900);
   };
   const letGo = () => { if (full) { clearTimeout(full); full = 0; stage.classList.remove('is-charging'); return true; } return false; };
 
@@ -250,20 +237,15 @@
   stage.addEventListener('contextmenu', e => { if (e.target.closest('.pals-touch')) e.preventDefault(); });
 
   /* Dressing up: the app's own things, in the places the app gives them (shares of the
-     picture: left, top, width, height), for a plain body and for armour. */
+     picture: left, top, width, height). */
   const BODY = {
     skateboard: [20.61, 70, 58.79, 17.88], scarf: [30, 50.3, 40.3, 25.15], bowtie: [33.94, 53.94, 32.12, 21.52], beanie: [34.54, 2.12, 35.15, 31.21], partyhat: [36.06, .61, 33.03, 27.88],
     headphones: [26.36, 13.33, 47.27, 21.82], cowboy: [22.12, 8.48, 55.76, 23.94], balloon: [12.73, 25.45, 46.36, 49.39], umbrella: [58.48, 6.67, 33.94, 61.82], guitar: [27.88, 49.39, 57.27, 27.58],
   };
-  const PLACES = {
-    apex_ember: {scarf: ['scarf-g6', 27.27, 48.18, 45.45, 28.18], beanie: ['beanie-g6', 34.54, 2.12, 35.15, 31.51], partyhat: ['partyhat-g6', 36.06, 0.61, 33.03, 27.88], headphones: ['headphones-g6', 26.36, 13.33, 47.27, 22.73], cowboy: ['cowboy-g6', 22.12, 8.48, 55.76, 23.94]},
-    apex_galaxy: {scarf: ['scarf-g6', 27.27, 48.18, 45.45, 28.18], beanie: ['beanie-g6', 34.54, 2.12, 35.15, 31.51], partyhat: ['partyhat-g6', 36.06, 0.61, 33.03, 27.88], headphones: ['headphones-g6', 26.36, 13.33, 47.27, 22.73], cowboy: ['cowboy-g6', 22.12, 8.48, 55.76, 23.94]},
-    apex_solar: {scarf: ['scarf-g7', 25.45, 48.18, 47.88, 28.18], beanie: ['beanie-g7', 34.54, 2.12, 35.15, 31.51], partyhat: ['partyhat-g7', 36.06, 0.61, 33.03, 27.88], headphones: ['headphones-g7', 26.36, 13.33, 47.27, 22.73], cowboy: ['cowboy-g7', 22.12, 8.48, 55.76, 23.94]},
-  };
   const SLOT = {beanie: 'head', partyhat: 'head', cowboy: 'head', headphones: 'head', scarf: 'neck', bowtie: 'neck', balloon: 'hold', umbrella: 'hand', guitar: 'both', skateboard: 'feet'};
   const ORDER = ['feet', 'neck', 'head', 'hold', 'hand', 'both'], clash = (a, b) => a === b || a === 'both' && (b === 'hold' || b === 'hand') || b === 'both' && (a === 'hold' || a === 'hand');
   const things = new Set(), chips = $$('.pals-things button');
-  const fits = (key, thing) => { if (key === 'orb' || secret(key)) return null; const own = PLACES[key]; if (own) return own[thing] || null; return [thing, ...BODY[thing]]; };
+  const fits = (key, thing) => { if (key === 'orb' || secret(key)) return null; return [thing, ...BODY[thing]]; };
   function dressAgain() {
     for (const c of chips) { const ok = !!fits(onStage, c.dataset.thing); c.disabled = !ok; c.setAttribute('aria-pressed', String(ok && things.has(c.dataset.thing))); }
     worn.replaceChildren(...[...things].filter(t => fits(onStage, t)).sort((a, b) => ORDER.indexOf(SLOT[a]) - ORDER.indexOf(SLOT[b])).map(t => {
@@ -284,7 +266,7 @@
   $$('.pals-do button').forEach(b => b.addEventListener('click', () => {
     if (b.dataset.do === 'turn') spinRound();
     else if (b.dataset.do === 'power') { if (!full) { charge(); } }
-    else { const others = [...all.keys()].filter(k => k !== onStage && k !== 'orb'); back(); show(others[Math.floor(Math.random() * others.length)]); const b = all.get(onStage).button; grid.scrollTo({left: b.offsetLeft - grid.offsetLeft - grid.clientWidth / 2 + b.offsetWidth / 2, behavior: calm.matches ? 'instant' : 'smooth'}); }
+    else { const others = [...all.keys()].filter(k => k !== onStage && k !== 'orb' && !secret(k)); back(); show(others[Math.floor(Math.random() * others.length)]); }
   }));
 
   for (const [k, p] of all) p.button.setAttribute('aria-pressed', String(k === now));
