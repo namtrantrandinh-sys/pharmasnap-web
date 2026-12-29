@@ -16,7 +16,7 @@
 // home screen"): the orb sits on the phone's home screen under the greeting; as the phone rises
 // the screen glides back to its top, and the dive flies into the orb, which comes to the middle
 // of the screen, closes its eyes and grows until you pass through it.
-// Shorter, in one flow (founder, 29 Dec 2026): five cards, not nine; the overview under them is
+// Shorter, in one flow (founder, 29 Dec 2026): four cards, not nine; the overview under them is
 // one line; the way into the phone is one movement that follows the scroll with a little give,
 // so each step waits for it to settle; the companions come up over its last stretch.
 const assert = require('node:assert/strict');
@@ -57,7 +57,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.goto(base);
       assert.equal(await page.locator('#features').evaluate(s => s.classList.contains('is-moving')), false);
       assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.effect && a.effect.target && a.effect.target.closest && a.effect.target.closest('#features, .mascot')).length), 0, 'Nothing moves under Reduce Motion');
-      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => getComputedStyle(c).opacity)), Array(5).fill('1'));
+      assert.deepEqual(await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => getComputedStyle(c).opacity)), Array(4).fill('1'));
       await page.mouse.move(10, 400, {steps: 3});
       await page.waitForTimeout(200);
       assert.equal(await orb(page, '--mx'), '', 'The orb stays still under Reduce Motion');
@@ -75,12 +75,12 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         const img = c.querySelector('.calm-phone img');
         return img ? [img.getAttribute('src'), img.alt.includes('PharmaSNAP AI') && img.alt.length > 60, img.width > 0] : null;
       }));
-      assert.deepEqual(phones, ['01-home-pal', '02-ingredients', '04-reminder', '03-find-it', '08-journal'].map(n => [`/img/app/${n}-660.webp`, true, true]), 'Five real phone screens with alt text');
+      assert.deepEqual(phones, ['01-home-pal', '02-ingredients', '04-reminder', '08-journal'].map(n => [`/img/app/${n}-660.webp`, true, true]), 'Four real phone screens with alt text');
       assert.equal(await page.locator('.calm-live, .calm-phone.jr').count(), 0, 'No screen is drawn in HTML any more');
-      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(5).fill('1'), 'and every picture shows');
+      assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(4).fill('1'), 'and every picture shows');
       // Nothing on the page is marked as coming any more (founder, 28 Dec 2026).
       assert(!/coming soon/i.test(await page.evaluate(() => document.body.innerText)), 'No Coming soon left');
-      assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 5}, (_, i) => `0${i + 1} / 05`), 'The counts run 01 to 05');
+      assert.deepEqual(await page.locator('#features .calm-count').allTextContents(), Array.from({length: 4}, (_, i) => `0${i + 1} / 04`), 'The counts run 01 to 04');
       assert.equal(await page.locator('#features-title img').count(), 0, 'No picture in the heading');
       await page.close();
     }
@@ -109,10 +109,10 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
           return [[...deck.children].findIndex(c => c.classList.contains('is-active')), Math.round(deck.getBoundingClientRect().top)];
         });
         if (active !== seen[seen.length - 1]) seen.push(active);
-        if (active > 0 && active < 4) held.add(deckTop);
+        if (active > 0 && active < 3) held.add(deckTop);
         assert.equal(await sideways(page), false, `No sideways scroll at ${width} (${y})`);
       }
-      assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3, 4], `All five cards, in order, at ${width}`);
+      assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3], `All four cards, in order, at ${width}`);
       assert.deepEqual(await phoneInCard(page, 'journal'), {below: true, inside: true}, `The phone rises out of the card's bottom edge at ${width}`);
       assert.equal(held.size, 1, `The cards hold still while they change at ${width}`);
       // Keyboard: tabbing to a link in a card that is not on show brings that card on show.
@@ -486,7 +486,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         await context.close();
       }
     }
-    console.log('PASS: functions section, the five real phone screens and the orb over the Home picture’s orb, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
+    console.log('PASS: functions section, the four real phone screens and the orb over the Home picture’s orb, full-screen opening and the dive into the orb, the lower page, opening phone and orb mascot.');
   } finally {
     await browser.close();
     server.close();

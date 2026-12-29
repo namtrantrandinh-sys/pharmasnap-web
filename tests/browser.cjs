@@ -77,8 +77,11 @@ const server=http.createServer((req,res)=>{
       assert((await page.locator('#medicine-reminders').textContent()).includes('your own directions'));
       assert.equal(await page.locator('#pharmacy-search').count(),0,'Old Google pharmacy search is removed');
       assert((await page.locator('#pharmacies').textContent()).includes('Across Australia'));
-      assert((await page.locator('#nearby-products').textContent()).includes('pharmacies near you in Australia'));
-      assert((await page.locator('#nearby-products').textContent()).includes('Listings do not guarantee stock'));
+      // Stock and prices: one plain line by the map, never a card, a heading or the page's description.
+      const line=await page.locator('#pharmacies #nearby-products').textContent();
+      assert(line.includes('some pharmacies’ online stock and prices')&&line.includes('Many are not covered')&&line.includes('stock is not guaranteed'),line);
+      assert.equal((await page.locator('main').innerText()).match(/\bprices?\b/gi).length,1,'Prices are mentioned once');
+      assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,title,meta[content]')].map(e=>e.content||e.textContent).filter(t=>/price|compare|stock/i.test(t))),[],'No heading or description leads with them');
       assert.equal(await page.locator('.pfs-preview').count(),0,'The design previews have their own page');
       // App Store: every store link is the one listing, and the hero badge shows.
       const storeLinks=await page.locator('a[href*="apps.apple.com"]').evaluateAll(links=>links.map(link=>link.getAttribute('href')));

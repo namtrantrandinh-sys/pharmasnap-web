@@ -384,8 +384,9 @@ p { text-wrap: pretty; }
 .me .bar2 { fill: #403E3B; }
 
 /* Map: a frosted card edge and a warm glow behind the nearest pharmacy. */
-.t-map { display: flex; flex-direction: column; min-height: 500px; }  /* the glow is the SVG's own gradient */
+.t-map { display: flex; flex-direction: column; min-height: 550px; }  /* the glow is the SVG's own gradient */
 .dark .t-map { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.t-map .cap .map-fine { max-width: 44em; margin-top: 10px; font-size: 15px; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
 .map-box {
   position: relative; flex: 1 1 auto; min-height: 280px; margin-top: 12px;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%); mask-image: linear-gradient(to bottom, transparent, #000 16%);
