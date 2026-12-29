@@ -89,6 +89,9 @@ const server=http.createServer((req,res)=>{
       assert(storeLinks.every(href=>href==='https://apps.apple.com/app/id6800983602'),storeLinks.join());
       assert(await page.locator('.hero-copy .store-badge img').isVisible());
       assert(await page.locator('.bar-get').isVisible(),`Get the app visible at ${size.width}`);
+      // The button tells the film's true length (read from the file's own header).
+      const film=fs.readFileSync(path.join(root,'media/pharmasnap-promo.mp4')),at=film.indexOf('mvhd')+4,long=film[at]?0:film.readUInt32BE(at+16)/film.readUInt32BE(at+12);
+      assert.equal(await page.locator('.hero-play-time').textContent(),`${Math.floor(long/60)}:${String(Math.floor(long%60)).padStart(2,'0')}`,'The length on the film button');
       // The film button sits with the badge, it is glass, and nothing of the film loads before a press.
       await playBesideBadge(page,size,'');
       assert.notEqual(await page.locator('.hero-play').evaluate(a=>getComputedStyle(a).backdropFilter),'none',`The film button is glass at ${size.width}`);
