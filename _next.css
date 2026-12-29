@@ -70,6 +70,7 @@
 .next-list--points div { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
 .next-list--points dt { color: #22183A; font-size: 16.5px; font-weight: 440; }
 .next-list--points dd { flex: none; margin: 0; color: #5A3FA6; font-size: 19px; font-weight: 640; letter-spacing: -.02em; }
+.next .next-ladder-head { margin: 14px 0 0; color: #5A3FA6; font-size: 14px; line-height: 1.4; font-weight: 600; letter-spacing: 0; }
 .next-ladder { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
 .next-ladder li { padding: 10px 6px 11px; border-radius: 16px; background: #F1ECFE; color: #22183A; font-size: 13.5px; line-height: 1.25; font-weight: 540; text-align: center; }
 .next-ladder b { display: block; color: #5A3FA6; font-size: 23px; line-height: 1.15; font-weight: 640; letter-spacing: -.03em; }
