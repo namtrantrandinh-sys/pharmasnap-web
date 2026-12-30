@@ -20,7 +20,7 @@
 /* ── The titles of its parts ───────────────────────────────────────────────── */
 .next-title { max-width: 860px; margin: 0 auto clamp(28px, 4.5vh, 48px); text-align: center; }
 .next-title :is(h2, h3) { margin: 16px auto 12px; color: #1B1233; font-size: clamp(31px, 4.1vw, 54px); line-height: 1.06; font-weight: 540; letter-spacing: -.042em; text-wrap: balance; }
-.next-title h2 span { display: inline-block; }
+.next-title h2 span, .next-copy h4 span { display: inline-block; }
 .next-title p { max-width: 620px; margin-inline: auto; color: #1B1233; font-size: clamp(16.5px, 1.4vw, 19px); line-height: 1.46; text-wrap: balance; }
 
 /* ── Track, goals, unlock, friends, profile: one story in four steps ───────── */

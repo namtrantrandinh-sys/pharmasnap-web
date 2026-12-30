@@ -43,11 +43,11 @@ assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), 
 /* The one story, in the order of the App Store pictures (founder, 30 Dec 2026), each told once. */
 {
   const heads = [...html.matchAll(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/g)].map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-  const story = ['Snap a photo. Get it explained.', 'Health on your mind? Talk it through.', 'Move more. Earn points.', 'Compete with friends.', ...withThem ? ['Unlock new companions.'] : [], 'Your full health profile.', 'Your medicines, sorted.', 'Say it. See it written. Your private journal.'].map(h => h.replace(' .', '.'));
+  const story = ['Snap a photo. Get it explained.', 'Health on your mind? Talk it through.', 'Move more. Earn points.', 'Compete with friends. Climb the rankings.', ...withThem ? ['Unlock new companions.'] : [], 'Your full health profile.', 'Your medicines, sorted.', 'Say it. See it written. Your private journal.'].map(h => h.replace(' .', '.'));
   const at = story.map(h => heads.findIndex(x => x.replace(' .', '.') === h));
   assert(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `Every part of the story is there, in order: ${at}`);
   assert.equal(new Set(heads).size, heads.length, 'and no heading is there twice');
-  for (const line of ['Ask about your own health', 'Climb the ranks in Australia and the world', 'All time: see how you measure up', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
+  for (const line of ['Ask about your own health', 'Australia and the world: see where you rank', 'All time: see how you measure up', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
 }
 for (const [, to] of whole.matchAll(/href="#([^"]+)"/g)) assert(html.includes(` id="${to}"`), `Its link goes somewhere: #${to}`);
 assert(/30 languages/.test(html) && !/\b(?:any|every|all) languages?\b/i.test(spoken), 'It says how many languages, never "any"');

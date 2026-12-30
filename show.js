@@ -38,9 +38,9 @@
       [tap(109, 714, 172, 48), push('/img/show/snap-pack.webp'), rest(2800)],
     ]},
     friends: {first: 'board', steps: [
-      [rest(3000)],
-      [tap(201, 470, 356, 66), push('person'), rest(3200)],
-      [swap('board'), rest(400), tap(201, 321, 118, 42), swap('country'), rest(2300), tap(319, 321, 106, 42), swap('world'), rest(2500)],
+      [rest(3600)],
+      [tap(201, 321, 118, 42), swap('country'), rest(2700), tap(319, 321, 106, 42), swap('world'), rest(2700)],
+      [tap(83, 321, 118, 42), swap('board'), rest(500), tap(201, 470, 356, 66), push('person'), rest(3000)],
       [push('card'), rest(3200)],
       [push('choices'), rest(3200)],
     ]},
@@ -211,8 +211,8 @@
       li.append(b);
       b.addEventListener('click', () => {
         take(i);
-        const box = phone.getBoundingClientRect();     // a step above a phone that is still below the screen's edge
-        if (box.bottom > innerHeight + box.height * .3) phone.scrollIntoView({block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth'});
+        const box = phone.getBoundingClientRect();     // the phone is mostly past the screen's edge
+        if (box.bottom > innerHeight + box.height * .3 || box.top < -box.height * .2) phone.scrollIntoView({block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth'});
       });
       return b;
     });

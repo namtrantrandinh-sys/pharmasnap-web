@@ -100,7 +100,7 @@
 @media (max-width: 734px) {
   /* Six in one row, as wide as the words and a little more: never wider than the screen. */
   .hero-does { width: auto; max-width: 420px; margin-inline: max(-8px, 50% - 210px); }
-  .hero-does ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .hero-does ul { display: grid; grid-template-columns: repeat(6, auto); justify-content: space-between; gap: 0; }
   .hero-does a { min-width: 0; font-size: 11.5px; letter-spacing: -.02em; } .hero-does small { font-size: 14.5px; }
 }
 @media (prefers-reduced-motion: no-preference) {

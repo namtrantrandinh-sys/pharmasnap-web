@@ -24,6 +24,7 @@
 .show-ring.is-on { opacity: 1; }
 
 /* The steps: a plain list until show.js makes each one a button. */
+.show { scroll-margin: 84px 0 16px; }   /* a tapped step brings it back below the bar */
 .show-steps { display: grid; gap: 6px; margin: 18px 0 0; padding: 0; list-style: none; counter-reset: show; }
 .show-steps li { counter-increment: show; margin: 0; color: #22183A; font-size: 16.5px; line-height: 1.35; font-weight: 560; }
 .show-steps li:not(:has(button)), .show-steps button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 16px 8px 11px; border-radius: 16px; }
@@ -63,7 +64,7 @@
   .next .calm-phone.show { --pw: clamp(230px, 32svh, 272px); }
   .next-card--show .next-copy { display: contents; }
   .next-card--show .next-art { order: 1; margin: 18px 0 8px; }
-  .show-steps ~ * { order: 2; }
+  .show-steps ~ *, #friends-and-boards .show-steps { order: 2; }   /* (the ranking itself stands right under its words) */
 }
 
 @media (prefers-reduced-motion: no-preference) {
