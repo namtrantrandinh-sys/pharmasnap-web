@@ -37,10 +37,10 @@
       [rest(1300), tap(328, 417, 62, 44), rest(1900)],
       [tap(109, 714, 172, 48), push('/img/show/snap-pack.webp'), rest(2800)],
     ]},
-    friends: {first: 'board', steps: [
-      [rest(3600)],
-      [tap(201, 321, 118, 42), swap('country'), rest(2700), tap(319, 321, 106, 42), swap('world'), rest(2700)],
-      [tap(83, 321, 118, 42), swap('board'), rest(500), tap(201, 470, 356, 66), push('person'), rest(3000)],
+    friends: {first: 'podium', steps: [
+      [rest(3400), push('steps'), rest(3000)],
+      [swap('country'), rest(2700), tap(319, 321, 106, 42), swap('world'), rest(2700)],
+      [swap('podium'), rest(700), tap(202, 407, 108, 184), push('person'), rest(3000)],
       [push('card'), rest(3200)],
       [push('choices'), rest(3200)],
     ]},

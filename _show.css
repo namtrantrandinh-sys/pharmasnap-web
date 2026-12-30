@@ -72,3 +72,44 @@
   .is-held .show-ring.is-on { animation: none; }
   @keyframes show-ring { 50% { opacity: .35; scale: 1.02; } }
 }
+
+/* ── The rankings: a lit stage, with the first three standing in front of it (founder, 30 Dec
+   2026: the ranking looked bland). Pictures only: every name and number is on the phone. ── */
+.next .next-card--stage {
+  --glow: #FF8A4C66; color: #FFFFFF;
+  background: radial-gradient(46% 62% at 76% -4%, #A57BFFB3, #A57BFF00 72%), linear-gradient(158deg, #34157A 0%, #1C0C49 56%, #3E1366 100%);
+  box-shadow: inset 0 0 0 1px #FFFFFF2E, 0 0 0 7px #FFFFFF1A, 0 44px 80px -46px #2A1060;
+}
+.next-card--stage::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .8; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Crect x='179' y='14' width='5' height='12' rx='2' fill='%23FFC95C' transform='rotate(28 179 14)'/%3E%3Crect x='38' y='34' width='5' height='6' rx='2' fill='%23FF7A9C' transform='rotate(-43 38 34)'/%3E%3Crect x='201' y='54' width='8' height='10' rx='2' fill='%2363E2BC' transform='rotate(9 201 54)'/%3E%3Crect x='123' y='74' width='5' height='10' rx='2' fill='%2386CBFF' transform='rotate(0 123 74)'/%3E%3Crect x='228' y='94' width='5' height='10' rx='2' fill='%23FFFFFF' transform='rotate(-44 228 94)'/%3E%3Crect x='296' y='114' width='6' height='10' rx='2' fill='%23FF9A5C' transform='rotate(50 296 114)'/%3E%3Crect x='303' y='134' width='5' height='10' rx='2' fill='%23FFC95C' transform='rotate(25 303 134)'/%3E%3Crect x='45' y='154' width='8' height='6' rx='2' fill='%23FF7A9C' transform='rotate(-5 45 154)'/%3E%3Crect x='39' y='174' width='5' height='10' rx='2' fill='%2363E2BC' transform='rotate(16 39 174)'/%3E%3Crect x='82' y='194' width='6' height='12' rx='2' fill='%2386CBFF' transform='rotate(-37 82 194)'/%3E%3Crect x='290' y='214' width='5' height='6' rx='2' fill='%23FFFFFF' transform='rotate(-16 290 214)'/%3E%3Crect x='300' y='234' width='8' height='10' rx='2' fill='%23FF9A5C' transform='rotate(-42 300 234)'/%3E%3Crect x='306' y='254' width='8' height='10' rx='2' fill='%23FFC95C' transform='rotate(-8 306 254)'/%3E%3Crect x='63' y='274' width='8' height='6' rx='2' fill='%23FF7A9C' transform='rotate(-47 63 274)'/%3E%3Crect x='302' y='294' width='5' height='6' rx='2' fill='%2363E2BC' transform='rotate(-29 302 294)'/%3E%3C/svg%3E") 0 0 / 320px 320px; }
+.next-card--stage .next-copy h4, .next-card--stage .show-steps li { color: #FFFFFF; }
+.next-card--stage .next-lead { color: #EDE6FF; }
+.next-card--stage .next-fine { color: #D3C8F2; }
+.next-card--stage .show-steps button:hover { background: #FFFFFF1F; }
+.next-card--stage .show-steps :is(li:not(:has(button)), button)::before { background: #FFFFFF26; color: #FFFFFF; }
+.next-card--stage .show-steps button[aria-current] { background: #FFFFFF; color: #22183A; box-shadow: 0 14px 30px -18px #000000B3; }
+.next-card--stage .show-steps button[aria-current]::before { background: #5A3FA6; }
+.next-card--stage .show-steps button:focus-visible { outline-color: #FFFFFF; }
+.next .next-card.next-card--stage .next-art { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.next .next-card--stage .calm-phone.show { flex: none; box-shadow: 0 0 0 1px #FFFFFF66, 0 0 90px -10px #B48CFF, 0 40px 70px -30px #0B0420; }
+.winners { --w: 100px; position: relative; z-index: 3; display: flex; align-items: flex-end; gap: 5px; margin-top: -46px; pointer-events: none; }
+.winners span { display: grid; justify-items: center; width: var(--w); }
+.winners .winner-pic { width: 98%; max-width: none; height: auto; margin-bottom: -3px; transform-origin: 50% 100%; filter: drop-shadow(0 8px 12px #0B042066); }
+.winners span:nth-child(1) .winner-pic { width: 112%; margin-left: -12%; }
+.winners span:nth-child(2) .winner-pic { width: 128%; margin-inline: -14%; }
+.winners b { display: grid; place-items: center; width: 100%; border-radius: 14px 14px 5px 5px; font-size: 27px; font-weight: 600; letter-spacing: -.03em; box-shadow: inset 0 2px 0 #FFFFFF99, 0 18px 30px -14px #0B0420; }
+.winners span:nth-child(1) b { height: 58px; background: linear-gradient(#F3EFFF, #B4A6EA); color: #3A2A78; }
+.winners span:nth-child(2) b { height: 82px; background: linear-gradient(#FFE79B, #F3A93B); color: #5C3400; font-size: 34px; }
+.winners span:nth-child(3) b { height: 44px; background: linear-gradient(#FFD3B0, #DE8A58); color: #5B2606; }
+@media (min-width: 700px) { .next-card--stage::after { left: 46%; -webkit-mask-image: linear-gradient(90deg, #0000, #000 22%); mask-image: linear-gradient(90deg, #0000, #000 22%); } }
+@media (min-width: 1240px) {   /* room enough for them beside the phone */
+  .next .next-card.next-card--stage { grid-template-columns: minmax(0, 1fr) 572px; gap: 40px; }
+  .next .next-card.next-card--stage .next-art { flex-direction: row-reverse; align-items: flex-end; justify-content: flex-start; }
+  .winners { margin: 0 -34px 0 0; }
+}
+@media (max-width: 699px) { .next-card--stage::after { -webkit-mask-image: linear-gradient(#0000 24%, #000 32% 60%, #0000 68%); mask-image: linear-gradient(#0000 24%, #000 32% 60%, #0000 68%); } }
+@media (prefers-reduced-motion: no-preference) {
+  .winner-pic { animation: winner-hop 3.6s cubic-bezier(.3, .1, .3, 1) infinite; }
+  .winners span:nth-child(1) .winner-pic { animation-delay: .5s; } .winners span:nth-child(3) .winner-pic { animation-delay: .95s; }
+  .is-held .winner-pic { animation-play-state: paused; }
+  @keyframes winner-hop { 0%, 56%, 100% { transform: none; } 62% { transform: scale(1.05, .93); } 73% { transform: translateY(-15px) scale(.98, 1.03); } 84% { transform: scale(1.04, .95); } 90% { transform: none; } }
+}

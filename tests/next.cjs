@@ -43,7 +43,7 @@ assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), 
 /* The one story, in the order of the App Store pictures (founder, 30 Dec 2026), each told once. */
 {
   const heads = [...html.matchAll(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/g)].map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-  const story = ['Snap a photo. Get it explained.', 'Health on your mind? Talk it through.', 'Move more. Earn points.', 'Compete with friends. Climb the rankings.', ...withThem ? ['Unlock new companions.'] : [], 'Your full health profile.', 'Your medicines, sorted.', 'Say it. See it written. Your private journal.'].map(h => h.replace(' .', '.'));
+  const story = ['Snap a photo. Get it explained.', 'Health on your mind? Talk it through.', 'Move more. Earn points.', 'Climb the rankings with friends or countrywide.', ...withThem ? ['Unlock new companions.'] : [], 'Your full health profile.', 'Your medicines, sorted.', 'Say it. See it written. Your private journal.'].map(h => h.replace(' .', '.'));
   const at = story.map(h => heads.findIndex(x => x.replace(' .', '.') === h));
   assert(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `Every part of the story is there, in order: ${at}`);
   assert.equal(new Set(heads).size, heads.length, 'and no heading is there twice');
