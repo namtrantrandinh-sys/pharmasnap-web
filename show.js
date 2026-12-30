@@ -39,8 +39,8 @@
     ]},
     friends: {first: 'podium', steps: [
       [rest(3400), push('steps'), rest(3000)],
-      [swap('country'), rest(4200)],
-      [tap(319, 321, 106, 42), swap('world'), rest(4200)],
+      [swap('podium'), rest(250), tap(201, 192, 112, 42), swap('podium-australia'), rest(4200)],
+      [tap(320, 192, 112, 42), swap('podium-world'), rest(4200)],
       [swap('podium'), rest(700), tap(202, 407, 108, 184), push('person'), rest(3000)],
       [push('card'), rest(3200)],
       [push('choices'), rest(3200)],

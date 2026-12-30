@@ -137,7 +137,9 @@ const server = http.createServer((req, res) => {
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
-  const browser = await chromium.launch({channel: 'chrome', headless: true});
+  /* On a line it takes for slow, Chrome fetches pictures from twice as far below the screen; it guesses, and
+     guesses wrong on a busy machine. So the line is said to be fast: what loads early is then the page's doing. */
+  const browser = await chromium.launch({channel: 'chrome', headless: true, args: ['--force-effective-connection-type=4G']});
   try {
     /* Side by side, so it is quicker: the still ones first, then the two that move. */
     const early = [...whole.matchAll(/\/img\/(?:next|show)\/([\w\/-]+?)(?:-\d+)?\.webp/g)].map(m => m[1]); // the first part's own pictures come with it
