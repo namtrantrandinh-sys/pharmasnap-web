@@ -39,7 +39,8 @@
     ]},
     friends: {first: 'podium', steps: [
       [rest(3400), push('steps'), rest(3000)],
-      [swap('country'), rest(2700), tap(319, 321, 106, 42), swap('world'), rest(2700)],
+      [swap('country'), rest(4200)],
+      [tap(319, 321, 106, 42), swap('world'), rest(4200)],
       [swap('podium'), rest(700), tap(202, 407, 108, 184), push('person'), rest(3000)],
       [push('card'), rest(3200)],
       [push('choices'), rest(3200)],
@@ -211,15 +212,16 @@
       li.append(b);
       b.addEventListener('click', () => {
         take(i);
-        const box = phone.getBoundingClientRect();     // the phone is mostly past the screen's edge
-        if (box.bottom > innerHeight + box.height * .3 || box.top < -box.height * .2) phone.scrollIntoView({block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth'});
+        const part = (li.dataset.scene && card.querySelector('.podiums')) || phone;   // what the step changes most
+        const box = part.getBoundingClientRect();      // it is mostly past the screen's edge
+        if (box.bottom > innerHeight + box.height * .3 || box.top < -box.height * .2) part.scrollIntoView({block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth'});
       });
       return b;
     });
     for (const how of card.querySelectorAll('.show-how')) how.hidden = false;
     const say = list ? el('show-say', list.parentElement, 'p') : null;
     if (say) say.setAttribute('aria-live', 'polite');
-    const mark = i => { step = i; buttons.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
+    const mark = i => { step = i; buttons.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); phone.dispatchEvent(new CustomEvent('show:step', {detail: items[i] && items[i].dataset.scene})); };   // rank.js listens
     const hint = i => {
       const next = steps[i] && steps[i].find(a => a.do === 'tap');
       ring.classList.toggle('is-on', !!next);
@@ -287,11 +289,14 @@
     playing = best;
     if (best) best.start();
   };
-  const of = new Map(shows.map(s => [s.phone, s]));
+  /* The rankings play while their stage is in view too: on a small screen it stands above the phone. */
+  const of = new Map(), parts = new Map();
+  for (const s of shows) for (const part of [s.phone, s.card.querySelector('.podiums')]) if (part) { of.set(part, s); parts.set(part, 0); }
   const watch = new IntersectionObserver(entries => {
     for (const e of entries) {
       const s = of.get(e.target);
-      s.ratio = e.isIntersecting ? e.intersectionRatio : 0;
+      parts.set(e.target, e.isIntersecting ? e.intersectionRatio : 0);
+      s.ratio = Math.max(...[...of].filter(([, x]) => x === s).map(([part]) => parts.get(part)));
       const box = s.phone.parentElement.getBoundingClientRect();   // (the phone itself glides, where its card cuts it)
       s.middle = Math.abs(box.top + box.height / 2 - innerHeight / 2);
       if (!s.ratio) { s.left(); if (wanted === s.phone) wanted = null; }
@@ -302,7 +307,8 @@
     for (const e of entries) if (e.isIntersecting) { of.get(e.target).loadAll(); near.unobserve(e.target); }
   }, {rootMargin: '70% 0px'});
   for (const s of shows) {
-    watch.observe(s.phone); near.observe(s.phone);
+    for (const [part, x] of of) if (x === s) watch.observe(part);
+    near.observe(s.phone);
     if (s.card.matches('.whole-tile')) {
       s.card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wanted !== s.phone) { s.again(); want(s.phone); } });
       s.card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && wanted === s.phone && !s.taken) want(null); });

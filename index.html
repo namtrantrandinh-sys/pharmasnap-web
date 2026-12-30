@@ -47,6 +47,7 @@
 <script src="/health.js" defer></script>
 <script src="/next.js" defer></script>
 <script src="/show.js" defer></script>
+<script src="/rank.js" defer></script>
 <script src="/journey.js" defer></script>
 </head><body>
 
@@ -286,21 +287,30 @@
           </div>
           <div class="next-art"><div class="calm-phone show" data-show="goals"><img src="/img/show/goals-list.webp" width="660" height="1435" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,860 of 5,000 from the phone, watch or ring, meditation at 6 of 15 minutes, and ten minutes of reading to tick when done."></div></div>
         </li>
-        <li class="next-card next-card--show next-card--stage" id="friends-and-boards">
+        <li class="next-card next-card--show next-card--stage" id="friends-and-boards" data-scene="friends">
+          <div class="skies" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="next-copy">
             <h4>Climb the rankings with friends or countrywide.</h4>
-            <p class="next-lead">Pick your own username. Add friends by theirs or with a code, or invite them from any app. The week starts again at 0 each Monday. Your achievements stay.</p>
+            <p class="next-lead">Pick your own username. Add friends by theirs or with a code, or invite them from any app.</p>
             <ol class="show-steps">
-              <li data-say="This week among friends: SunnyWombat27 first with 34 points, QuietKoala18 second with 29, and you third out of five with 22. Then the same for steps, where you are third with 31,240.">This week: see who is ahead, by points or by steps</li>
-              <li data-say="The board for Australia, with you 7th of 96, and then the one for the world, with you 58th of 412.">Australia and the world: see where you rank</li>
-              <li data-say="A friend’s profile, SunnyWombat27, with three achievements: 100 goals, 5 million steps, and Out and about.">All time: see how you measure up</li>
+              <li data-scene="friends" data-say="This week among friends: SunnyWombat27 first with 34 points, QuietKoala18 second with 29, and you third out of five with 22. Then the same for steps, where you are third with 31,240.">Friends</li>
+              <li data-scene="australia" data-say="This week in Australia: EarlyEmu first with 41 points, CoastalCate second with 38, SunnyWombat27 third with 34, and you 7th of 96.">Australia</li>
+              <li data-scene="world" data-say="This week in the world: LoudKookaburra first with 47 points, NordicNap second with 46, ParkRunPia third with 44, and you 58th of 412.">World</li>
+              <li data-say="A friend’s profile, SunnyWombat27, with three achievements: 100 goals, 5 million steps, and Out and about.">All-time achievements</li>
               <li data-say="Your own card: Peppermint, level 23, 35 goals recorded, 7 runs, 6 swims, and a Share button.">Share your wins</li>
               <li data-say="What others see: Only me, Friends or Everyone, for your achievements, your points and each activity.">Choose who sees what</li>
             </ol>
-            <p class="next-fine">Goals you tick yourself count among friends only. The Australia and World boards take what a phone, watch or ring counted. Everything is off until you choose who sees it. Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are. For people aged 16 or over.</p>
           </div>
-          <div class="next-art"><div class="calm-phone show" data-show="friends"><img src="/img/show/friends-podium.webp" width="660" height="1435" loading="lazy" decoding="async" alt="This week’s ranking among friends in PharmaSNAP AI: the companions of the first three stand on steps, and you are third out of five."></div>
-            <div class="winners" aria-hidden="true"><span><img class="winner-pic" src="/img/rank/winner-2.webp" width="468" height="450" loading="lazy" decoding="async" alt=""><b>2</b></span><span><img class="winner-pic" src="/img/rank/winner-1.webp" width="415" height="503" loading="lazy" decoding="async" alt=""><b>1</b></span><span><img class="winner-pic" src="/img/rank/winner-3.webp" width="299" height="390" loading="lazy" decoding="async" alt=""><b>3</b></span></div></div>
+          <div class="podiums" aria-hidden="true">
+            <div class="podium is-on" data-scene="friends"><div class="places"><span class="place place--2"><img src="/img/rank/friends-2.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>2</b><em>QuietKoala18</em><small><i>29</i> points</small></span></span><span class="place place--1"><img src="/img/rank/friends-1.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>1</b><em>SunnyWombat27</em><small><i>34</i> points</small></span></span><span class="place place--3"><img src="/img/rank/friends-3.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>3</b><em>You</em><small><i>22</i> points</small></span></span></div><p class="podium-you">You’re 3rd of 5 this week</p></div>
+            <div class="podium" data-scene="australia"><div class="places"><span class="place place--2"><img src="/img/rank/friends-1.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>2</b><em>CoastalCate</em><small><i>38</i> points</small></span></span><span class="place place--1"><img src="/img/rank/australia-1.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>1</b><em>EarlyEmu</em><small><i>41</i> points</small></span></span><span class="place place--3"><img src="/img/rank/friends-1.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>3</b><em>SunnyWombat27</em><small><i>34</i> points</small></span></span></div><p class="podium-you">You’re 7th of 96 this week</p></div>
+            <div class="podium" data-scene="world"><div class="places"><span class="place place--2"><img src="/img/rank/world-2.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>2</b><em>NordicNap</em><small><i>46</i> points</small></span></span><span class="place place--1"><img src="/img/rank/world-1.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>1</b><em>LoudKookaburra</em><small><i>47</i> points</small></span></span><span class="place place--3"><img src="/img/rank/world-3.webp" width="540" height="538" loading="lazy" decoding="async" alt=""><span class="step"><b>3</b><em>ParkRunPia</em><small><i>44</i> points</small></span></span></div><p class="podium-you">You’re 58th of 412 this week</p></div>
+          </div>
+          <div class="next-art"><div class="calm-phone show" data-show="friends"><img src="/img/show/friends-podium.webp" width="660" height="1435" loading="lazy" decoding="async" alt="This week’s ranking among friends in PharmaSNAP AI: the companions of the first three stand on steps, and you are third out of five."></div></div>
+          <div class="stage-foot">
+            <p class="next-fine">The week starts again at 0 each Monday. Your achievements stay. Everything is off until you choose who sees it. For people aged 16 or over.</p>
+            <details><summary>What counts, and what nobody ever sees</summary><p class="next-fine">Goals you tick yourself count among friends only. The Australia and World boards take what a phone, watch or ring counted. Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are.</p></details>
+          </div>
         </li>
         </ul>
       </div>

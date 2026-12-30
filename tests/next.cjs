@@ -47,7 +47,7 @@ assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), 
   const at = story.map(h => heads.findIndex(x => x.replace(' .', '.') === h));
   assert(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `Every part of the story is there, in order: ${at}`);
   assert.equal(new Set(heads).size, heads.length, 'and no heading is there twice');
-  for (const line of ['Ask about your own health', 'Australia and the world: see where you rank', 'All time: see how you measure up', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
+  for (const line of ['Ask about your own health', 'You’re 3rd of 5 this week', 'You’re 7th of 96 this week', 'You’re 58th of 412 this week', 'All-time achievements', 'Your achievements stay', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
 }
 for (const [, to] of whole.matchAll(/href="#([^"]+)"/g)) assert(html.includes(` id="${to}"`), `Its link goes somewhere: #${to}`);
 assert(/30 languages/.test(html) && !/\b(?:any|every|all) languages?\b/i.test(spoken), 'It says how many languages, never "any"');
@@ -65,7 +65,7 @@ if (withThem) {
   assert.deepEqual([2, 3].map(n => all.filter(p => p.tier === n).map(p => p.name).sort()), [['Moon Rabbit', 'Peacock', 'Phoenix', 'Sky Guardian', 'Spirit Fox', 'Thunder', 'Tide Koi'], ['Monkey King', 'Nine-Tailed Fox']], 'The rarest ones, as the app gives them');
   assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five you pick from');
   assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', very rare', ', ultra rare', ', legendary'][p.tier] && p.src.endsWith('-qs.webp')), 'All the others stand in the dark, without their names');
-  assert(/Everybody starts with Marmalade, the orange orb, and picks one of these five\. 100 levels bring the other 46/.test(words) && (spoken.match(/Marmalade/g) || []).length <= 3 && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest come with the levels');
+  assert(/Everybody starts with Marmalade, the orange orb, and picks one of these five\. 100 levels bring the other 46/.test(words) && (spoken.match(/Marmalade/g) || []).length <= 3 && !/open from the start|\b(?:37|42|47|48)\b(?! points)/i.test(words), 'The orange orb, and one of the five; the rest come with the levels');
   /* 🚨 NO PICTURE GIVES A DARK ONE AWAY (founder, 29 Dec 2026: "dont show and super rares on the score board just yet"): boards, profiles, trophies
      and reminders show the orange orb and the five only. A description must say who is in a picture, so a new one is caught here by its words. */
   const alts = [...html.matchAll(/<img [^>]*?src="\/(img\/(?:app|next|features|show)\/[^"]+)"[^>]*?alt="([^"]*)"/g)];
@@ -93,7 +93,8 @@ const visible = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(
 assert.deepEqual(visible.match(/[^.]*\biPhone\b/g).map(s => s.trim().split(/\s+/).slice(-4).join(' ')), ['Apple Health on iPhone', 'Store First on iPhone'], 'Nothing says it is only for the iPhone');
 assert(!/\b(?:good|bad|better|poor|deep|light|REM) (?:sleep|night)\b|\bbedtime\b/i.test(words), 'Nothing about a good or a bad night, or stages of sleep');
 /* The levels (29 Dec 2026): these numbers and times and no others, with the pace they are true for; and a missed day costs nothing. */
-const said = goals.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const said = goals.replace(/<div class="podiums"[\s\S]*?<div class="next-art">/, ' ').replace(   // the players' own scores on the winners' steps are no price list
+  /<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 assert.deepEqual([...goals.matchAll(/<dt>(\d[^<]*)<\/dt>/g)].map(m => m[1]), ['3 points', '1 point', '5 extra'], 'What a goal gives'); assert.deepEqual([...new Set(said.match(/\b\d+ (?:extra )?points?\b/g))].sort(), ['1 point', '3 points'], 'and no other number of points');
 if (withThem) assert(/two counted goals a day, five days a week In the first week Your first new companion About five weeks Your first ultra rare one About three months Your first legendary one/.test(everything), 'How long it takes, and for which pace');
 assert.deepEqual([...words.matchAll(/[^.]*\bmiss(?:ed|ing)?\b[^.]*/g)].map(m => m[0].trim()).filter(s => /\bdays?\b/.test(s)), ['Nothing is lost if you miss a day'], 'A missed day costs nothing');

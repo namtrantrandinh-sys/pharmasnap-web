@@ -18,7 +18,7 @@ const used = new Set(), silent = ['snap', 'sync'], at0 = (name, from, frame) => 
 for (const {name, from, img, alt} of phones) {
   const show = SHOWS[name]; assert(show, `${name} has a story`);
   const at = html.indexOf(`data-show="${name}"`), [from0, end] = [['<article', '</article>'], ['<li class="next-card', '\n        </li>'], ['<li class="whole-tile', '\n        </li>'], ['class="tile shots', 'class="shots-row'], ['class="sync-cut', '</div></div>']].map(([a, z]) => [html.lastIndexOf(a, at), z]).sort((a, b) => b[0] - a[0])[0];
-  const card = html.slice(from0), steps = [...card.slice(0, card.indexOf(end) + 1 || undefined).matchAll(/<li data-say="([^"]{20,})">([^<]{4,})<\/li>/g)];
+  const card = html.slice(from0), steps = [...card.slice(0, card.indexOf(end) + 1 || undefined).matchAll(/<li (?:data-scene="[a-z]+" )?data-say="([^"]{20,})">([^<]{4,})<\/li>/g)];
   if (silent.includes(name)) { assert.equal(steps.length, 0, `${name} plays without steps`); assert.equal(show.steps.length, 1); } else
   assert.equal(steps.length, show.steps.length, `${name}: a line for each step, and what its screen shows`);
   assert(alt.length > 40, `${name}: its first picture is described`);
