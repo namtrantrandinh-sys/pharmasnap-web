@@ -46,7 +46,7 @@ assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), 
   const at = story.map(h => heads.findIndex(x => x.replace(' .', '.') === h));
   assert(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `Every part of the story is there, in order: ${at}`);
   assert.equal(new Set(heads).size, heads.length, 'and no heading is there twice');
-  for (const line of ['Rank in Australia and the world', 'For all time', 'Share your wins', 'There are 100 levels.', 'Your sleep, heart rate and activity, side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
+  for (const line of ['Rank in Australia and the world', 'For all time', 'All time: everything you have done', 'It is saved on your phone only, so on a new phone you begin again.', 'Share your wins', 'There are 100 levels.', 'Your sleep, heart rate and activity, side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
 }
 for (const [, to] of whole.matchAll(/href="#([^"]+)"/g)) assert(html.includes(` id="${to}"`), `Its link goes somewhere: #${to}`);
 assert(/30 languages/.test(html) && !/\b(?:any|every|all) languages?\b/i.test(spoken), 'It says how many languages, never "any"');

@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
   const name = new URL(req.url, 'http://x').pathname, file = path.join(root, name === '/' ? 'index.html' : name);
   fs.readFile(file, (error, data) => { res.writeHead(error ? 404 : 200, {'Content-Type': types[path.extname(file)] || 'application/octet-stream'}); res.end(data); });
 });
-const file = (name, frame) => frame.startsWith('/') ? frame : `/${name}-${frame}.webp`, goals = ['friends', 'goals', 'reminder'], ends = name => { let at = SHOWS[name].first; return SHOWS[name].steps.map(s => at = s.reduce((f, a) => a.to || f, at)); };
+const file = (name, frame) => frame.startsWith('/') ? frame : `/${name}-${frame}.webp`, goals = ['friends', 'goals', 'level', 'reminder'], ends = name => { let at = SHOWS[name].first; return SHOWS[name].steps.map(s => at = s.reduce((f, a) => a.to || f, at)); };
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`, browser = await chromium.launch({channel: 'chrome', headless: true});

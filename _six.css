@@ -232,42 +232,6 @@
 
 .whole-grid { margin-top: clamp(12px, 1.4vw, 20px) !important; scroll-margin-top: 90px; }
 .part-head--mix { margin-top: clamp(56px, 10vh, 104px); }
-
-/* ── 8. The first two levels, drawn: goals are ticked, the bar fills, something comes ── */
-.rise { position: relative; width: min(100%, 390px); margin: 0 auto; padding: 18px 20px 20px; box-sizing: border-box; border-radius: 34px; background: radial-gradient(70% 44% at 50% 34%, #FFFFFF 0%, #FFFFFF00 100%), linear-gradient(180deg, #EFE7FF 0%, #FFE6F0 58%, #FFF3E8 100%); box-shadow: inset 0 0 0 1px #FFFFFF, 0 0 0 1px #E1D8F6, 0 30px 60px -40px #3A1A7A99; }
-.rise-stage { position: relative; height: 232px; }
-.rise-stage::after { content: ""; position: absolute; inset: auto 4% 6px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, #5A2FC433, #5A2FC400); }
-.rise-pal, .rise-new, .rise-dark, .rise-lit { position: absolute; display: block; }
-.rise-pal { left: -5%; bottom: -12px; z-index: 1; width: 74%; } .rise-new { right: -4%; bottom: -4px; width: 52%; aspect-ratio: 1; }
-.rise-dark, .rise-lit { inset: 0; } .rise-dark { opacity: 0; } .rise-dark img { display: block; width: 100%; height: 100%; filter: brightness(0) opacity(.42); }
-.rise .rise-hat { position: absolute; left: 22.12%; top: 8.48%; width: 55.76%; height: auto; }
-.rise-level { position: relative; height: 34px; }
-.rise-level b { position: absolute; inset: 0; color: #22183A; font-size: 27px; line-height: 34px; font-weight: 640; letter-spacing: -.04em; opacity: 0; } .rise-level b:last-child { opacity: 1; }
-.rise-bar { position: relative; height: 14px; margin-top: 8px; overflow: hidden; border-radius: 99px; background: #E3D8F7; }
-.rise-bar i { position: absolute; inset: 0; border-radius: 99px; background: linear-gradient(90deg, #FF8A3D, #D9408F 60%, #7A3FE0); transform-origin: 0 50%; }
-.rise-goals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
-.rise-goals li { position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 9px; align-items: center; padding: 9px 10px; border-radius: 17px; background: #FFFFFF; color: #22183A; font-size: 14.5px; line-height: 1.2; font-weight: 580; letter-spacing: -.02em; }
-.rise-goals svg { grid-row: 1 / span 2; width: 34px; height: 34px; padding: 7px; box-sizing: border-box; border-radius: 11px; background: #F1ECFE; fill: none; stroke: #5A2FC4; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
-.rise-goals b { color: #A3360B; font-size: 13.5px; font-weight: 600; letter-spacing: 0; }
-@media (prefers-reduced-motion: no-preference) {
-  .next.is-moving .rise :is(.rise-hat, .rise-dark, .rise-lit, .rise-level b, .rise-bar i, .rise-goals li) { animation: 14s cubic-bezier(.3, .1, .2, 1) infinite both paused; }
-  .next.is-moving .rise .rise-hat { animation-name: rise-hat; } .next.is-moving .rise .rise-dark { animation-name: rise-dark; } .next.is-moving .rise .rise-lit { animation-name: rise-lit; } .next.is-moving .rise .rise-bar i { animation-name: rise-bar; }
-  .next.is-moving .rise .rise-level b:nth-child(1) { animation-name: rise-one; } .next.is-moving .rise .rise-level b:nth-child(2) { animation-name: rise-two; } .next.is-moving .rise .rise-level b:nth-child(3) { animation-name: rise-three; }
-  .next.is-moving .rise .rise-goals li:nth-child(1) { animation-name: rise-goal-1; } .next.is-moving .rise .rise-goals li:nth-child(2) { animation-name: rise-goal-2; } .next.is-moving .rise .rise-goals li:nth-child(3) { animation-name: rise-goal-3; } .next.is-moving .rise .rise-goals li:nth-child(4) { animation-name: rise-goal-4; }
-  .next.is-moving .rise.is-seen :is(.rise-hat, .rise-dark, .rise-lit, .rise-level b, .rise-bar i, .rise-goals li) { animation-play-state: running; }
-  .is-held .next.is-moving .rise.is-seen :is(.rise-hat, .rise-dark, .rise-lit, .rise-level b, .rise-bar i, .rise-goals li) { animation-play-state: paused; }
-  @keyframes rise-goal-1 { 0%, 5% { opacity: .5; scale: 1; } 8% { opacity: 1; scale: 1.06; } 11%, 96% { opacity: 1; scale: 1; } 99%, 100% { opacity: .5; scale: 1; } }
-  @keyframes rise-goal-2 { 0%, 16% { opacity: .5; scale: 1; } 19% { opacity: 1; scale: 1.06; } 22%, 96% { opacity: 1; scale: 1; } 99%, 100% { opacity: .5; scale: 1; } }
-  @keyframes rise-goal-3 { 0%, 45% { opacity: .5; scale: 1; } 48% { opacity: 1; scale: 1.06; } 51%, 96% { opacity: 1; scale: 1; } 99%, 100% { opacity: .5; scale: 1; } }
-  @keyframes rise-goal-4 { 0%, 56% { opacity: .5; scale: 1; } 59% { opacity: 1; scale: 1.06; } 62%, 96% { opacity: 1; scale: 1; } 99%, 100% { opacity: .5; scale: 1; } }
-  @keyframes rise-bar { 0%, 8% { scale: 0 1; } 13%, 19% { scale: .375 1; } 24%, 48% { scale: .5 1; } 53%, 59% { scale: .875 1; } 64%, 96% { scale: 1 1; } 99%, 100% { scale: 0 1; } }
-  @keyframes rise-one { 0%, 23% { opacity: 1; translate: 0 0; } 25%, 98% { opacity: 0; translate: 0 -8px; } 100% { opacity: 1; translate: 0 0; } }
-  @keyframes rise-two { 0%, 23% { opacity: 0; translate: 0 10px; } 26%, 63% { opacity: 1; translate: 0 0; } 65%, 100% { opacity: 0; translate: 0 -8px; } }
-  @keyframes rise-three { 0%, 63% { opacity: 0; translate: 0 10px; } 66%, 96% { opacity: 1; translate: 0 0; } 98%, 100% { opacity: 0; translate: 0 0; } }
-  @keyframes rise-hat { 0%, 26% { opacity: 0; translate: 0 -46%; rotate: -9deg; } 28% { opacity: 1; } 31% { translate: 0 3%; rotate: 2deg; } 34%, 96% { opacity: 1; translate: 0 0; rotate: 0deg; } 99%, 100% { opacity: 0; translate: 0 0; } }
-  @keyframes rise-dark { 0%, 65% { opacity: 1; } 69%, 97% { opacity: 0; } 100% { opacity: 1; } }
-  @keyframes rise-lit { 0%, 65% { opacity: 0; scale: .86; translate: 0 0; } 69% { opacity: 1; scale: 1.05; translate: 0 -7%; } 73%, 96% { opacity: 1; scale: 1; translate: 0 0; } 99%, 100% { opacity: 0; scale: .86; } }
-}
 @media (max-width: 1068px) and (min-width: 735px) { .shots { grid-template-columns: 236px minmax(0, 1fr); } .shots-phone { height: 520px; } .whole .shots .calm-phone.show { --pw: 238px; } .shots-row { grid-template-columns: 1fr 1fr; gap: 14px 18px; margin-top: 18px; } .shot { aspect-ratio: 1.5; } .shot-say { display: none; } .shots .tag { margin-top: 8px; } }
 @media (max-width: 734px) {
   .whole-snap { width: calc(100% + 20px); margin-left: -10px; }

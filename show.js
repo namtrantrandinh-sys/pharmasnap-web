@@ -25,9 +25,9 @@
   const look = y => ({do: 'look', y});
   const rest = ms => ({do: 'rest', ms});
   const SHOWS = {
-    talk: {first: 'done', steps: [                    // the real answer, coming up as it does in the app
-      [swap('ask'), rest(1900)],
-      [swap('one'), rest(1100), swap('two'), rest(1500), swap('done'), rest(3600)],
+    talk: {first: 'slept', steps: [                   // two real answers, coming up as they do in the app
+      [swap('slept-ask'), rest(1500), swap('slept-one'), rest(1500), swap('slept'), rest(3600)],
+      [swap('ask'), rest(1500), swap('one'), rest(1000), swap('two'), rest(1300), swap('done'), rest(3600)],
     ]},
     snap: {first: 'pack', steps: [[rest(1500), tap(201, 773, 84, 84), rest(2600)]]},
     sync: {first: 'health', steps: [                  // (its card shows the top of the phone only)
@@ -38,9 +38,10 @@
       [tap(109, 714, 172, 48), push('/img/show/snap-pack.webp'), rest(2800)],
     ]},
     friends: {first: 'board', steps: [
-      [rest(3200)],
-      [push('person'), rest(3200)],
-      [push('steps'), rest(3200)],
+      [rest(3000)],
+      [tap(201, 470, 356, 66), push('person'), rest(3200)],
+      [swap('board'), rest(400), tap(201, 321, 118, 42), swap('country'), rest(2300), tap(319, 321, 106, 42), swap('world'), rest(2500)],
+      [push('card'), rest(3200)],
       [push('choices'), rest(3200)],
     ]},
     journal: {first: 'front', steps: [
@@ -48,9 +49,14 @@
       [tap(201, 701, 356, 56), swap('entry'), look(360), rest(900), tap(201, 421, 364, 62), rest(900), scroll('entry-down', 100, 118, 116), tap(201, 501, 364, 52), rest(1900)],
       [swap('foot'), rest(1200), tap(201, 562, 364, 58), swap('saved'), rest(2200)],
     ]},
-    goals: {first: 'before', steps: [
-      [rest(2600)],
-      [swap('after'), rest(3600)],
+    goals: {first: 'list', steps: [                   // (its card ends under the first row of levels)
+      [rest(3000)],
+      [push('points'), rest(4200)],
+    ]},
+    level: {first: 'card', steps: [
+      [rest(3200)],
+      [push('mine'), rest(3000)],
+      [scroll('all', 560), rest(3800)],
     ]},
     carer: {first: 'list', steps: [
       [rest(1500)],
@@ -60,7 +66,8 @@
     reminder: {first: 'times', steps: [
       [rest(1200), tap(201, 381, 356, 56), swap('picker'), rest(1300), tap(157, 576, 238, 46), swap('added'), rest(1300)],
       [scroll('sound', 430, 204, 198), rest(1900)],
-      [swap('empty'), rest(700), swap('note'), rest(1900), tap(201, 587, 378, 46), swap('empty'), rest(1400)],
+      [swap('empty'), rest(700), swap('note'), rest(1900), tap(201, 587, 378, 46), swap('empty'), rest(1000)],
+      [swap('/img/show/medicine.webp'), look(470), rest(3400)],
     ]},
   };
 
