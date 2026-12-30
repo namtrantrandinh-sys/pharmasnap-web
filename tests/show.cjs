@@ -67,12 +67,13 @@ const file = (name, frame) => frame.startsWith('/') ? frame : `/${name}-${frame}
   try {
     const plays = async ([width, height]) => {
       const {ctx, page, errors, asked, at, see, shown, step, now, is, phone} = await open(width, height, 'no-preference');
-      assert.deepEqual(asked.filter(u => !u.endsWith('/snap-pack.webp')), [], `No screen but the very next one loads at the top of the page ${at}`);
+      /* (On a tall screen the browser's own lazy loading reaches the second phone's still picture too, since the page is shorter: 30 Dec 2026.) */
+      assert.deepEqual(asked.filter(u => !/\/(?:snap-pack|talk-friend)\.webp$/.test(u)), [], `No screen but the very next ones load at the top of the page ${at}`);
       const name = goals[0], first = SHOWS[name].first, last = ends(name);
       await see(name);
       await is(name, last[0], 9000);                                          // it plays by itself
       assert((await moving(page)).length <= 1, `One phone at a time ${at}`);
-      assert((await now(name)).hint, `It says that you can tap ${at}`);
+      assert.equal(await page.locator('.show-how:not([hidden])').count(), 1, `The page says once that you can tap ${at}`);
       /* A tap on a step: that step, its words, and then it waits. */
       await step(name, 1); await is(name, last[1], 15000);
       let n = await now(name);

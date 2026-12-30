@@ -25,9 +25,9 @@
   const look = y => ({do: 'look', y});
   const rest = ms => ({do: 'rest', ms});
   const SHOWS = {
-    talk: {first: 'slept', steps: [                   // two real answers, coming up as they do in the app
+    talk: {first: 'friend', steps: [                  // two real answers, coming up as they do in the app
+      [swap('friend-ask'), rest(1500), swap('friend-one'), rest(1500), swap('friend'), rest(3800)],
       [swap('slept-ask'), rest(1500), swap('slept-one'), rest(1500), swap('slept'), rest(3600)],
-      [swap('ask'), rest(1500), swap('one'), rest(1000), swap('two'), rest(1300), swap('done'), rest(3600)],
     ]},
     snap: {first: 'pack', steps: [[rest(1500), tap(201, 773, 84, 84), rest(2600)]]},
     sync: {first: 'health', steps: [                  // (its card shows the top of the phone only)
@@ -44,19 +44,15 @@
       [push('card'), rest(3200)],
       [push('choices'), rest(3200)],
     ]},
-    journal: {first: 'front', steps: [
-      [look(0), rest(1500), tap(275, 459, 66, 42), swap('mood'), rest(600), swap('light'), look(440), rest(1700), tap(201, 719, 356, 56), swap('mood'), rest(500), tap(201, 547, 356, 56), swap('talk-1'), look(420), rest(700), swap('talk-2'), rest(700), swap('talk-3'), rest(700), swap('talk-4'), rest(1300)],
+    journal: {first: 'writing', steps: [
+      [look(420), rest(2600), swap('front'), look(0), rest(1300), tap(275, 459, 66, 42), swap('mood'), rest(600), swap('light'), look(440), rest(1700), tap(201, 719, 356, 56), swap('mood'), rest(500), tap(201, 547, 356, 56), swap('talk-1'), look(420), rest(700), swap('talk-2'), rest(700), swap('talk-3'), rest(700), swap('talk-4'), rest(1300)],
       [tap(201, 701, 356, 56), swap('entry'), look(360), rest(900), tap(201, 421, 364, 62), rest(900), scroll('entry-down', 100, 118, 116), tap(201, 501, 364, 52), rest(1900)],
       [swap('foot'), rest(1200), tap(201, 562, 364, 58), swap('saved'), rest(2200)],
     ]},
-    goals: {first: 'list', steps: [                   // (its card ends under the first row of levels)
-      [rest(3000)],
-      [push('points'), rest(4200)],
-    ]},
-    level: {first: 'card', steps: [
-      [rest(3200)],
-      [push('mine'), rest(3000)],
-      [scroll('all', 560), rest(3800)],
+    goals: {first: 'list', steps: [
+      [rest(2800)],
+      [push('all'), rest(3800)],
+      [push('level'), rest(3400)],
     ]},
     carer: {first: 'list', steps: [
       [rest(1500)],

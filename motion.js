@@ -120,53 +120,6 @@
     lineup.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cycle.hold(false); });
   }
 
-  /* 3. HEALTH DOCUMENTS. A magnifier glides over the illustration; the mouse
-     steers it, a tap moves it there for a moment. */
-  const host = document.querySelector('.docs-lens-host');
-  if (host) {
-    const img = host.querySelector('img'), lens = host.querySelector('.lens'), ZOOM = 2.2;
-    let x = .5, y = .5, tx = .5, ty = .5, steering = 0, shown = false, raf = 0, t0 = performance.now();
-    const paint = () => { lens.style.backgroundImage = `url("${img.currentSrc || img.src}")`; };
-    if (img.complete) paint(); else img.addEventListener('load', paint, {once: true});
-    const frame = now => {
-      raf = 0;
-      if (!shown || filmOpen) return;
-      if (now > steering) {
-        const t = (now - t0) / 1000;
-        tx = .5 + .3 * Math.sin(t * .5); ty = .5 + .22 * Math.sin(t * .83 + 1);
-      }
-      x += (tx - x) * .12; y += (ty - y) * .12;
-      if (!sized) measure();
-      lens.style.translate = `${x * w - size / 2}px ${y * h - size / 2}px`;
-      const bs = `${w * ZOOM}px ${h * ZOOM}px`;
-      if (bs !== bsWas) lens.style.backgroundSize = bsWas = bs;
-      lens.style.backgroundPosition = `${size / 2 - x * w * ZOOM}px ${size / 2 - y * h * ZOOM}px`;
-      raf = requestAnimationFrame(frame);
-    };
-    /* Sizes come from a ResizeObserver (read after layout, free), not from every frame:
-       read there, between other scripts' writes, they made the browser lay the page out
-       again each frame (site scroll fix, 7 Dec 2026). */
-    let w = 0, h = 0, size = 0, sized = false, bsWas = '';
-    const measure = () => { w = img.clientWidth; h = img.clientHeight; size = lens.offsetWidth; sized = 'ResizeObserver' in window; };
-    if ('ResizeObserver' in window) { const ro = new ResizeObserver(measure); ro.observe(img); ro.observe(lens); }
-    const run = () => { if (shown && !filmOpen && !raf) raf = requestAnimationFrame(frame); };
-    resync.add(run);
-    watch(host, v => { shown = v; host.classList.toggle('is-lens', v); run(); }, 0.15);
-    document.addEventListener('visibilitychange', () => { shown = !document.hidden && host.classList.contains('is-lens'); run(); });
-    const steer = (e, hold) => {
-      const r = img.getBoundingClientRect();
-      tx = clamp((e.clientX - r.left) / r.width, 0, 1); ty = clamp((e.clientY - r.top) / r.height, 0, 1);
-      steering = performance.now() + hold;
-    };
-    /* A mouse keeps the lens for as long as it is over the picture; a tap holds it for a moment. */
-    host.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { steer(e, Infinity); host.classList.add('is-steer'); } });
-    host.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') steer(e, 2500); });
-    host.addEventListener('pointerleave', e => {
-      if (e.pointerType !== 'mouse') return;
-      host.classList.remove('is-steer'); steering = 0; t0 = performance.now() - 3000;
-    });
-  }
-
   /* 5. THE MAP. The city leans a little away from the mouse (the pins and rings are
      styles: _six.css). */
   const map = document.querySelector('.near-map');
@@ -179,7 +132,7 @@
   /* 8. TILT. Tiles lean toward the mouse with a soft glare. Not the emergency
      tile, and not the two tiles that already follow the mouse. */
   if (fine) {
-    for (const t of document.querySelectorAll('.band .tile:not(.t-sos):not(.shots):not(.papers):not(.near)')) {
+    for (const t of document.querySelectorAll('.band .tile:not(.t-sos):not(.shots):not(.near)')) {
       const glare = document.createElement('span'); glare.className = 'glare'; glare.setAttribute('aria-hidden', 'true');
       t.append(glare); t.classList.add('is-tiltable');
       track(t, (px, py, e, r) => {

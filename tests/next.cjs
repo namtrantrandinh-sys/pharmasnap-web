@@ -16,6 +16,7 @@ assert(whole && health && goals, 'The first part, the health part and the goals 
 const part = whole + (pals || '') + health + goals, withThem = !!pals;
 
 /* 1. The words, alt texts included. */
+const everything = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');   // the whole page, as it is read
 const words = (part.replace(/<[^>]*?\s(?:alt|data-say)="([^"]*)"[^>]*>/g, ' $1 | ').replace(/<\/(?:li|d[dt]|h\d|p)>/g, ' | ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' '); // | ends a line that has no full stop
 const banned = [
   [/[\u2014\u2013]/, 'a long dash'],
@@ -38,21 +39,24 @@ assert(!/on its way|not in the App Store yet/i.test(spoken), 'Nothing says that 
 /* Straight after the opening, the main functions, in his order. */
 assert(/<h1 id="hero-title"><span class="hero-headline">SNAP it\. CHAT to it\.<\/span> <span class="hero-answer">Your complete health assistant\.<\/span><\/h1>/.test(html), 'The title says what it is');
 assert.deepEqual([...html.matchAll(/<section class="([a-z]+)[ "]/g)].slice(0, 2).map(m => m[1]), ['hero', 'whole'], 'The main functions come straight after the opening');
-assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), ['Snap a photo. Get it explained.', 'Read prescriptions and health documents.', 'Ask about your own health.', 'Your medicines and your health, together.'], 'First the photo, then the question');
+assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), ['Snap a photo. Get it explained.', 'Health on your mind? Talk it through.'], 'First the photo, then the question');
 /* The one story, in the order of the App Store pictures (founder, 30 Dec 2026), each told once. */
 {
   const heads = [...html.matchAll(/<h[234][^>]*>([\s\S]*?)<\/h[234]>/g)].map(m => m[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim());
-  const story = ['Snap a photo. Get it explained.', 'Ask about your own health.', 'Move more. Earn points.', ...withThem ? ['Unlock new companions .'] : [], 'Compete with friends.', 'Your full health profile.', 'Your medicines, sorted.', 'A private journal.'].map(h => h.replace(' .', '.'));
+  const story = ['Snap a photo. Get it explained.', 'Health on your mind? Talk it through.', 'Move more. Earn points.', 'Compete with friends.', ...withThem ? ['Unlock new companions.'] : [], 'Your full health profile.', 'Your medicines, sorted.', 'Say it. See it written. Your private journal.'].map(h => h.replace(' .', '.'));
   const at = story.map(h => heads.findIndex(x => x.replace(' .', '.') === h));
   assert(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `Every part of the story is there, in order: ${at}`);
   assert.equal(new Set(heads).size, heads.length, 'and no heading is there twice');
-  for (const line of ['Rank in Australia and the world', 'For all time', 'All time: everything you have done', 'It is saved on your phone only, so on a new phone you begin again.', 'Share your wins', 'There are 100 levels.', 'Your sleep, heart rate and activity, side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
+  for (const line of ['Ask about your own health', 'Climb the ranks in Australia and the world', 'All time: see how you measure up', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
 }
 for (const [, to] of whole.matchAll(/href="#([^"]+)"/g)) assert(html.includes(` id="${to}"`), `Its link goes somewhere: #${to}`);
 assert(/30 languages/.test(html) && !/\b(?:any|every|all) languages?\b/i.test(spoken), 'It says how many languages, never "any"');
-assert(/Information, not medical advice\. AI can make mistakes\. In an emergency, call 000\./.test(words), 'What it is, and what it is not');
+assert(/PharmaSNAP provides information, not medical advice\. AI can make mistakes\. Ask a pharmacist or doctor about a treatment decision\./.test(everything) && (everything.match(/not medical advice/g) || []).length === 2, 'What it is, and what it is not: once in the page, once in its last line');
+assert(/PharmaSNAP uses AI from Anthropic, OpenAI and Microsoft Azure\. <a href="\/privacy">/.test(html) && /It describes\. A doctor or pharmacist decides\./.test(everything), 'Whose AI it is, and who decides');
+/* Fewer words (founder, 30 Dec 2026: "combine or remove duplicates"): it was 2,029. */
+assert(everything.split(/\s+/).length < 1700, `The page stays short: ${everything.split(/\s+/).length} words`);
 const cards = goals.split(/(?=<li class="next-card)/).slice(1).map(c => [c, '', (c.match(/ id="([^"]+)"/) || [])[1]]);
-assert.equal(cards.length, 3, `All the cards are there (${cards.length})`);
+assert.equal(cards.length, 2, `All the cards are there (${cards.length})`);
 for (const [card, , id] of cards) assert(/<img [^>]*alt="[^"]{12,}"|role="img" aria-label="[^"]{40,}"/.test(card), `${id} has a described picture`);
 if (withThem) {
   const all = [...pals.matchAll(/<button type="button" data-pal="([^"]+)" data-line="([^"]+)"(?: data-tier="(\d)")? data-glow="[0-9A-F]{6}"(?: data-secret="([^"]+)")?><img src="\/([^"]+)"[^>]*><span>([^<]+)<\/span>/g)].map(m => ({key: m[1], line: m[2], tier: +m[3] || 0, secret: m[4], src: m[5], said: m[6], name: m[4] || m[6]}));
@@ -61,7 +65,7 @@ if (withThem) {
   assert.deepEqual([2, 3].map(n => all.filter(p => p.tier === n).map(p => p.name).sort()), [['Moon Rabbit', 'Peacock', 'Phoenix', 'Sky Guardian', 'Spirit Fox', 'Thunder', 'Tide Koi'], ['Monkey King', 'Nine-Tailed Fox']], 'The rarest ones, as the app gives them');
   assert.deepEqual(all.filter(p => !p.secret).map(p => p.key), ['orb', 'gumdrop', 'frost', 'spark', 'biscuit', 'peppermint'], 'The one you start with, and the five you pick from');
   assert(all.filter(p => p.secret).every(p => p.said === 'Mystery companion' + ['', ', very rare', ', ultra rare', ', legendary'][p.tier] && p.src.endsWith('-qs.webp')), 'All the others stand in the dark, without their names');
-  assert(/Everybody starts with Marmalade, the orange orb, and picks one of these five\. The other 46 come with your goals\./.test(words) && (spoken.match(/Marmalade/g) || []).length <= 3 && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest come with the levels');
+  assert(/Everybody starts with Marmalade, the orange orb, and picks one of these five\. 100 levels bring the other 46/.test(words) && (spoken.match(/Marmalade/g) || []).length <= 3 && !/open from the start|\b(?:37|42|47|48)\b/i.test(words), 'The orange orb, and one of the five; the rest come with the levels');
   /* 🚨 NO PICTURE GIVES A DARK ONE AWAY (founder, 29 Dec 2026: "dont show and super rares on the score board just yet"): boards, profiles, trophies
      and reminders show the orange orb and the five only. A description must say who is in a picture, so a new one is caught here by its words. */
   const alts = [...html.matchAll(/<img [^>]*?src="\/(img\/(?:app|next|features|show)\/[^"]+)"[^>]*?alt="([^"]*)"/g)];
@@ -79,13 +83,10 @@ if (withThem) {
   assert(/Who comes next is a surprise, and never one you already have/.test(words), 'Nobody is told they can pick which one they unlock');
   assert(/changes how your AI looks, never what it says\./.test(words) && /Safety and emergency replies always show the plain orange orb\./.test(words), 'What a companion does not change');
 }
-assert(/The numbers here are made up, and the devices are drawings\./.test(words) && /The numbers are made up\./.test(words) && /names and numbers in these pictures are made up\./.test(words), 'Made-up numbers are called made up, by day, by night and on the boards');
-assert(/What shows depends on your phone, your device and what it adds\./.test(words), 'No promise about what a device can do');
-assert(/No scores and no warnings: your readings, as they are\./.test(words) && /only marks the date a saved medicine was started/.test(words) && /It marks the date\. It does not say the medicine was the cause\./.test(words), 'Readings only: no score, no warning, no cause');
-/* What an answer uses: only what the app does (its code, read on 29 Dec 2026). */
-const ways = [...whole.matchAll(/data-uses="([^"]+)"/g)].map(m => m[1]);
-assert.deepEqual(ways, ['medicines allergies conditions pack', 'medicines allergies conditions documents', 'medicines allergies conditions readings'], 'A photo never uses the readings, and the documents and readings come only when you choose them');
-assert(/Answers use the saved details that fit your question, with your permission\. They are not a complete check of every interaction\. Readings are sent only when you ask about them, talk live and agree to it, or share an activity\./.test(words), 'and it says so');
+assert(/The people, packs, numbers, photos and songs in the pictures are made up, and the devices are drawings\./.test(everything) && (everything.match(/made up/g) || []).length === 1, 'What is made up is called made up, once for the whole page');
+assert(/What shows depends on your phone and your device\./.test(words), 'No promise about what a device can do');
+assert(/No scores and no warnings: your readings, as they are\./.test(words) && /only marks the date a saved medicine was started/.test(words), 'Readings only: no score, no warning, no cause');
+assert(/With your permission, an answer can use the medicines, allergies and conditions you saved, and your readings when you ask about them\. It is not a complete check of every interaction\./.test(words), 'What an answer can use, and that it is no complete check');
 assert(!/every answer|everything (?:you|is|combined)[^.]{0,30}(?:used|uses|synced)|never leaves? your phone/i.test(words), 'No more than that is claimed');
 /* For any phone; the iPhone is only the drawing (founder, 29 Dec 2026). */
 const visible = html.replace(/<(script|style|svg)[\s\S]*?<\/\1>/g, ' ').replace(/<[^>]*\s(?:alt|data-says|aria-label)="([^"]*)"[^>]*>/g, ' $1 ').replace(/<[^>]+>/g, ' ');
@@ -94,13 +95,13 @@ assert(!/\b(?:good|bad|better|poor|deep|light|REM) (?:sleep|night)\b|\bbedtime\b
 /* The levels (29 Dec 2026): these numbers and times and no others, with the pace they are true for; and a missed day costs nothing. */
 const said = goals.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 assert.deepEqual([...goals.matchAll(/<dt>(\d[^<]*)<\/dt>/g)].map(m => m[1]), ['3 points', '1 point', '5 extra'], 'What a goal gives'); assert.deepEqual([...new Set(said.match(/\b\d+ (?:extra )?points?\b/g))].sort(), ['1 point', '3 points'], 'and no other number of points');
-if (withThem) assert(/two counted goals a day, five days a week In the first week Your first new companion About five weeks Your first ultra rare one About three months Your first legendary one/.test(said), 'How long it takes, and for which pace');
+if (withThem) assert(/two counted goals a day, five days a week In the first week Your first new companion About five weeks Your first ultra rare one About three months Your first legendary one/.test(everything), 'How long it takes, and for which pace');
 assert.deepEqual([...words.matchAll(/[^.]*\bmiss(?:ed|ing)?\b[^.]*/g)].map(m => m[0].trim()).filter(s => /\bdays?\b/.test(s)), ['Nothing is lost if you miss a day'], 'A missed day costs nothing');
 /* Nobody gets more for a bigger number: the app's own limits (30 Dec 2026). */
 assert(/Ten or a thousand, it is still 1 point/.test(said) && /Up to three goals count in a day, each of them once\./.test(said) && /Goals you tick yourself count among friends only\./.test(said), 'What a ticked goal gives, however big its number');
 assert(!/\bchair\b/i.test(spoken), 'Standing up from a chair is no exercise here (founder, 30 Dec 2026)');
 /* Friends: a username people pick themselves (founder, 29 Dec 2026). */
-assert(/Pick your own username\. Add friends by theirs or with a code, or invite them from any app\./.test(words) && /Choose who sees what/.test(words) && /Rude words are not allowed in usernames\./.test(words) && !/nickname/i.test(spoken), 'A username of your own, never a nickname from a list');
+assert(/Pick your own username\. Add friends by theirs or with a code, or invite them from any app\./.test(words) && /Choose who sees what/.test(words) && !/nickname/i.test(spoken), 'A username of your own, never a nickname from a list');
 assert(/Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are\./.test(words), 'What nobody ever sees there');
 /* Made without the companions, nothing of them is left: no picture, no film, no name. */
 {
@@ -259,18 +260,8 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('.hero-screen > img').getAttribute('src'), '/img/app/01-home-pal-660.webp', `and back ${at}`);
         assert.equal(await page.locator('.pal-host .pal > img').evaluateAll(l => l.filter(i => i.currentSrc && i.complete && !i.naturalWidth).length), 0, `No broken companion ${at}`);
       }
-      /* What an answer uses: each way lights what it can use, and no more. */
-      await show('.mix'); await page.waitForTimeout(900);
-      for (const [i, on, ask] of [[1, 'medicines allergies conditions documents', 'What is each of my medicines for?'], [2, 'medicines allergies conditions readings', 'How did I sleep this week?'], [0, 'medicines allergies conditions pack', 'Can I take this with my other medicines?']]) {
-        await page.locator('.mix-ways button').nth(i).click(); await page.waitForTimeout(120);
-        assert.deepEqual([await page.locator('.mix-in .is-on').evaluateAll(l => l.map(e => e.dataset.part).join(' ')), await page.locator('.mix-q').innerText(), await page.locator('.mix-ways [aria-pressed="true"]').count()], [on, ask, 1], `Way ${i + 1} lights what it can use ${at}`);
-        assert.equal(await page.locator('.mix-says').innerText().then(s => s.replace(/\s+/g, ' ')), await page.locator('.mix-ways button').nth(i).getAttribute('data-says'), `and says so ${at}`);
-      }
-      await page.waitForTimeout(motion === 'reduce' ? 0 : 5600);
-      assert.equal(await page.locator('.mix-ways [aria-pressed="true"]').innerText(), 'Snap a photo', `Once you have picked, it stays with your pick ${at}`);
-      if (motion === 'reduce') assert.equal(await page.locator('.mix').evaluate(m => m.getAnimations({subtree: true}).length), 0, `and nothing there moves ${at}`);
       await show('.sync'); await page.waitForTimeout(700);
-      for (const [device, n] of [['ring', 6], ['phone', 3], ['watch', 12]]) {
+      for (const [device, n] of [['ring', 4], ['phone', 1], ['watch', 4]]) {
         await act(`.sync-device[data-device="${device}"]`); await page.waitForTimeout(motion === 'reduce' ? 80 : 2100);
         const reads = await page.locator('.sync-reads .is-on').evaluateAll(l => l.map(e => e.innerText.replace(/\s+/g, ' ')));
         assert.equal(reads.length, n, `A ${device} lights ${n} readings ${at}`);

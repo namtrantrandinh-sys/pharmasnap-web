@@ -429,7 +429,7 @@
 @media (max-width: 734px) { .hold-all--hero { right: 8px; bottom: 14px; width: 40px; height: 40px; } }
 @media (max-width: 360px) { .hold-all--hero { right: 5px; width: 38px; height: 38px; } }
 @media print { .hold-all { display: none; } }
-.is-held :is(.hero-cloud img, .hero-orb i, .mascot-body, .hero-pal > .pal, .pals-stage > .pal > img, .pals-stage .pal-face, .pals-stage .pal-worn, .pals-grid img, .sync-big img, .night-stars, .mix-pal .pal, .night-pal .pal, .night-z, .calm-cloud, .calm-puff, .closing-cloud img, .closing h2 .w, .spark, .bars rect, .ask-orb, .orb-aura, .scan-line, .pfs-preview-orb, .me .dot, .me .card, .you .halo, .ripple, .bob, .mic, .voice-line) { animation-play-state: paused !important; }
+.is-held :is(.hero-cloud img, .hero-orb i, .mascot-body, .hero-pal > .pal, .pals-stage > .pal > img, .pals-stage .pal-face, .pals-stage .pal-worn, .pals-grid img, .sync-big img, .night-stars, .night-pal .pal, .night-z, .calm-cloud, .calm-puff, .closing-cloud img, .closing h2 .w, .spark, .bars rect, .ask-orb, .orb-aura, .scan-line, .pfs-preview-orb, .me .dot, .me .card, .you .halo, .ripple, .bob, .mic, .voice-line) { animation-play-state: paused !important; }
 .is-held :is(.calm-tile--lead, .calm-stat, .band, .closing, .promo-play, .play)::before, .is-held :is(.calm-tile--lead, .calm-stat, .band, .closing, .promo-play, .play, .typed)::after { animation-play-state: paused !important; }
 /* The first of these two brings them in; only the second goes on for ever. */
 .is-held :is(.hero-answer, .closing .mark) { animation-play-state: running, paused !important; }

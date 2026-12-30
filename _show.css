@@ -51,13 +51,9 @@
 .next .next-card.next-card--show .next-art { grid-auto-flow: column; align-items: center; height: auto; min-height: 0; }
 @media (min-width: 700px) {
   .next .next-card.next-card--show { grid-column: 1 / -1; grid-template: 1fr / minmax(0, 1fr) minmax(0, 306px); gap: clamp(28px, 5vw, 76px); align-items: center; padding: clamp(28px, 3vw, 44px) clamp(28px, 4vw, 60px); }
-  .next .next-card.next-card--turn { grid-template-columns: minmax(0, 306px) minmax(0, 1fr); }
-  .next-card--turn .next-art { order: -1; }
-  .next-card--show .next-eyebrow { justify-content: flex-start; }
 }
 @media (min-width: 1100px) {
   .next .next-card.next-card--show { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); }
-  .next .next-card.next-card--turn { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
   .next-card--show .next-copy h4 { font-size: clamp(27px, 2.7vw, 38px); }
 }
 /* One above the other, the phone stands right under the steps that move it, and what is

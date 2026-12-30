@@ -115,7 +115,7 @@
   calm.addEventListener('change', () => { if (calm.matches) for (const h of $$('.pal-host')) { h.eyes = null; h.style.removeProperty('--mx'); h.style.removeProperty('--my'); h.classList.remove('is-blink', 'is-happy'); } wake(); });
 
   /* ── The one you pick, everywhere it stands ───────────────────────────── */
-  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), helper = $('.mix-pal'), talker = $('.whole-pal');
+  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), talker = $('.whole-pal');
   const home = $('.hero-screen > img'), homes = home && {src: home.getAttribute('src'), srcset: home.srcset, alt: home.alt};
   const nearNow = new Set();
   const near = new IntersectionObserver(list => {
@@ -140,7 +140,7 @@
       hero.style.setProperty('--glow', '#' + all.get(key).glow);
       document.dispatchEvent(new Event('pharmasnap:pal'));
     }
-    for (const h of [asleep, helper, talker]) if (h && nearNow.has(h)) change(h, key);
+    for (const h of [asleep, talker]) if (h && nearNow.has(h)) change(h, key);
   };
 
   /* ── 1. The opening ───────────────────────────────────────────────────── */
@@ -160,7 +160,7 @@
   const pal = $('.pal', stage), turned = $('.pals-turned', stage), worn = $('.pal-worn', stage), said = $('.pals-card');
   near.observe(stage); eye.observe(stage);
   if (asleep) near.observe(asleep);
-  for (const h of [helper, talker]) if (h) { near.observe(h); eye.observe(h); }
+  for (const h of [talker]) if (h) { near.observe(h); eye.observe(h); }
   const LEVEL = ['Earn it with goals', 'Very rare. Earn it with goals', 'Ultra rare. Earn it with goals', 'Legendary. Earn it with goals'];
   function card(key) {
     const p = all.get(key), dark = p.secret;

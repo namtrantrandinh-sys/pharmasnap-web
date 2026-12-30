@@ -74,7 +74,7 @@ const server=http.createServer((req,res)=>{
       assert((await page.locator('#ingredients').textContent()).includes('If you have a severe allergy or are at risk of anaphylaxis, speak with your pharmacist or doctor before using the product.'));
       assert((await page.locator('#health-details').textContent()).includes('can use the medicines, allergies and conditions you saved'));
       assert((await page.locator('#everything').textContent()).includes('not a complete check of every interaction'));
-      assert((await page.locator('#everything').textContent()).includes('with your permission'));
+      assert((await page.locator('#everything').textContent()).includes('With your permission'));
       assert((await page.locator('#medicine-reminders').textContent()).includes('your own directions'));
       assert.equal(await page.locator('#pharmacy-search').count(),0,'Old Google pharmacy search is removed');
       assert((await page.locator('#pharmacies').textContent()).includes('Across Australia'));
@@ -111,24 +111,18 @@ const server=http.createServer((req,res)=>{
         await moving.waitForFunction(()=>document.getAnimations().filter(a=>['m2-enter','m2-pop','m2-art'].includes(a.animationName)).every(a=>a.playState==='finished'),null,{timeout:5000});
         assert.equal(await moving.locator('.hero--illustrated .lede').evaluate(el=>getComputedStyle(el).opacity),'1');
         await playBesideBadge(moving,size,' after the opening');
-        for(const sel of ['.mix','.lang-lists','.service-card','.shots','.wont','.docs-lens-host','.t-map','.closing']) {
+        for(const sel of ['.whole-tile--ask','.lang-lists','.service-card','.shots','.wont','.t-map','.closing']) {
           await moving.locator(sel).first().scrollIntoViewIfNeeded();
           assert.equal(await moving.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`No sideways scroll with motion at ${sel} ${size.width}`);
         }
       }
-      // Lower page, interactive (motion.js): language buttons, spotlight, magnifier, sparks.
+      // Lower page, interactive (motion.js): language buttons, spotlight, sparks.
       const pageErrors=[];moving.on('pageerror',e=>pageErrors.push(String(e)));
       await moving.goto(base);
       await moving.locator('.shots-row').scrollIntoViewIfNeeded();
       const lineupBox=await moving.locator('.shots-row').boundingBox();
       await moving.mouse.move(lineupBox.x+lineupBox.width*.62,lineupBox.y+lineupBox.height*.5,{steps:5});
       await moving.waitForFunction(()=>document.querySelector('.shots-row li:nth-child(3)').classList.contains('is-on'),null,{timeout:3000});
-      await moving.locator('.docs-lens-host').scrollIntoViewIfNeeded();
-      const docsBox=await moving.locator('.docs-lens-host img').boundingBox();
-      await moving.mouse.move(docsBox.x+docsBox.width*.4,docsBox.y+docsBox.height*.4,{steps:5});
-      await moving.waitForTimeout(1500);
-      const lens=await moving.locator('.lens').boundingBox();
-      assert(Math.abs(lens.x+lens.width/2-(docsBox.x+docsBox.width*.4))<12&&Math.abs(lens.y+lens.height/2-(docsBox.y+docsBox.height*.4))<12,'Magnifier stays under the mouse');
       await moving.locator('.lang-lists').scrollIntoViewIfNeeded();
       await moving.getByRole('button',{name:'Tiếng Việt'}).click();
       assert.equal(await moving.locator('.lang-say-text').textContent(),'Xin chào');
@@ -138,25 +132,20 @@ const server=http.createServer((req,res)=>{
       assert.equal(await moving.locator('.lang-say-note').textContent(),'On screen only');
       assert(await moving.locator('#languages').evaluate(el=>el.classList.contains('is-silent')),'Waveform lies flat for an on-screen-only language');
       // The film plays over a page that holds still (founder: the video was "lagging a bit"):
-      // no animation runs behind it, no blur under it, and motion.js loops stop
-      // (the magnifier stays put). All of it carries on once the film closes.
+      // no animation runs behind it, no blur under it, and motion.js loops stop.
+      // All of it carries on once the film closes.
       // CSS animations only: a short transition from the last click may still be finishing.
       const behind=()=>moving.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running'&&!a.effect.target.closest('.promo')).map(a=>`${a.constructor.name}:${a.animationName||a.transitionProperty}`));
       const animating=async()=>(await behind()).filter(name=>name.startsWith('CSSAnimation')).length;
-      const lensAt=()=>moving.locator('.lens').evaluate(el=>el.style.translate);
       await moving.mouse.move(2,2);
-      await moving.locator('.docs-lens-host').scrollIntoViewIfNeeded();
+      await moving.locator('#languages').scrollIntoViewIfNeeded();
       await moving.evaluate(()=>document.querySelector('[data-promo-open]').click());
       assert(await moving.locator('#promo').evaluate(dialog=>dialog.open));
       assert.equal(await animating(),0,'Nothing animates behind the film');
       assert.equal(await moving.locator('#promo').evaluate(dialog=>getComputedStyle(dialog,'::backdrop').backdropFilter),'none','No blur under the film');
-      const held=await lensAt();await moving.waitForTimeout(500);
-      assert.equal(await lensAt(),held,'Magnifier holds still behind the film');
       await moving.keyboard.press('Escape');
       await moving.waitForFunction(()=>!document.documentElement.classList.contains('is-promo'),null,{timeout:3000});
       assert(await animating()>0,'Page motion carries on after the film');
-      const resumed=await lensAt();await moving.waitForTimeout(500);
-      assert.notEqual(await lensAt(),resumed,'Magnifier moves again after the film');
       assert.deepEqual(pageErrors,[]);
       await moving.close();
     }

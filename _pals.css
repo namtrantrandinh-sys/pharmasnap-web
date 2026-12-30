@@ -121,6 +121,7 @@
   .pals-right .pals-sub, .pals-right .pals-grid { order: 4; }
   .pals .pals-right .pals-sub { margin: 12px 0 4px; text-align: center; }
   .pals-keys { order: 5; justify-content: center; margin-top: 6px; }
+  .pals-right .pals-when { order: 8; }
   .pals-do { order: 6; flex-wrap: nowrap; gap: 6px; margin-top: 18px; }
   .pals-do button { flex: 1 1 auto; padding: 0 8px; font-size: 14.5px; white-space: nowrap; }
   .pals-hint { order: 7; text-align: center; text-wrap: balance; }

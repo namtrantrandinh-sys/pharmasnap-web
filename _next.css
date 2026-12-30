@@ -29,9 +29,6 @@
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(40% 26% at 6% 26%, #FF9A5C52, #FF9A5C00 70%), radial-gradient(36% 26% at 96% 56%, #D16BE052, #D16BE000 70%), radial-gradient(42% 22% at 40% 94%, #FFB27A42, #FFB27A00 70%);
 }
-.next-eyebrow b { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-right: 9px; border-radius: 50%; background: #5A3FA6; color: #FFFFFF; font-size: 13px; font-weight: 640; letter-spacing: 0; }
-/* Two pieces of the app in one card: the phone, and beside it a piece of another screen. */
-.next-step .next-art { grid-auto-flow: column; gap: 20px; }
 
 /* ── The cards ─────────────────────────────────────────────────────────────── */
 .next-day { position: relative; padding: clamp(8px, 2vh, 24px) 0 clamp(64px, 10vh, 112px); }
@@ -56,9 +53,7 @@
 }
 .next-card--violet { --glow: #B98AF073; }
 .next-card--blue { --glow: #8FB4F27A; }
-.next-card--rose { --glow: #F2A0C873; }
 .next-copy { min-width: 0; }
-.next-eyebrow { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: #5A3FA6; font-size: 12px; line-height: 1.4; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .next-copy h4 { margin: 20px 0 10px; color: #22183A; font-size: clamp(23px, 2vw, 29px); line-height: 1.14; font-weight: 560; letter-spacing: -.034em; text-wrap: balance; }
 .next-lead { color: #22183A; font-size: clamp(16px, 1.25vw, 17.5px); line-height: 1.46; text-wrap: pretty; }
 .next-lead + .next-lead { margin-top: 10px; }
@@ -84,9 +79,6 @@
 .next-fine { margin-top: 12px !important; color: #4B4163; font-size: 14px; line-height: 1.5; letter-spacing: 0; text-wrap: pretty; }
 .next-art { position: relative; display: grid; align-items: end; justify-items: center; min-width: 0; }
 
-/* Side by side, both pictures start right under their words and are cut by the card's foot:
-   no empty stretch over the shorter one (founder, 29 Dec 2026). */
-.next-card:not(.next-step--full) .next-art { align-items: start; height: 0; min-height: 400px; }
 /* The phone of the feature cards, standing in the flow, its foot below the card's edge. */
 .next .calm-phone {
   --pw: min(100%, 300px);
@@ -96,35 +88,14 @@
 .next .calm-phone::after { top: 16px; width: 88px; height: 26px; }
 
 @media (min-width: 900px) {
-  .next-card--wide { grid-column: span 8; }
   .next-card--half { grid-column: span 6; }
-  .next-card--wide { grid-template: 1fr / minmax(0, 1fr) minmax(0, 330px); gap: 32px; align-items: stretch; }
-  .next-card--wide .next-copy { padding-bottom: var(--pad); }
-  .next-card--wide .next-eyebrow { justify-content: flex-start; }
-  .next-card--wide .next-copy h4 { font-size: clamp(28px, 2.9vw, 42px); }
 }
 @media (min-width: 900px) {
-  .next-step { grid-column: span 6; }
-  .next-step.next-step--full { grid-column: span 12; grid-template: 1fr / minmax(0, 5fr) minmax(0, 7fr); gap: 40px; }
-  .next-step--full .next-copy { align-self: center; padding-bottom: var(--pad); }
-  .next-step--full .next-eyebrow { justify-content: flex-start; }
-  .next-step--full .next-copy h4 { font-size: clamp(27px, 2.7vw, 38px); }
   /* Alone in its row (the page without the companions) it takes the whole of it. */
   .next-card--half:last-child:nth-child(4) { grid-column: span 12; }
 }
-@media (max-width: 1099px) { .next-step .next-art { grid-auto-flow: row; }
-}
-@media (min-width: 600px) and (max-width: 899px) { .next-card { grid-column: span 6; } .next-card--wide, .next-step { grid-column: span 12; } .next-step .next-art { grid-auto-flow: column; } }
-/* Levels: two pieces of a screen, one above the other, beside the words. */
-@media (min-width: 700px) {
-  .next .next-card.next-step--full.next-card--turn { grid-column: 1 / -1; grid-template: 1fr / minmax(0, 306px) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px); align-items: center; padding: clamp(28px, 3vw, 44px) clamp(28px, 4vw, 60px); }
-  .next .next-card--turn.next-step--full .next-copy { padding: 0; }
-}
-@media (min-width: 900px) {
-  .next .next-card.next-step--full { padding: clamp(28px, 3vw, 44px) clamp(28px, 4vw, 60px); }
-  .next .next-step--full .next-copy { padding: 0; }
-}
-@media (min-width: 1100px) { .next .next-card.next-step--full.next-card--turn { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); } }
+@media (min-width: 600px) and (max-width: 899px) { .next-card { grid-column: span 6; }   }
+
 @media (max-width: 599px) { .next-grid { display: flex; flex-direction: column; gap: 16px; } .next-card { border-radius: 26px; } }
 
 .next-limit { margin-top: 22px !important; color: #1B1233; font-size: 14.5px; line-height: 1.5; text-align: center; text-wrap: balance; }
@@ -134,8 +105,3 @@
   .next.is-moving .next-card { transition: opacity .7s ease, translate .9s cubic-bezier(.22, 1, .36, 1); }
   .next.is-moving .next-card:not(.is-in) { opacity: .35; translate: 0 26px; }
 }
-
-/* The phone of the first goal, cut by the foot of its card, just under the points. */
-.next .next-card.next-card--show .next-art.next-art--cut { --cut: min(370px, 27vw); align-self: end; align-items: start; overflow: hidden; height: calc(var(--cut) * 1.53 + 24px); margin: 0 -24px calc(-1 * clamp(28px, 3vw, 44px)); padding: 24px 24px 0; }
-.next .next-art--cut .calm-phone.show { --pw: var(--cut); border-radius: calc(var(--cut) * .165); }
-@media (max-width: 899px) { .next .next-card.next-card--show .next-art.next-art--cut { --cut: min(272px, 74vw); margin: 8px -16px 14px; -webkit-mask-image: linear-gradient(#000 95%, #0000); mask-image: linear-gradient(#000 95%, #0000); } }

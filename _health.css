@@ -13,56 +13,12 @@
 
 .health { position: relative; background: #FFFFFF; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; overflow: clip; }
 .health h2, .health h3, .health p { margin: 0; }
-/* The headings here and over the companions. */
-.part-eyebrow { color: #6A45C9; font-size: 13px; line-height: 1.4; font-weight: 640; letter-spacing: .09em; text-transform: uppercase; }
+
 .part-head { max-width: 820px; margin: 0 auto clamp(14px, 2.6vh, 34px); text-align: center; }
 .part-head h2 { margin: 12px auto 14px !important; color: #1B1233; font-size: clamp(36px, 5.2vw, 68px); line-height: 1.03; font-weight: 560; letter-spacing: -.046em; text-wrap: balance; }
-.part-head p:not(.part-eyebrow) { max-width: 620px; margin-inline: auto; color: #4B4163; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.46; text-wrap: balance; }
 
-/* ── What an answer uses ───────────────────────────────────────────────────────
-   Founder, 29 Dec 2026: "mention why this is important for combining your stored medication
-   with full health profile ... SNAP a photo ... or ask questions with your companion". Your
-   companion in the middle, what you saved round it, three ways to ask above. What the way
-   you pick can use lights up and runs to the companion (health.js). */
-.mix { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px) minmax(0, 1fr); gap: clamp(16px, 2.6vh, 28px) clamp(16px, 3vw, 48px); align-items: center; padding: clamp(24px, 2.8vw, 40px); border-radius: 40px; overflow: clip; color: #FFFFFF;
-  background: radial-gradient(46% 62% at 50% 58%, #A46BF0B3 0%, #A46BF000 72%), radial-gradient(60% 60% at 0% 100%, #C2467F8C 0%, #C2467F00 70%), radial-gradient(50% 60% at 100% 0%, #E0670F73 0%, #E0670F00 70%), linear-gradient(135deg, #2B1766, #452391 60%, #5A2A96); box-shadow: 0 60px 100px -70px #2A1060; }
-.mix-ways { grid-column: 1 / -1; justify-self: center; display: flex; gap: 6px; padding: 6px; border-radius: 99px; background: #FFFFFF24; box-shadow: inset 0 0 0 1px #FFFFFF2E; }
-.mix-ways button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; margin: 0; padding: 8px 20px; border: 0; border-radius: 99px; background: none; color: #FFFFFF; font: 580 16.5px/1.2 var(--a-font); letter-spacing: -.02em; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mix svg:not(.mix-wires) { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.mix-ways button:hover { background: #FFFFFF1F; }
-.mix-ways button[aria-pressed="true"] { background: #FFFFFF; color: #2B1766; box-shadow: 0 10px 24px -14px #000000B3; }
-.mix-ways button:focus-visible { outline: 3px solid #FFC08A; outline-offset: 2px; }
-.mix-in { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-.mix-in li { display: flex; align-items: center; gap: 13px; min-height: 70px; padding: 12px 18px; border-radius: 22px; background: #FFFFFF14; color: #DCD2F7; box-shadow: inset 0 0 0 1px #FFFFFF24; font-size: 17px; line-height: 1.25; font-weight: 560; letter-spacing: -.02em; }
-.mix-in li.is-on { background: #FFFFFF; color: #22183A; box-shadow: 0 20px 40px -24px #0B0524; }
-.mix-in li.is-on svg { color: #E0560A; }
-.mix-mid { display: grid; justify-items: center; min-width: 0; }
-.mix .mix-ask { position: relative; z-index: 1; display: grid; place-items: center; min-height: 72px; max-width: 340px; padding: 12px 22px; border-radius: 24px; background: #FFFFFF; color: #22183A; font-size: 18px; line-height: 1.3; font-weight: 560; letter-spacing: -.022em; text-align: center; text-wrap: balance; box-shadow: 0 24px 44px -28px #0B0524; }
-.mix .mix-ask::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 18px; height: 18px; translate: -50% 0; rotate: 45deg; border-radius: 4px; background: #FFFFFF; }
-.mix-pal { position: relative; display: block; width: min(100%, 300px); margin: -14px 0 -26px; aspect-ratio: 1; }
-.mix-pal > img { display: block; width: 100%; height: 100%; }
-.mix .mix-says { grid-column: 1 / -1; justify-self: center; display: grid; align-items: center; max-width: 700px; min-height: 2.9em; color: #FFFFFF; font-size: clamp(16.5px, 1.35vw, 19px); line-height: 1.45; text-align: center; text-wrap: balance; }
-.mix-wires { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 2 9; }
-.mix-wires path { opacity: .16; } .mix-wires path.is-on { stroke: #FFC79E; opacity: .9; }
-.mix-dot { display: none; }
-.health .health-why { margin: clamp(40px, 7vh, 72px) 0 0; color: #1B1233; font-size: clamp(27px, 3vw, 40px); line-height: 1.1; font-weight: 560; letter-spacing: -.04em; text-align: center; text-wrap: balance; }
-.health-why + .health-facts { margin-top: clamp(18px, 3vh, 30px); }
-.part-head--sync { margin-top: clamp(30px, 5vh, 56px); }
+
 .part-head h3 { margin: 0 auto 14px; color: #1B1233; font-size: clamp(31px, 4.2vw, 56px); line-height: 1.05; font-weight: 560; letter-spacing: -.045em; text-wrap: balance; }
-@media (max-width: 899px) {
-  .mix { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .mix-wires { display: none; }
-  .mix-mid { order: 1; } .mix-in { order: 2; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .mix-says { order: 3; } .mix-in + .mix-mid + .mix-in { margin-top: -8px; }
-  .mix-in li { flex-direction: column; justify-content: center; gap: 6px; min-height: 92px; padding: 10px 6px; font-size: 15px; text-align: center; }
-  .mix-pal { width: 240px; }
-}
-@media (max-width: 734px) {
-  .mix { width: calc(100% + 20px); margin-left: -10px; padding: 14px 12px 22px; border-radius: 32px; }
-  .mix-ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; border-radius: 26px; }
-  .mix-ways button { flex-direction: column; gap: 5px; min-height: 68px; padding: 8px 4px; border-radius: 21px; font-size: 14px; }
-  .mix .mix-ask { font-size: 17px; } .mix .mix-says { min-height: 5.8em; align-items: start; }
-  .mix-in li { font-size: 14px; border-radius: 18px; }
-}
 
 .health-top { padding: clamp(40px, 7vh, 88px) 0 clamp(56px, 9vh, 104px); }
 
@@ -97,10 +53,6 @@
 .sync-wires { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #8F74E8; stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; opacity: .55; }
 .sync-dot { display: none; }
 .health-fine { max-width: 860px; margin: 22px auto 0 !important; color: #4B4163; font-size: 14.5px; line-height: 1.55; text-align: center; text-wrap: pretty; }
-.health-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: clamp(26px, 4.5vh, 44px) 0 0; padding: 0; list-style: none; }
-.health-facts li { padding: 24px 26px 26px; border-radius: 26px; background: #F8F6FE; color: #4B4163; font-size: 16px; line-height: 1.48; }
-.health-facts svg { display: block; width: 44px; height: 44px; margin-bottom: 14px; padding: 10px; border-radius: 14px; background: #FFFFFF; fill: none; stroke: #E0560A; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; box-shadow: 0 8px 20px -12px #2A106080; }
-.health-facts strong { display: block; margin-bottom: 6px; color: #22183A; font-size: 21px; line-height: 1.25; font-weight: 600; letter-spacing: -.025em; }
 @media (max-width: 1299px) and (min-width: 1069px) {
   .sync { grid-template-columns: 186px 232px minmax(0, 1fr); gap: 26px; padding-inline: 24px; }
   .sync-device { grid-template-columns: 74px 1fr; gap: 10px; min-height: 104px; padding: 10px 12px; font-size: 17px; } .sync-device img { width: 74px; height: 74px; }
@@ -125,10 +77,8 @@
   .health .health-top { padding-top: 72px; }
   .sync-reads :is([data-read="distance"], [data-read="stairs"], [data-read="minutes"], [data-read="light"]) { display: none; }
   .sync-reads { gap: 7px; } .sync-reads li { grid-template-columns: 26px 1fr; column-gap: 9px; min-height: 74px; padding: 10px 9px; border-radius: 18px; } .sync-reads svg { width: 26px; height: 26px; padding: 5px; } .sync-reads b { font-size: 17.5px; } .sync-reads span { font-size: 13px; }
-  .health-facts { grid-template-columns: 1fr; gap: 10px; }
 }
 @media (max-width: 359px) {
-  .part-eyebrow { font-size: 11px; letter-spacing: .06em; }
   .sync-reads li { grid-template-columns: 1fr; row-gap: 5px; } .sync-reads b { font-size: 16px; } .sync-reads svg { grid-row: auto; }
 }
 
@@ -143,7 +93,6 @@
 .night-copy p { max-width: 520px; color: #DCD5F4; font-size: clamp(16.5px, 1.35vw, 19px); line-height: 1.5; text-wrap: pretty; }
 /* The one line that says the app is not out yet. It goes on launch day (tools/app-is-out.cjs). */
 .part-head .part-note { margin-top: 12px; color: #22183A; font-size: clamp(15px, 1.2vw, 17px); font-weight: 620; }
-.night-copy .part-eyebrow { color: #C9B6FF; font-size: 13px; }
 /* The one you picked, asleep on a cloud under the moon. */
 .night-bed { position: relative; width: min(100%, 400px); margin-top: clamp(8px, 2vh, 22px); aspect-ratio: 400 / 270; }
 .night-moon { position: absolute; left: calc(6% + var(--night) * 74%); top: calc(20% - (1 - (2 * var(--night) - 1) * (2 * var(--night) - 1)) * 17%); width: 13%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 36% 32%, #FFF7E3, #FFE0A6 62%, #F5C77A); box-shadow: 0 0 44px 12px #FFDFA14D; }
@@ -184,17 +133,6 @@
 
 /* ── Motion ────────────────────────────────────────────────────────────────── */
 @media (prefers-reduced-motion: no-preference) {
-  .mix-ways button { transition: background-color .25s ease, color .25s ease; }
-  .mix-in li { transition: background-color .35s ease, color .35s ease, box-shadow .35s ease; }
-  .mix.is-sending .mix-in li.is-on { animation: read-in .5s cubic-bezier(.2, 1.4, .4, 1) calc(var(--i, 0) * 90ms) backwards; }
-  .mix-dot { display: block; position: absolute; left: 0; top: 0; z-index: 0; width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFFFFF, #FFD2A8 45%, #FF8A3D); box-shadow: 0 0 16px 4px #FFB27A99; opacity: 0; pointer-events: none; }
-  .mix.is-sending .mix-dot.is-on { animation: sync-send 1s cubic-bezier(.5, .1, .6, 1) calc(.25s + var(--i) * .12s) 1; }
-  .mix-ask.is-new { animation: mix-ask .45s cubic-bezier(.2, 1.4, .4, 1); }
-  @keyframes mix-ask { from { transform: scale(.86); opacity: 0; } }
-  .mix-pal .pal { animation: mix-float 4.4s ease-in-out infinite alternate; }
-  .mix-pal.is-hop .pal { animation: pals-hop .74s cubic-bezier(.3, .1, .3, 1); }
-  @keyframes mix-float { from { transform: translateY(-1.4%); } to { transform: translateY(1.4%); } }
-  .is-resting .mix-pal .pal { animation-play-state: paused; }
   .sync-device { transition: scale .25s cubic-bezier(.2, 1.4, .4, 1), background-color .2s ease, box-shadow .2s ease; }
   .sync-device:active { scale: .97; }
   .sync-device img { transition: scale .35s cubic-bezier(.2, 1.5, .4, 1), rotate .35s cubic-bezier(.2, 1.5, .4, 1); }
@@ -222,4 +160,3 @@
 }
 
 /* The bar on a tablet: seven words and a button do not fit, so two of them step aside. */
-@media (max-width: 1010px) { .bar nav a.hide-md { display: none; } }

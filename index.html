@@ -31,6 +31,7 @@
 <link rel="stylesheet" href="/_next.css">
 <link rel="stylesheet" href="/_show.css">
 <link rel="stylesheet" href="/_six.css">
+<link rel="stylesheet" href="/_journey.css">
 <link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/frame.js" defer></script>
 <script src="/hold.js" defer></script>
@@ -46,6 +47,7 @@
 <script src="/health.js" defer></script>
 <script src="/next.js" defer></script>
 <script src="/show.js" defer></script>
+<script src="/journey.js" defer></script>
 </head><body>
 
 <!-- One icon set, drawn once and reused with <use>. Line icons, 24px grid. -->
@@ -75,15 +77,20 @@
       <img class="logo-mark" src="/img/pharmasnap-logo.png" width="512" height="512" alt="">
       <span class="wordmark">Pharma<span class="wordmark-snap">SNAP</span> <span class="wordmark-ai">AI</span></span>
     </a>
-    <nav aria-label="Sections">
-      <!-- COMPANIONS ON --><a class="hide-sm" href="#companions">Companions</a><!-- /COMPANIONS ON -->
-      <a class="hide-sm" href="#health">Health</a>
-      <a class="hide-sm" href="#features">Features</a>
-      <a class="hide-xs hide-md" href="#languages">Languages</a>
-      <a class="hide-sm hide-md" href="#pharmacies">Pharmacies</a>
-      <a class="hide-xs" href="/privacy">Privacy</a>
-      <a class="bar-get" href="https://apps.apple.com/app/id6800983602">Get the app</a>
+    <nav class="journey" aria-label="Parts of this page">
+      <a href="#photograph">Snap</a>
+      <a href="#ask">Ask</a>
+      <a href="#goals">Goals</a>
+      <a href="#friends-and-boards">Friends</a>
+      <!-- COMPANIONS ON --><a href="#companions">Companions</a><!-- /COMPANIONS ON -->
+      <a href="#health">Health</a>
+      <a href="#medicine-reminders">Medicines</a>
+      <a href="#journal">Journal</a>
+      <a href="#languages">Languages</a>
+      <a href="#safety">Safety</a>
+      <a href="#help">Help</a>
     </nav>
+    <a class="bar-get" href="https://apps.apple.com/app/id6800983602" aria-label="Get the app">Get<span class="bar-more">&nbsp;the app</span></a>
   </div>
   <!-- The orb, keeping an eye on things (founder, 4 Dec 2026). Decorative only:
        mascot.js turns its eyes toward the pointer, follows a phone as it tips,
@@ -142,7 +149,7 @@
             <!-- WHAT ELSE IT DOES, AT A GLANCE (founder, 30 Dec 2026). Six small pictures; one is lit at a time and says its line
                  (hero-app.js). Each goes to the one place on the page that shows it. -->
             <nav class="hero-does" aria-label="What else the app does"><ul role="list">
-              <li><a href="#apple-health"><svg aria-hidden="true"><use href="#i-watch"/></svg><span>Sync</span><small>Sleep, heart and steps from your watch or phone</small></a></li>
+              <li><a href="#apple-health"><svg aria-hidden="true"><use href="#i-watch"/></svg><span>Sync</span><small>Sleep, heart and steps from your watch</small></a></li>
               <li><a href="#goals"><svg aria-hidden="true"><use href="#i-star"/></svg><span>Points</span><small><!-- COMPANIONS ON -->Move more, and unlock new companions<!-- /COMPANIONS ON --><!-- COMPANIONS OFF Move more, and level up /COMPANIONS OFF --></small></a></li>
               <li><a href="#friends-and-boards"><svg aria-hidden="true"><use href="#i-friends"/></svg><span>Friends</span><small>Compete this week, and for all time</small></a></li>
               <li><a href="#medicine-reminders"><svg aria-hidden="true"><use href="#i-bell"/></svg><span>Reminders</span><small>When it is time to take your medicines</small></a></li>
@@ -202,9 +209,7 @@
   <section class="whole" id="everything" aria-labelledby="whole-title">
     <div class="wrap">
       <div class="part-head">
-        <p class="part-eyebrow">One app for all of it</p>
         <h2 id="whole-title">Your whole health, in one place.</h2>
-        <p>Your medicines are in a drawer. Your sleep is on your watch. Your questions are in your head. PharmaSNAP AI brings them together, and talks them through with you in your language.</p>
       </div>
       <!-- SNAP IT. One place for the camera (30 Dec 2026, no double-ups: it stood here and again
            lower down as "What you can photograph"). The camera of the app with a made-up pack; four
@@ -217,73 +222,31 @@
         <div class="tile shots s12">
           <div class="shots-phone"><div class="calm-phone show" data-show="snap"><img src="/img/show/snap-pack.webp" width="660" height="1435" loading="lazy" decoding="async" alt="The camera in PharmaSNAP AI, with a medicine box inside its four corners and the orange Snap button under it."></div></div>
           <div class="shots-copy">
-            <h3>Snap a photo. Get it explained.</h3>
-            <p class="lead">It reads the name and strength printed on your pack.</p>
+            <span class="old-link" id="h-photo"></span><h3>Snap a photo. Get it explained.</h3>
+            <p class="lead">It reads the name and strength printed on your pack. Letters, prescriptions and test results too: up to 4 photos, or a PDF of up to 6 pages.</p>
           </div>
           <ul class="shots-row" role="list">
-            <li><span class="shot"><img src="/img/photograph-box.webp" width="580" height="320" loading="lazy" decoding="async" alt="A white medicine box with a blister of orange tablets."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Medicine box</span><span class="shot-say">The name and the strength</span></li>
-            <li><span class="shot"><img src="/img/photograph-bag.webp" width="420" height="420" loading="lazy" decoding="async" alt="A white pharmacy bag with a blank sticker."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Pharmacy label</span><span class="shot-say">The printed directions</span></li>
-            <li><span class="shot"><img src="/img/photograph-tube.webp" width="440" height="180" loading="lazy" decoding="async" alt="A blood test tube with an orange cap."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Blood results</span><span class="shot-say">Your results, in plain words</span></li>
-            <li><span class="shot"><img src="/img/photograph-jar.webp" width="530" height="340" loading="lazy" decoding="async" alt="An amber supplement jar with softgels and orange capsules."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Supplement</span><span class="shot-say">What the label says</span></li>
+            <li><span class="shot"><img src="/img/photograph-box.webp" width="580" height="320" loading="lazy" decoding="async" alt="A white medicine box with a blister of orange tablets."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Medicine box</span></li>
+            <li><span class="shot"><img src="/img/photograph-bag.webp" width="420" height="420" loading="lazy" decoding="async" alt="A white pharmacy bag with a blank sticker."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Pharmacy label</span></li>
+            <li><span class="shot"><img src="/img/photograph-tube.webp" width="440" height="180" loading="lazy" decoding="async" alt="A blood test tube with an orange cap."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Blood results</span></li>
+            <li><span class="shot"><img src="/img/photograph-jar.webp" width="530" height="340" loading="lazy" decoding="async" alt="An amber supplement jar with softgels and orange capsules."><i class="shot-corners" aria-hidden="true"></i></span><span class="tag">Supplement</span></li>
           </ul>
-        </div>
-        <div class="tile papers s12">
-          <div class="papers-copy">
-            <h3>Read prescriptions and health documents.</h3>
-            <p>Take a photo, or choose a results PDF. The printed doses and directions it can read come back in plain language, and you can ask about them.</p>
-            <ul class="papers-facts" role="list">
-              <li><small>Up to</small><b>4</b><span>photos, read as one set</span></li>
-              <li><small>Up to</small><b>6</b><span>pages in a results PDF</span></li>
-            </ul>
-            <ul class="papers-kinds" role="list" aria-label="What it can read"><li>Medicine packs</li><li>Pharmacy labels</li><li>Prescriptions</li><li>Hospital letters</li><li>Blood-test results</li></ul>
-          </div>
-          <div class="docs-lens-host"><img class="docs-art" src="/img/features/07-health-documents-960.webp" srcset="/img/features/07-health-documents-480.webp 480w, /img/features/07-health-documents-960.webp 960w" sizes="(max-width: 734px) calc(100vw - 32px), 60vw" width="1448" height="1086" loading="lazy" decoding="async" alt="Illustration of results pages, a magnifier and a sample vial, with the curious PharmaSNAP sphere. The paper has no real health results."><span class="lens" aria-hidden="true"></span></div>
         </div>
       </div>
       <ul class="whole-grid" role="list" id="ask">
         <li class="whole-tile whole-tile--ask">
           <div class="whole-copy">
-            <h3>Ask about your own health.</h3>
-            <p>Any health concern: a symptom, a medicine, a test result, how you slept. Type or speak, and keep asking. Or talk live, and read along.</p>
+            <span class="old-link" id="voice-questions"></span><span class="old-link" id="h-ask"></span><span class="old-link" id="saved-chats"></span><span class="old-link" id="live-talk"></span><h3>Health on your mind? Talk it through.</h3>
+            <p>Any health concern: a symptom, a medicine, a test result. Type it or say it out loud, and your AI answers in warm, plain words. Or talk live, and read along.</p>
             <ol class="show-steps show-steps--row">
-              <li data-say="A question in the chat: How did I sleep last night? The answer: 7 hours 12 minutes, with the longest stretch from 11:28 pm to 6:40 am, and the average of the last 7 nights.">Ask how you slept</li>
-              <li data-say="Another question: What helps a sore throat? The answer: most get better on their own within a week, what can help until then, and when to see a doctor.">Ask about any concern</li>
+              <li data-say="A message in the chat: I’m worried about my sore throat. The answer: that’s understandable, and most get better on their own within a week, with what can help meanwhile and when to see a doctor.">Ask like you’d ask a friend</li>
+              <li data-say="Another question: How did I sleep last night? The answer: 7 hours 12 minutes, with the longest stretch from 11:28 pm to 6:40 am, and the average of the last 7 nights.">Ask about your own health</li>
             </ol>
-            <p class="whole-fine">Turn the voice off any time. Read the sources, and search and reopen earlier chats. AI can make mistakes. For your dose, go by your label.</p>
+            <p class="whole-fine" id="health-details">With your permission, an answer can use the medicines, allergies and conditions you saved, and your readings when you ask about them. It is not a complete check of every interaction. For your dose, go by your label.</p>
           </div>
-          <!-- COMPANIONS ON --><div class="whole-stage"><span class="whole-pal pal-host" style="--glow:#F22451" aria-hidden="true"><span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="260px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span></span></span><div class="calm-phone show" data-show="talk"><img src="/img/show/talk-slept.webp" width="660" height="1435" loading="lazy" decoding="async" alt="A chat in PharmaSNAP AI. The question: How did I sleep last night? The answer: 7 hours 12 minutes, with the longest stretch from 11:28 pm to 6:40 am, read on the phone and sent nowhere."></div></div><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <div class="whole-stage"><span class="whole-pal" aria-hidden="true"><img src="/img/orb-hd.webp" width="1152" height="1152" alt="" loading="lazy" decoding="async"></span></div> /COMPANIONS OFF -->
+          <!-- COMPANIONS ON --><div class="whole-stage"><span class="whole-pal pal-host" style="--glow:#F22451" aria-hidden="true"><span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="260px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span></span></span><div class="calm-phone show" data-show="talk"><img src="/img/show/talk-friend.webp" width="660" height="1435" loading="lazy" decoding="async" alt="A chat in PharmaSNAP AI. The message: I’m worried about my sore throat. The answer: That’s understandable, and most sore throats get better on their own within a week, with what can help meanwhile and when to see a doctor."></div></div><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <div class="whole-stage"><span class="whole-pal" aria-hidden="true"><img src="/img/orb-hd.webp" width="1152" height="1152" alt="" loading="lazy" decoding="async"></span></div> /COMPANIONS OFF -->
         </li>
       </ul>
-      <div class="part-head part-head--mix">
-        <h3>Your medicines and your health, together.</h3>
-        <p>Save your medicines, allergies and conditions once. Choose a way to ask, and see what an answer can use.</p>
-      </div>
-      <!-- WHAT AN ANSWER USES (founder, 29 Dec 2026: "SNAP a photo to ask about medication or ask
-           questions with your companion and it uses everything combine to give you information of
-           your full health combined synced"). Three ways to ask; what each one can use lights up.
-           TRUE CLAIMS ONLY (checked in the app's code, 29 Dec 2026): a question and a photo use the
-           saved medicines, allergies and conditions that fit it (healthContext.ts); documents only
-           when you choose them; readings from the phone's health app only when you ask about a chart
-           (you see the summary first), talk live and agree, or share an activity. So never "every
-           answer uses everything", and never that a photo looks at your sleep or heart.
-           Styles _health.css, behaviour health.js. -->
-      <div class="mix" id="health-details">
-        <svg class="mix-wires" aria-hidden="true"><path/><path/><path/><path/><path/><path/></svg>
-        <div class="mix-ways" role="group" aria-label="Choose a way to ask">
-          <button type="button" aria-pressed="true" data-uses="medicines allergies conditions pack" data-ask="Can I take this with my other medicines?" data-says="It reads the name and strength printed on the pack, and can use the medicines, allergies and conditions you saved."><svg aria-hidden="true"><use href="#i-camera"/></svg>Snap a photo</button>
-          <button type="button" aria-pressed="false" data-uses="medicines allergies conditions documents" data-ask="What is each of my medicines for?" data-says="Speak or type. It can use what you saved, and the letters and results you choose."><svg aria-hidden="true"><use href="#i-chat"/></svg>Ask your companion</button>
-          <button type="button" aria-pressed="false" data-uses="medicines allergies conditions readings" data-ask="How did I sleep this week?" data-says="It uses that chart, with the days you started or stopped a medicine. You see what is sent first."><svg aria-hidden="true"><use href="#i-heart"/></svg>Tap a chart</button>
-        </div>
-        <ul class="mix-in" role="list"><li class="is-on" data-part="medicines"><svg aria-hidden="true"><use href="#i-pill"/></svg><span>Your medicines</span></li><li class="is-on" data-part="allergies"><svg aria-hidden="true"><use href="#i-check"/></svg><span>Your allergies</span></li><li class="is-on" data-part="conditions"><svg aria-hidden="true"><use href="#i-id"/></svg><span>Your conditions</span></li></ul>
-        <div class="mix-mid">
-          <p class="mix-ask"><span class="sr">For example: </span><span class="mix-q">Can I take this with my other medicines?</span></p>
-          <!-- COMPANIONS ON --><span class="mix-pal pal-host" style="--glow:#F22451" aria-hidden="true"><span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="300px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span></span></span><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <span class="mix-pal" aria-hidden="true"><img src="/img/orb-hd.webp" width="1152" height="1152" alt="" loading="lazy" decoding="async"></span> /COMPANIONS OFF -->
-        </div>
-        <ul class="mix-in" role="list"><li class="is-on" data-part="pack"><svg aria-hidden="true"><use href="#i-camera"/></svg><span>The pack in your photo</span></li><li data-part="documents"><svg aria-hidden="true"><use href="#i-chats"/></svg><span>Letters and results</span></li><li data-part="readings"><svg aria-hidden="true"><use href="#i-heart"/></svg><span>Sleep, heart and activity</span></li></ul>
-        <p class="mix-says" aria-live="polite">It reads the name and strength printed on the pack, and can use the medicines, allergies and conditions you saved.</p>
-      </div>
-      <p class="health-fine">Answers use the saved details that fit your question, with your permission. They are not a complete check of every interaction. Readings are sent only when you ask about them, talk live and agree to it, or share an activity.</p>
-      <p class="health-fine">Information, not medical advice. AI can make mistakes. In an emergency, call 000. The pack, the numbers, the names, the photo and the song in these pictures are made up.</p>
     </div>
   </section>
 
@@ -302,69 +265,39 @@
       <div class="wrap">
         <div class="next-title">
           <h2 id="goals-title"><span>Move more.</span> <span>Earn points.</span></h2>
-          <p>Steps and workouts sync from your phone, watch or ring. A goal you reach gives you points, and points unlock <!-- COMPANIONS ON -->new companions<!-- /COMPANIONS ON --><!-- COMPANIONS OFF new things /COMPANIONS OFF -->.</p>
+          <p>Steps and workouts sync from your phone, watch or ring.</p>
         </div>
         <ul class="next-grid" role="list">
         <li class="next-card next-card--show next-card--blue" id="daily-goals">
           <div class="next-copy">
-            <p class="next-eyebrow"><span><b>1</b>Daily goals</span></p>
             <h4>Pick up to three small goals, like 5,000 steps a day.</h4>
             <p class="show-how" hidden>Tap a step, or tap the phone.</p>
             <ol class="show-steps">
               <li data-say="My goals: steps at 3,860 of 5,000 from the phone, watch or ring, meditation at 6 of 15 minutes, and ten minutes of reading to tick.">Your steps count by themselves</li>
-              <li data-say="How you level up: meditation gave 3 points and reading 1. Five days with a goal in one week give 5 extra.">Reach the goal, get the points</li>
+              <li data-say="All time: 35 goals recorded, 89 points earned, 4 weeks of goals, 7 runs, 6 swims and 6 step goals. Under it today: steps gave 3 points, meditation 3 and reading 1.">Points add up, today and for all time</li>
+              <li data-say="The card for someone new: Spark, level 7, with 10 goals recorded, 2 runs, 2 swims, and a Share button.">Level up, and unlock someone new</li>
             </ol>
             <dl class="next-list next-list--points">
-              <div><dt>3 points</dt><dd>Counted for you by your phone, watch or ring: steps, stairs, workouts, running, swimming, cycling, meditation</dd></div>
-              <div><dt>1 point</dt><dd>Ticked off by you: push-ups, squats, stretching, a glass of water, or your own. Ten or a thousand, it is still 1 point</dd></div>
+              <div><dt>3 points</dt><dd>Counted by your phone, watch or ring</dd></div>
+              <div><dt>1 point</dt><dd>Ticked off by you. Ten or a thousand, it is still 1 point</dd></div>
               <div><dt>5 extra</dt><dd>Goals on any five days in one week</dd></div>
             </dl>
-            <p class="next-fine">You choose the goal and the number. Up to three goals count in a day, each of them once. Nothing is lost if you miss a day. Medicines, mood and your Journal never earn anything.</p>
+            <p class="next-fine">Up to three goals count in a day, each of them once. Nothing is lost if you miss a day. Medicines, mood and your Journal never earn anything.</p>
           </div>
-          <div class="next-art next-art--cut"><div class="calm-phone show" data-show="goals"><img src="/img/show/goals-list.webp" width="660" height="1435" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,860 of 5,000 from the phone, watch or ring, meditation at 6 of 15 minutes, and ten minutes of reading to tick when done."></div></div>
-        </li>
-        <li class="next-card next-card--show next-card--turn next-card--rose" id="unlock-new-things">
-          <div class="next-copy">
-            <p class="next-eyebrow"><span><b>2</b>Levels and unlocks</span></p>
-            <h4>Unlock new <!-- COMPANIONS ON -->companions<!-- /COMPANIONS ON --><!-- COMPANIONS OFF things /COMPANIONS OFF -->.</h4>
-            <!-- The app's levels (30 Dec 2026): 100 of them; 54 give something: 46 companions and 8 things
-                 to wear or hold. The times are for two goals that a phone or watch counts on five days a
-                 week, 35 points: level 3 on day two, the first ultra rare one (level 40, 170 points) in
-                 week five, the first legendary one (level 90, 473) in week fourteen, level 100 (543) in
-                 week sixteen. -->
-            <p class="next-lead">There are 100 levels. More than half of them bring something new: <!-- COMPANIONS ON -->a companion, or <!-- /COMPANIONS ON -->something <!-- COMPANIONS ON -->for yours <!-- /COMPANIONS ON -->to wear or hold.</p>
-            <!-- COMPANIONS ON --><p class="show-how" hidden>Tap a step, or tap the phone.</p>
-            <ol class="show-steps">
-              <li data-say="The card for a new companion: Spark, level 7, with 10 goals recorded, 2 runs, 2 swims, and a Share button.">A new companion, with its own card</li>
-              <li data-say="My level: level 23, 3 points to the next one, and a dark shape with a hint of who is next.">A hint of who could be next</li>
-              <li data-say="All time: 35 goals recorded, 89 points earned, 4 weeks of goals, 7 runs, 6 swims and 6 step goals.">All time: everything you have done</li>
-            </ol><!-- /COMPANIONS ON -->
-            <!-- COMPANIONS ON --><p class="next-ladder-head" id="ladder">What to expect with two counted goals a day, five days a week</p>
-            <ol class="next-ladder" aria-labelledby="ladder"><li><img src="/img/pals/spark-m.webp" width="480" height="480" loading="lazy" decoding="async" alt=""><span><b>In the first week</b> Your first new companion</span></li><li><img src="/img/pals/phoenix-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span><b>About five weeks</b> Your first ultra rare one</span></li><li><img src="/img/pals/monkey-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span><b>About three months</b> Your first legendary one</span></li></ol><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <p class="next-ladder-head" id="ladder">What you unlock</p>
-            <ol class="next-ladder" aria-labelledby="ladder"><li>Hats</li><li>Things to hold</li><li>Badges</li></ol> /COMPANIONS OFF -->
-            <p class="next-fine">What you unlock is yours to keep. It is saved on your phone only, so on a new phone you begin again.</p>
-          </div>
-          <div class="next-art"><!-- COMPANIONS ON --><div class="calm-phone show" data-show="level"><img src="/img/show/level-card.webp" width="660" height="1435" loading="lazy" decoding="async" alt="A card in PharmaSNAP AI for a new companion, Spark, at level 7: 10 goals recorded over 2 weeks, 2 runs, 2 swims, and buttons to share the card or use this companion."></div><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <div class="calm-phone"><img src="/img/show/goals-list.webp" width="660" height="1435" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI, with level 11 and what comes next: a little guitar."></div> /COMPANIONS OFF --></div>
+          <div class="next-art"><div class="calm-phone show" data-show="goals"><img src="/img/show/goals-list.webp" width="660" height="1435" loading="lazy" decoding="async" alt="My goals in PharmaSNAP AI: steps at 3,860 of 5,000 from the phone, watch or ring, meditation at 6 of 15 minutes, and ten minutes of reading to tick when done."></div></div>
         </li>
         <li class="next-card next-card--show next-card--violet" id="friends-and-boards">
           <div class="next-copy">
-            <p class="next-eyebrow"><span><b>3</b>Friends and leaderboards</span></p>
             <h4>Compete with friends.</h4>
             <p class="next-lead">Pick your own username. Add friends by theirs or with a code, or invite them from any app. The week starts again at 0 each Monday. Your achievements stay.</p>
-            <p class="show-how" hidden>Tap a step, or tap the phone.</p>
             <ol class="show-steps">
               <li data-say="Friends: this week’s board, with you in third place out of six, and the steps or goals of each.">This week: see who is ahead</li>
               <li data-say="A friend’s profile, SunnyWombat27, with three achievements: 100 goals, 5 million steps, and Out and about.">All time: see how you measure up</li>
-              <li data-say="The board for Australia, with you 7th of 96, and then the one for the world, with you 58th of 412.">Rank in Australia and the world</li>
+              <li data-say="The board for Australia, with you 7th of 96, and then the one for the world, with you 58th of 412.">Climb the ranks in Australia and the world</li>
               <li data-say="Your own card: Peppermint, level 23, 35 goals recorded, 7 runs, 6 swims, and a Share button.">Share your wins</li>
               <li data-say="What others see: Only me, Friends or Everyone, for your achievements, your points and each activity.">Choose who sees what</li>
             </ol>
-            <dl class="next-list">
-              <div><dt>For all time</dt><dd>Achievements from your first goal to 10 million steps, and a board for every step your phone, watch or ring has counted.</dd></div>
-              <div><dt>Fair for everybody</dt><dd>Goals you tick yourself count among friends only. The Australia and World boards take what a phone, watch or ring counted.</dd></div>
-              <div><dt>Your card</dt><dd><!-- COMPANIONS ON -->Your companion<!-- /COMPANIONS ON --><!-- COMPANIONS OFF One picture /COMPANIONS OFF --> with your goals, runs, swims and more. Send it to any app.</dd></div>
-            </dl>
-            <p class="next-fine">Everything is off until you choose who sees it. Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are. A search only finds people who made their profile public. Rude words are not allowed in usernames. For people aged 16 or over. The names and numbers in these pictures are made up.</p>
+            <p class="next-fine">Goals you tick yourself count among friends only. The Australia and World boards take what a phone, watch or ring counted. Everything is off until you choose who sees it. Never on a board or a profile: medicines, doses, Journal, mood, chats, scans, blood results, body readings, sleep, weight and where you are. For people aged 16 or over.</p>
           </div>
           <div class="next-art"><div class="calm-phone show" data-show="friends"><img src="/img/show/friends-board.webp" width="660" height="1435" loading="lazy" decoding="async" alt="Friends in PharmaSNAP AI: a box to find a username, buttons to invite friends and show your code, and this week’s board with you in third place out of six."></div></div>
         </li>
@@ -385,9 +318,8 @@
   <section class="pals" id="companions" aria-labelledby="pals-title">
     <div class="wrap">
       <div class="part-head">
-        <p class="part-eyebrow">AI companions</p>
-        <h2 id="pals-title">Meet your AI companion.</h2>
-        <p>Everybody starts with Marmalade, the orange orb, and picks one of these five. The other 46 come with your goals. Your companion greets you on Home and in your chats, and changes how your AI looks, never what it says.</p>
+        <h2 id="pals-title">Unlock new companions.</h2>
+        <p>Everybody starts with Marmalade, the orange orb, and picks one of these five. 100 levels bring the other 46, and things to wear or hold. Your companion changes how your AI looks, never what it says.</p>
       </div>
       <div class="pals-room">
         <div class="pals-left">
@@ -464,10 +396,12 @@
             <li><button type="button" data-pal="apex_solar" data-line="White gold plates and a soft cape" data-tier="1" data-glow="F2BA40" data-secret="White gold armour"><img src="/img/pals/apex_solar-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span>Mystery companion, very rare</span></button></li>
           </ul>
           <ul class="pals-keys" role="list"><li style="--dot:#F2A516">Legendary</li><li style="--dot:#8A45F0">Ultra rare</li><li style="--dot:#3C8BE0">Very rare</li></ul>
+          <div class="pals-when" id="unlock-new-things"><p class="next-ladder-head" id="ladder">What to expect with two counted goals a day, five days a week</p>
+            <ol class="next-ladder" aria-labelledby="ladder"><li><img src="/img/pals/spark-m.webp" width="480" height="480" loading="lazy" decoding="async" alt=""><span><b>In the first week</b> Your first new companion</span></li><li><img src="/img/pals/phoenix-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span><b>About five weeks</b> Your first ultra rare one</span></li><li><img src="/img/pals/monkey-qs.webp" width="200" height="200" loading="lazy" decoding="async" alt=""><span><b>About three months</b> Your first legendary one</span></li></ol></div>
           <div class="pals-things" role="group" aria-labelledby="pals-things"><h3 id="pals-things">Dress it up</h3><div><button type="button" data-thing="beanie" aria-pressed="false" aria-label="Little beanie"><img src="/img/pals/wear/chip-beanie.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="partyhat" aria-pressed="false" aria-label="Party hat"><img src="/img/pals/wear/chip-partyhat.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="cowboy" aria-pressed="false" aria-label="Cowboy hat"><img src="/img/pals/wear/chip-cowboy.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="headphones" aria-pressed="false" aria-label="Headphones"><img src="/img/pals/wear/chip-headphones.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="scarf" aria-pressed="false" aria-label="Cosy scarf"><img src="/img/pals/wear/chip-scarf.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="bowtie" aria-pressed="false" aria-label="Bow tie"><img src="/img/pals/wear/chip-bowtie.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="balloon" aria-pressed="false" aria-label="Balloon"><img src="/img/pals/wear/chip-balloon.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="umbrella" aria-pressed="false" aria-label="Umbrella"><img src="/img/pals/wear/chip-umbrella.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="guitar" aria-pressed="false" aria-label="Little guitar"><img src="/img/pals/wear/chip-guitar.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button><button type="button" data-thing="skateboard" aria-pressed="false" aria-label="Skateboard"><img src="/img/pals/wear/chip-skateboard.webp" width="112" height="112" loading="lazy" decoding="async" alt=""></button></div></div>
         </div>
       </div>
-      <p class="pals-note" id="unlock">Who comes next is a surprise, and never one you already have. Safety and emergency replies always show the plain orange orb.</p>
+      <p class="pals-note" id="unlock">Who comes next is a surprise, and never one you already have. What you unlock is saved on your phone only, so on a new phone you begin again. Safety and emergency replies always show the plain orange orb.</p>
     </div>
   </section>
   <!-- /COMPANIONS ON -->
@@ -482,15 +416,10 @@
   <section class="health" id="health" aria-labelledby="health-title">
     <div class="wrap health-top">
       <div class="part-head">
-        <p class="part-eyebrow">Health sync</p>
         <h2 id="health-title">Your full health profile.</h2>
-        <p>Your sleep, heart rate and activity, side by side with the medicines you take.</p>
+        <p>Wear a watch or a ring, or just carry your phone. With your permission, PharmaSNAP AI reads your sleep, heart and activity from your phone’s health app, like Apple Health on iPhone, and shows them side by side with the medicines you take.</p>
       </div>
-      <div class="part-head part-head--sync" id="apple-health">
-        <h3>Wear a watch or a ring, or just carry your phone.</h3>
-        <p>With your permission, PharmaSNAP AI reads the sleep, heart and activity they add to your phone’s health app, like Apple Health on iPhone, and shows it beside your medicines.</p>
-      </div>
-      <div class="sync" data-from="watch">
+      <div class="sync" id="apple-health" data-from="watch">
         <svg class="sync-wires" aria-hidden="true"><path/><path/></svg><i class="sync-dot" style="--i:0"></i><i class="sync-dot" style="--i:1"></i><i class="sync-dot" style="--i:2"></i><i class="sync-dot" style="--i:3"></i><i class="sync-dot" style="--i:4"></i><i class="sync-dot sync-dot--on" style="--i:0"></i><i class="sync-dot sync-dot--on" style="--i:1"></i><i class="sync-dot sync-dot--on" style="--i:2"></i><i class="sync-dot sync-dot--on" style="--i:3"></i><i class="sync-dot sync-dot--on" style="--i:4"></i>
         <ul class="sync-devices" role="list" aria-label="Choose a device">
             <li><button class="sync-device" type="button" data-device="watch" data-gives="sleep heart hrv breath oxygen temp steps distance stairs workouts minutes light" data-says="A watch can add your sleep, heart, breathing, steps and workouts." aria-pressed="true"><img src="/img/health/watch-320.webp" srcset="/img/health/watch-320.webp 320w, /img/health/watch-640.webp 640w" sizes="200px" width="320" height="320" loading="lazy" decoding="async" alt=""><span>Watch</span></button></li>
@@ -506,33 +435,18 @@
           <ul class="sync-reads" role="list">
             <li class="is-on" data-read="sleep" style="--tint:#E1E3FF;--ink:#3B3FC4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18v-9M3 14h18v4M21 14v-1a3 3 0 0 0-3-3h-7v4"/><circle cx="7" cy="11" r="1.6"/></svg><span>Sleep</span><b>7 h 12 min</b><small>from your watch</small></li>
             <li class="is-on" data-read="heart" style="--tint:#FFE0EE;--ink:#B81E68"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg><span>Resting heart rate</span><b>59 bpm</b><small>from your watch</small></li>
-            <li class="is-on" data-read="hrv" style="--tint:#FFE0EE;--ink:#B81E68"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15l3-6 3 8 3-11 3 9 3-5 3 4"/></svg><span>Heart rate variability</span><b>46 ms</b><small>from your watch</small></li>
-            <li class="is-on" data-read="breath" style="--tint:#DDF1FF;--ink:#17629B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a2.5 2.5 0 1 0-2.4-3.2M3 13h15a2.5 2.5 0 1 1-2.4 3.2M3 17h7"/></svg><span>Breathing rate</span><b>14.2 breaths/min</b><small>from your watch</small></li>
-            <li class="is-on" data-read="oxygen" style="--tint:#DDF1FF;--ink:#17629B"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c3.6 4.3 5.5 7.2 5.5 10a5.5 5.5 0 0 1-11 0c0-2.8 1.9-5.7 5.5-10z"/></svg><span>Blood oxygen</span><b>97%</b><small>from your watch</small></li>
-            <li class="is-on" data-read="temp" style="--tint:#FFE9D6;--ink:#A8470A"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5.5a2 2 0 0 1 4 0v8a4 4 0 1 1-4 0zM12 10v6"/></svg><span>Wrist temperature</span><b>35.60 °C</b><small>from your watch</small></li>
             <li class="is-on" data-read="steps" style="--tint:#D6F5E6;--ink:#0C6B49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4.5h.01M9 21l2-6-2-3 1-5 3 1 1.5 3 3 1M11 15l3 2 .5 4M10 7l-3 2-.5 3"/></svg><span>Steps</span><b>6,240 steps</b><small>from your watch</small></li>
-            <li class="is-on" data-read="distance" style="--tint:#D6F5E6;--ink:#0C6B49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 20c5 0 1-8 6-8s2-8 6-8"/><circle cx="6" cy="20" r="1.5"/><circle cx="18" cy="4" r="1.5"/></svg><span>Distance</span><b>4.6 km</b><small>from your watch</small></li>
-            <li class="is-on" data-read="stairs" style="--tint:#D6F5E6;--ink:#0C6B49"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg><span>Stairs</span><b>9 floors</b><small>from your watch</small></li>
             <li class="is-on" data-read="workouts" style="--tint:#ECE0FF;--ink:#6330BE"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/></svg><span>Workouts</span><b>3 this week</b><small>from your watch</small></li>
-            <li class="is-on" data-read="minutes" style="--tint:#ECE0FF;--ink:#6330BE"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 3h4"/></svg><span>Exercise minutes</span><b>34 min</b><small>from your watch</small></li>
-            <li class="is-on" data-read="light" style="--tint:#FFF0C4;--ink:#7D5700"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg><span>Time in daylight</span><b>52 min</b><small>from your watch</small></li>
           </ul>
         </div>
       </div>
-      <p class="health-fine">No scores and no warnings: your readings, as they are. What shows depends on your phone, your device and what it adds. The numbers here are made up, and the devices are drawings.</p>
-      <h3 class="health-why">What that does for you</h3>
-      <ul class="health-facts health-facts--two" role="list">
-        <li><svg aria-hidden="true"><use href="#i-heart"/></svg><strong>Wondering what changed?</strong>Your sleep, heart and step charts show the day you started or stopped a medicine. It marks the date. It does not say the medicine was the cause.</li>
-        <li><svg aria-hidden="true"><use href="#i-chat"/></svg><strong>Seeing your doctor?</strong>You never have to list them again. Open one app and show your medicines, your allergies, your test results and how you have been sleeping and moving.</li>
-      </ul>
+      <p class="health-fine">No scores and no warnings: your readings, as they are. What shows depends on your phone and your device.</p>
     </div>
     <div class="night" id="sleep">
       <div class="night-stars" aria-hidden="true"></div>
       <div class="wrap night-room">
         <div class="night-copy">
-          <p class="part-eyebrow">Sleep tracking</p>
           <h3>See how long you slept.</h3>
-          <p>Your watch or ring notes how long you slept. In the morning it is waiting in My health, beside your medicines.</p>
           <div class="night-bed" aria-hidden="true">
             <span class="night-moon"></span><span class="night-cloud"></span>
             <!-- COMPANIONS ON --><span class="night-pal pal-host is-asleep" style="--glow:#F22451"><span class="pal" data-pal="gumdrop" style="--face:url('/img/pals/gumdrop-f.webp')"><img src="/img/pals/gumdrop-m.webp" srcset="/img/pals/gumdrop-m.webp 480w, /img/pals/gumdrop.webp 960w" sizes="270px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span></span></span><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <span class="night-orb"><img src="/img/orb-mascot.png" width="224" height="224" loading="lazy" decoding="async" alt=""><i></i><i></i></span> /COMPANIONS OFF -->
@@ -551,7 +465,7 @@
             <li><button type="button" data-long="7 h 50 min" data-when="Saturday night" aria-pressed="false" aria-label="Saturday night, 7 h 50 min" style="--h:7.833"><i></i>Sat</button></li>
             <li><button type="button" data-long="7 h 12 min" data-when="Last night" aria-pressed="true" aria-label="Last night, 7 h 12 min" style="--h:7.200"><i></i>Sun</button></li>
           </ul>
-          <p class="night-fine">Tap a night, or slide along the week. The dashed line only marks the date a saved medicine was started. The numbers are made up.</p>
+          <p class="night-fine">Tap a night. The dashed line only marks the date a saved medicine was started.</p>
         </div>
       </div>
     </div>
@@ -591,17 +505,15 @@
             <div class="service-art"><!-- COMPANIONS ON --><div class="calm-phone show" data-show="reminder" data-from="/img/next/companions/"><img src="/img/next/companions/reminder-times.webp" width="660" height="1435" loading="lazy" decoding="async" alt="The reminder for a medicine in PharmaSNAP AI: 8:00 am, and a button to add a time."></div><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <div class="calm-phone"><img src="/img/app/04-reminder-660.webp" srcset="/img/app/04-reminder-330.webp 330w, /img/app/04-reminder-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="Setting a reminder in PharmaSNAP AI for Amlodipine (Sample): add the times you want, try a test alert, then save the reminder."></div> /COMPANIONS OFF --></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Medicines and reminders</span><span class="calm-count" aria-hidden="true">01 / 04</span></p>
-              <h3><span id="save-medicines">Save your medicines. Get reminders.</span></h3>
+              <h3><span class="old-link" id="reminder-look"></span><span id="save-medicines">Save your medicines. Get reminders.</span></h3>
               <p class="service-lead">When it is time, <!-- COMPANIONS ON -->your companion comes up on your phone<!-- /COMPANIONS ON --><!-- COMPANIONS OFF your phone tells you /COMPANIONS OFF -->. Tap Taken, or be reminded again in 10 minutes.</p>
-              <p class="show-how" hidden>Tap a step, or tap the phone.</p>
               <ol class="show-steps show-steps--row">
                 <li data-say="The reminder for Metformin: 8:00 am, and 6:00 pm just added.">Add the times for each medicine</li>
                 <li data-say="How it alerts: a chime, a calm voice or a cheeky one.">Choose how it sounds</li>
                 <li data-say="The front of a phone at 6:00: Time for your Metformin, with Gumdrop, and two buttons, Taken and Remind me in 10 minutes.">When it is time, tap Taken</li>
                 <li data-say="My Medicine: 12 days covered. Cetirizine runs out first, with its reminder on for 8:00 pm.">See what runs out first</li>
               </ol>
-              <ul class="service-chips" role="list"><li>Dose calendar</li><li>Same ingredient twice</li></ul>
-              <p class="service-fine">Save the strength and your own directions, and record your doses. A chime may play if a spoken recording is unavailable. The front of the phone in the third step is a drawing.</p>
+              <p class="service-fine">Save the strength and your own directions. A chime may play if a spoken recording is unavailable. The front of the phone in the third step is a drawing.</p>
             </div>
           </article>
           <article class="service-card" id="ingredients">
@@ -610,12 +522,10 @@
               <p class="calm-eyebrow"><span>Check</span><span class="calm-count" aria-hidden="true">02 / 04</span></p>
               <h3>Check ingredients and allergens.</h3>
               <p class="service-lead">Pick what you avoid, then type a medicine, snap the pack or ask by voice.</p>
-              <p class="show-how" hidden>Tap a step, or tap the phone.</p>
               <ol class="show-steps show-steps--row">
                 <li data-say="Check ingredients: You avoid gluten, with a button to change it.">Pick what you avoid</li>
                 <li data-say="The camera, with a medicine box inside its four corners.">Snap the pack</li>
               </ol>
-              <ul class="service-chips" role="list"><li>Gluten</li><li>Lactose</li><li>Gelatin</li><li>Vegan</li></ul>
               <p class="service-fine">Answers need evidence for that exact product; missing ingredients do not prove absence or allergy suitability. If you have a severe allergy or are at risk of anaphylaxis, speak with your pharmacist or doctor before using the product.</p>
             </div>
           </article>
@@ -624,8 +534,7 @@
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Carer Mode</span><span class="calm-count" aria-hidden="true">03 / 04</span></p>
               <h3>Look after someone else’s medicines too.</h3>
-              <p class="service-lead">For Mum, Dad or anyone you care for. Keep a separate list for up to three people, each with their own medicines, allergies and reminders, and mark when a dose was taken.</p>
-              <p class="show-how" hidden>Tap a step, or tap the phone.</p>
+              <p class="service-lead">For Mum, Dad or anyone you care for. Up to three people, each with their own medicines, allergies and reminders.</p>
               <ol class="show-steps show-steps--row">
                 <li data-say="People you help: Mum with 3 medicines and 1 allergy, and Dad with 1 medicine.">Pick who you are helping</li>
                 <li data-say="Mum’s medicines: her allergies, a button to ask about Mum, and Metformin with a button to mark it as taken.">See their medicines and allergies</li>
@@ -635,14 +544,13 @@
             </div>
           </article>
           <article class="service-card" id="journal">
-            <div class="service-art"><span class="kept kept--mood" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.35 5.35l1.6 1.6M17.05 17.05l1.6 1.6M5.35 18.65l1.6-1.6M17.05 6.95l1.6-1.6"/></svg>Good</span><span class="kept kept--photo" aria-hidden="true"><img src="/img/show/day-photo.webp" width="560" height="420" alt="" loading="lazy" decoding="async"></span><span class="kept kept--song" aria-hidden="true"><img src="/img/show/day-song.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><b><i></i><i></i><i></i><i></i></b></span><span class="kept kept--lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.500"/></svg>On this phone</span><div class="calm-phone show" data-show="journal"><img src="/img/app/08-journal-660.webp" srcset="/img/app/08-journal-330.webp 330w, /img/app/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Journal: “Talk through your day. Your words stay on this phone.” Under the orange orb you can tap how you are today, tap to talk, or type instead."></div></div>
+            <div class="service-art"><span class="kept kept--mood" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.6"/><path d="M12 2.6v2.3M12 19.1v2.3M2.6 12h2.3M19.1 12h2.3M5.35 5.35l1.6 1.6M17.05 17.05l1.6 1.6M5.35 18.65l1.6-1.6M17.05 6.95l1.6-1.6"/></svg>Good</span><span class="kept kept--photo" aria-hidden="true"><img src="/img/show/day-photo.webp" width="560" height="420" alt="" loading="lazy" decoding="async"></span><span class="kept kept--song" aria-hidden="true"><img src="/img/show/day-song.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><b><i></i><i></i><i></i><i></i></b></span><span class="kept kept--lock" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.500"/></svg>On this phone</span><div class="calm-phone show" data-show="journal"><!-- COMPANIONS ON --><img src="/img/show/journal-writing.webp" width="660" height="1435" loading="lazy" decoding="async" alt="The Journal in PharmaSNAP AI, writing while you talk: Best day in ages. We walked along the beach, then had dinner with old friends. I haven’t laughed that much in weeks. Below it: Listening. Tap Done when you’ve finished."><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <img src="/img/app/08-journal-660.webp" srcset="/img/app/08-journal-330.webp 330w, /img/app/08-journal-660.webp 660w" sizes="(max-width: 899px) 260px, 300px" width="660" height="1435" loading="lazy" decoding="async" alt="The PharmaSNAP AI Journal: “Talk through your day. Your words stay on this phone.” Under the orange orb you can tap how you are today, tap to talk, or type instead."> /COMPANIONS OFF --></div></div>
             <div class="service-copy">
               <p class="calm-eyebrow"><span>Journal</span><span class="calm-count" aria-hidden="true">04 / 04</span></p>
-              <h3>A private journal.</h3>
-              <p class="service-lead">Talk or type about your day, in your own language. Add photos and a song. It is locked on your phone.</p>
-              <p class="show-how" hidden>Tap a step, or tap the phone.</p>
+              <h3>Say it. See it written. Your private journal.</h3>
+              <p class="service-lead">Talk or type, in your own language. Keep your mood, photos and a song with your words. It is locked on your phone.</p>
               <ol class="show-steps show-steps--row">
-                <li data-say="Journal: Good is tapped and a small sun comes up. Then Tap to talk, and the words come up as they are said.">Say how your day was</li>
+                <li data-say="Journal: the words come up on the page as they are said. Good is tapped for the mood, and a small sun comes up.">Say it, and see it written</li>
                 <li data-say="Your entry: your words, with room for photos, videos and a song.">Add photos and a song</li>
                 <li data-say="Your mood and how you are feeling, then Save to journal. The entry is saved on this phone.">Save it on your phone</li>
               </ol>
@@ -653,7 +561,7 @@
       </div>
     </div>
     <div class="wrap calm-more">
-      <p class="service-limit">PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.</p>
+
     </div>
   </section>
 
@@ -669,7 +577,6 @@
           <div class="tongues-sky" aria-hidden="true"><img src="/img/clouds/hero-sky-1600.webp" width="1600" height="867" alt="" loading="lazy" decoding="async"><img class="tongues-near" src="/img/clouds/hero-near-1200.webp" width="1200" height="650" alt="" loading="lazy" decoding="async"></div>
           <div class="tongues-say">
             <h2><span class="n">24</span> <span class="w">languages, out loud.</span></h2>
-            <p class="tongues-line">For anyone who cannot read the small print.</p>
             <div class="tongues-stage">
               <!-- COMPANIONS ON --><span class="tongues-pal pal-host" style="--glow:#6FE3C4" aria-hidden="true"><span class="pal" data-pal="peppermint" style="--face:url('/img/pals/peppermint-f.webp')"><img src="/img/pals/peppermint-m.webp" srcset="/img/pals/peppermint-m.webp 480w, /img/pals/peppermint.webp 960w" sizes="230px" width="480" height="480" alt="" loading="lazy" decoding="async" draggable="false"><span class="pal-face"><i></i><i></i><i></i></span></span></span><!-- /COMPANIONS ON --><!-- COMPANIONS OFF <span class="tongues-pal" aria-hidden="true"><img src="/img/orb-hd.webp" width="1152" height="1152" alt="" loading="lazy" decoding="async"></span> /COMPANIONS OFF -->
               <div class="tongues-talk">
@@ -733,7 +640,7 @@
              tracking: app.json declares NSPrivacyTracking false and there is no ad or
              analytics SDK. consentTruth.test.ts fails if "Show ads" comes back while the
              slot exists. -->
-        <div class="wont s12">
+        <div class="wont s12" id="safety">
           <h2>What it will not do.</h2>
           <ul class="wont-grid" role="list">
             <li class="wont-card wont-card--tablet"><img src="/img/loose-tablet-960.webp" width="960" height="800" loading="lazy" decoding="async" alt="A scatter of plain round white tablets with a single orange tablet among them."><p><svg class="wont-no" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M5.5 5.5l13 13"/></svg>Name a loose tablet.</p></li>
@@ -742,6 +649,11 @@
             <li class="wont-card wont-card--track"><svg class="wont-art" viewBox="0 0 160 120" aria-hidden="true"><path d="M58 64c10-26 34-26 44-8" fill="none" stroke="#8B6FD6" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 11"/><rect x="10" y="50" width="50" height="50" rx="15" fill="url(#w2)"/><circle cx="35" cy="75" r="11" fill="#fff" fill-opacity=".85"/><rect x="100" y="50" width="50" height="50" rx="15" fill="url(#w1)"/><path d="M115 75h20M125 65v20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg><p><svg class="wont-no" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M5.5 5.5l13 13"/></svg>Track you across other apps.</p></li>
           </ul>
           <p class="wont-end">It describes. <b>A doctor or pharmacist decides.</b></p>
+          <ul class="wont-fine" role="list">
+            <li>PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.</li>
+            <li>PharmaSNAP uses AI from Anthropic, OpenAI and Microsoft Azure. <a href="/privacy">See who gets what</a></li>
+            <li>The people, packs, numbers, photos and songs in the pictures are made up, and the devices are drawings.</li>
+          </ul>
           <svg class="wont-inks" width="0" height="0" aria-hidden="true"><defs><linearGradient id="w1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#A67BFF"/><stop offset="1" stop-color="#5A2FC4"/></linearGradient><linearGradient id="w2" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#FFA25C"/><stop offset="1" stop-color="#E8480A"/></linearGradient></defs></svg>
         </div>
 
@@ -751,9 +663,9 @@
 
   <!-- HELP NEARBY. The pharmacy map and the emergency numbers, on the dark of the closing's
        sky. (Until 29 Dec 2026 "Ask it anything" stood here too; it is told in #health now.) -->
-  <section class="band dark" aria-labelledby="h-help">
+  <section class="band dark" id="help" aria-labelledby="h-help">
     <div class="wrap">
-      <h2 class="head" id="h-help">Help, close by.</h2>
+      <span class="old-link" id="pharmacy-finder"></span><span class="old-link" id="h-finder"></span><h2 class="head" id="h-help">Help, close by.</h2>
 
       <div class="bento">
 

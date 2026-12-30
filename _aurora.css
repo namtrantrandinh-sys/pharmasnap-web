@@ -138,10 +138,6 @@
    words together, low on the violet, under the aurora. */
 @media (max-width: 734px) { .calm-tiles .calm-tile--lead { min-height: 208px; align-content: end; } }
 #features .feature-overview .feature-fine { color: #4B4163; }
-#features .service-limit {
-  background: linear-gradient(180deg, #FFFFFFD9, #FFFFFFC2); color: #4B4163; border-radius: 18px;
-  box-shadow: inset 0 1px 0 #FFFFFF, inset 0 0 0 1px #FFFFFF8C, 0 26px 50px -36px #2A1060A6;
-}
 
 /* ── 2. The light bands: a pale violet and peach morning ──────────────────── */
 .band, .pfs-preview, .closing, .foot { font-family: var(--a-font); }
@@ -253,7 +249,7 @@
 
 /* Reduce Transparency: the glass turns solid. */
 @media (prefers-reduced-transparency: reduce) {
-  #features .feature-overview, .calm-tiles li, #features .service-limit { background: #FFFFFF; }
+  #features .feature-overview, .calm-tiles li{ background: #FFFFFF; }
   .dark .tile, .pfs-preview-card { background: #24133F; }
 }
 

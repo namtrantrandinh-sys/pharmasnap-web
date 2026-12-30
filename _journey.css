@@ -1,0 +1,47 @@
+/* THE WAY THROUGH THE PAGE (founder, 30 Dec 2026). The one menu, in the bar that was there:
+   short names in the order of the page, the part you are in is marked, a tap goes there.
+   On a narrow screen the opening keeps the name of the app; from the first part on the bar's
+   own row holds the names instead and slides sideways, so nothing is added over the page.
+   journey.js marks and slides; without it every name is still a plain link. */
+.bar-in { max-width: 1200px; }
+.journey { position: relative; display: flex; flex: 1 1 auto; justify-content: center; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.journey::-webkit-scrollbar { display: none; }
+.journey a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 7px 10px; border-radius: 99px; color: var(--ink); font-size: 14px; letter-spacing: -.016em; white-space: nowrap; }
+.journey a:hover { background: #0000000D; text-decoration: none; }
+.journey a[aria-current] { background: #E9E2FD; color: #43248F; }
+.journey a:focus-visible, .bar .bar-get:focus-visible { outline: 3px solid #5B2BC4; outline-offset: -3px; }
+.bar .bar-get { flex: none; display: inline-flex; align-items: center; min-height: 44px; margin-left: 0; border-radius: 99px; font-size: 14px; letter-spacing: -.016em; white-space: nowrap; }
+.old-link { position: absolute; }
+
+@media (max-width: 1179px) {
+  .bar-in { max-width: 860px; }
+  .journey { justify-content: flex-start; -webkit-mask-image: linear-gradient(90deg, #0000, #000 12px calc(100% - 24px), #0000); mask-image: linear-gradient(90deg, #0000, #000 12px calc(100% - 24px), #0000); }
+  .journey a { padding: 7px 13px; font-size: 15.5px; }
+  .journey a:first-child { margin-left: 8px; } .journey a:last-child { margin-right: 22px; }
+  .bar.has-journey:not(.is-on) .journey { visibility: hidden; }
+  .bar.is-on .wordmark { display: none; }
+  .bar.is-on .bar-in { gap: 6px; padding-left: 10px; }
+}
+@media (max-width: 734px) { .bar.is-on .bar-more { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .journey a { transition: background-color .25s ease, color .25s ease; }
+  @media (max-width: 1179px) { .bar.is-on .journey { animation: journey-in .35s ease both; } }
+  @keyframes journey-in { from { opacity: 0; } }
+}
+
+/* What was joined into other parts. */
+.pals-when { margin-top: 22px; }
+.pals-when .next-ladder-head { margin: 0; color: #5A3FA6; font-size: 14px; line-height: 1.4; font-weight: 600; }
+.wont-fine { display: grid; gap: 8px; max-width: 760px; margin: 22px auto 0; padding: 0; list-style: none; color: #4A3F63; font-size: 14.5px; line-height: 1.5; text-align: center; text-wrap: balance; }
+.wont-fine a { color: #43248F; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* A tablet: the phone beside the watch keeps a phone's size, and the companion stays off the small print. */
+@media (min-width: 735px) and (max-width: 1068px) { .sync-cut { width: 320px; margin: 0 auto; } }
+@media (min-width: 735px) and (max-width: 1439px) { .whole-tile--ask .whole-fine { padding-right: 92px; } }
+@media (min-width: 735px) and (max-width: 1068px) { .whole-pal { width: 150px; } }
+
+/* The orange orb keeps its corner: here the bar ends before it. */
+@media (min-width: 1300px) and (max-width: 1439px) {
+  .bar-in { max-width: calc(100vw - 224px); }
+  .journey a { padding-inline: 7px; }
+}

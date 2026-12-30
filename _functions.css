@@ -121,12 +121,6 @@
   font-size: clamp(22px, 2vw, 28px); line-height: 1.16; font-weight: 500; letter-spacing: -.034em; text-wrap: balance;
 }
 #features .service-copy .service-lead { margin: 0 0 14px; color: var(--calm-ink); font-size: clamp(16px, 1.3vw, 18px); line-height: 1.45; font-weight: 400; letter-spacing: -.012em; }
-#features .service-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; list-style: none; }
-#features .service-chips li {
-  display: inline-flex; align-items: center; min-height: 30px; padding: 5px 11px; border-radius: 9px;
-  background: #fff; color: #33369F; font-size: 13px; line-height: 1.4; font-weight: 520; letter-spacing: -.004em;
-  box-shadow: 0 1px 2px #23268A14, inset 0 0 0 1px #E1E3FA; animation: none;
-}
 #features .service-copy .service-fine { margin: 0; color: var(--calm-ink2); font-size: 13.5px; line-height: 1.55; letter-spacing: 0; }
 /* The button, small caps as in the reference, now a capsule of liquid glass
    (founder, 4 Dec 2026: "buttons needs to be more liquid display"): clear white
@@ -189,10 +183,6 @@
 #features .fi svg { width: 22px; height: 22px; }
 #features .calm-tile--lead .fi { background: #FFFFFF2E; color: #fff; box-shadow: inset 0 0 0 1px #FFFFFF59; }
 #features .feature-overview .feature-fine { max-width: 960px; margin: 18px 4px 2px; color: var(--calm-ink2); font-size: 14px; line-height: 1.6; }
-#features .service-limit {
-  max-width: none; margin: 14px 0 0; padding: 16px 22px; border-radius: 16px;
-  background: var(--calm-card); color: var(--calm-ink2); font-size: 15px; line-height: 1.55; box-shadow: var(--calm-glow);
-}
 
 /* Two columns, as in the reference: the words on the left, the phone on the
    right, as tall as the words; the card is never so short that the phone shows
@@ -317,7 +307,7 @@
   @keyframes calm-list-in { from { filter: blur(8px); translate: 0 10px; } to { filter: blur(0); translate: none; } }
 
   /* Below the deck, the numbers, the overview and the note settle in as they arrive. */
-  #features.calm.is-moving .calm-more :is(.calm-intro, .calm-stat, .feature-overview > h3, .calm-tiles > li, .feature-fine, .service-limit):not(.is-in) { opacity: .4; filter: blur(8px); translate: 0 18px; }
+  #features.calm.is-moving .calm-more :is(.calm-intro, .calm-stat, .feature-overview > h3, .calm-tiles > li, .feature-fine):not(.is-in) { opacity: .4; filter: blur(8px); translate: 0 18px; }
   #features.calm.is-moving .calm-more .is-in { animation: calm-settle .9s var(--calm-ease) both; animation-delay: calc(var(--rv, 0) * 80ms); }
   .calm-stat:nth-child(4n + 2), .calm-tiles > li:nth-child(4n + 2) { --rv: 1; }
   .calm-stat:nth-child(4n + 3), .calm-tiles > li:nth-child(4n + 3) { --rv: 2; }

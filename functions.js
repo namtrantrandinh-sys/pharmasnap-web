@@ -55,6 +55,7 @@
      away; the next one grows into place as its words come into focus. */
   const show = (i, instant) => {
     if (i === cur) return;
+    document.dispatchEvent(new CustomEvent('pharmasnap:card', {detail: cards[i].id}));   // (journey.js marks where you are)
     const prev = cards[cur];
     for (const c of cards) c.classList.remove('is-leaving');
     if (prev) {

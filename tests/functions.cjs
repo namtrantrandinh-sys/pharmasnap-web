@@ -80,7 +80,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         const img = c.querySelector('.calm-phone img');
         return img ? [img.getAttribute('src'), img.alt.length > 60, img.width > 0] : null;
       }));
-      assert.deepEqual(phones, ['next/companions/reminder-times', 'show/check-page', 'show/carer-list', 'app/08-journal-660'].map(n => [`/img/${n}.webp`, true, true]), 'Four real phone screens with alt text');
+      assert.deepEqual(phones, ['next/companions/reminder-times', 'show/check-page', 'show/carer-list', 'show/journal-writing'].map(n => [`/img/${n}.webp`, true, true]), 'Four real phone screens with alt text');
       assert.equal(await page.locator('.calm-live, .calm-phone.jr').count(), 0, 'No screen is drawn in HTML any more');
       assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(4).fill('1'), 'and every picture shows');
       // Nothing on the page is marked as coming any more (founder, 28 Dec 2026).
@@ -269,7 +269,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.evaluate(() => document.querySelector('#journal').scrollIntoView({block: 'center', behavior: 'instant'}));
       await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-in'), null, {timeout: 3000});
       assert.deepEqual(await phoneInCard(page, 'journal'), {whole: true, inside: true}, 'The whole Journal phone stands in its card on a phone');
-      await page.waitForFunction(() => { const i = document.querySelector('#journal .calm-phone img'); return i.complete && i.naturalWidth > 0 && i.currentSrc.includes('/img/app/08-journal-'); }, null, {timeout: 5000});
+      await page.waitForFunction(() => { const i = document.querySelector('#journal .calm-phone img'); return i.complete && i.naturalWidth > 0 && i.currentSrc.includes('/img/show/journal-'); }, null, {timeout: 5000});
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
       // The opening hears it is back on screen a frame or two after the jump (its observer), then settles.
       await page.waitForFunction(() => !document.querySelector('.hero').classList.contains('is-rising'), null, {timeout: 3000});
@@ -334,7 +334,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.goto(base);
       await page.evaluate(() => document.fonts.ready);
       assert.equal(await page.locator('.closing').evaluate(c => c.classList.contains('is-lit')), false, 'The closing sky rests while it is far away');
-      assert.equal(await page.locator('.calm-more .service-limit').innerText(), 'PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.', 'The limit stands under the cards');
+      assert.equal(await page.locator('#safety .wont-fine li').first().innerText(), 'PharmaSNAP provides information, not medical advice. AI can make mistakes. Ask a pharmacist or doctor about a treatment decision.', 'The limit stands with what the app will not do');
       const lin = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
       const lum = ([r, g, bl]) => .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(bl);
       const link = (await page.locator('.t-sos a').first().evaluate(a => getComputedStyle(a).color)).match(/\d+/g).map(Number);
