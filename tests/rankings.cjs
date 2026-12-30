@@ -71,7 +71,7 @@ const server = http.createServer((req, res) => {
         const {says} = await shows(of(k, w));
         assert(says.startsWith(`${KINDS[k][0]}, `) && says.includes(of(k, w).rows[0].join(' ')) && says.endsWith(`You’re ${of(k, w).you}. ${of(k, w).after}.`), `It is said aloud too: ${says}`);
         if (motion === 'reduce') assert.equal(await page.evaluate(() => document.querySelector('.podiums').getAnimations({subtree: true}).length), 0, 'Reduce Motion: nothing moves');
-        const bad = await page.evaluate(() => { const out = [], fits = document.documentElement.clientWidth; for (const b of document.querySelectorAll('.kinds button')) { const r = b.getBoundingClientRect(); if (r.height < 44 || r.width < 44 || r.right > fits || b.scrollWidth > b.clientWidth + 1) out.push(b.textContent); } for (const s of document.querySelectorAll('.podium.is-on .step, .podium.is-on .podium-you')) if (s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1) out.push(s.textContent); return out; });
+        const bad = await page.evaluate(() => { const out = [], fits = document.documentElement.clientWidth; for (const b of document.querySelectorAll('.kinds button')) { const r = b.getBoundingClientRect(); if (r.height < 44 || r.width < 44 || r.right > fits || b.scrollWidth > b.clientWidth + 1) out.push(b.textContent); } for (const s of document.querySelectorAll('.podium.is-on .step, .podium.is-on .podium-you')) if (s.scrollWidth > s.clientWidth + 1 || s.scrollHeight > s.clientHeight + 1) out.push(s.textContent); const [name, line] = ['b', 'span'].map(q => document.querySelector(`.podium.is-on .podium-you > ${q}`).getBoundingClientRect()); if (Math.abs(name.bottom - line.bottom) > 4) out.push('two lines: ' + line.width); return out; });
         assert.deepEqual(bad, [], `Everything fits and is big enough to tap at ${width}: ${k}, ${w}`);
       }
       assert.deepEqual(errors, []); await ctx.close();
@@ -93,6 +93,13 @@ const server = http.createServer((req, res) => {
       await page.waitForTimeout(1500); assert.equal(await at(), was, 'Paused, it stands still'); assert(was.endsWith('0') && /You’re 19th of 38/.test(was), was);
       assert.deepEqual(errors, []); await ctx.close();
     };
+    /* On a laptop the whole stage is in sight when you come to it from the menu, with the bar that shows how far it is. */
+    const seen = async (width, height) => {
+      const {ctx, page} = await open(width, height, 'reduce');
+      await page.evaluate(() => document.querySelector('.journey a[href="#friends-and-boards"]').click()); await page.waitForTimeout(900);
+      const [top, foot] = await page.evaluate(() => ['.next-copy h4', '.podium.is-on .podium-you'].map((q, i) => document.querySelector('#friends-and-boards ' + q).getBoundingClientRect()[i ? 'bottom' : 'top']));
+      assert(top > 60 && foot <= height, `The stage fits a window of ${width} by ${height}: ${Math.round(top)} to ${Math.round(foot)}`); await ctx.close();
+    };
     const plain = async () => {
       const {ctx, page} = await open(1440, 900, 'no-preference', {javaScriptEnabled: false}).catch(e => ({e}));
       if (!page) return;
@@ -102,6 +109,7 @@ const server = http.createServer((req, res) => {
     await Promise.all([picks(1440, 900, 'no-preference', 'australia'), picks(390, 844, 'no-preference', 'world'), picks(375, 667, 'reduce', 'friends')]);
     await Promise.all([picks(320, 640, 'reduce', 'world'), picks(820, 1180, 'reduce', 'australia'), plays(1440, 900), plays(390, 844), plain()]);
     await Promise.all([climbs(1440, 900, 'steps', '4th', '3rd'), climbs(390, 844, 'running', '3rd', '2nd'), climbs(1440, 900, 'swimming', '2nd', '1st')]);
+    await Promise.all([seen(1440, 900), seen(1440, 800), seen(1280, 800)]);
   } finally { await browser.close(); server.close(); }
   console.log('The rankings: every activity, in all three places, the same on the stage and on the phone.');
 })().catch(error => { console.error(error); process.exit(1); });

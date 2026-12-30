@@ -123,7 +123,7 @@
 .kinds button[aria-pressed="true"] svg { stroke: var(--ink); }
 .kinds button:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 2px; }
 [data-kind="steps"] { --lit: #7BE8B4; --ink: #0F7A50; } [data-kind="running"] { --lit: #FFA98A; --ink: #C2410C; } [data-kind="cycling"] { --lit: #FFD166; --ink: #946200; } [data-kind="swimming"] { --lit: #86D5FF; --ink: #0B6BB5; } [data-kind="points"] { --lit: #E3C8FF; --ink: #6D3BC2; }
-.podium { --w: clamp(100px, min(31cqw, 18svh), 206px); grid-area: 2 / 1; display: grid; justify-items: center; align-content: end; visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s .3s; }
+.podium { --w: clamp(100px, min(31cqw, 16svh), 206px); grid-area: 2 / 1; display: grid; justify-items: center; align-content: end; visibility: hidden; opacity: 0; transition: opacity .3s ease, visibility 0s .3s; }
 .podium.is-on { visibility: visible; opacity: 1; transition: opacity .3s ease; }
 .places { position: relative; display: flex; align-items: flex-end; justify-content: center; width: 100%; clip-path: inset(-600px -200px 0); }
 .places::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: 0; width: calc(var(--w) * 3.3); aspect-ratio: 1; margin-left: calc(var(--w) * -1.65); border-radius: 50%; }
@@ -145,7 +145,7 @@
 .step em { font-size: clamp(12px, calc(var(--w) * .079), 16px); line-height: 1.12; font-style: normal; font-weight: 640; letter-spacing: -.02em; text-align: center; }
 .step small { font-size: clamp(13px, calc(var(--w) * .092), 18px); line-height: 1.15; font-weight: 660; letter-spacing: -.02em; white-space: nowrap; }
 .step i { font-style: normal; font-variant-numeric: tabular-nums; }
-.next .podium-you { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 7px; width: calc(var(--w) * 3); padding: 10px 16px 11px; margin: 0; border-radius: 4px 4px 18px 18px; background: #FFFFFF; color: #2A1560; font-size: clamp(13px, 4.6cqw, 17px); line-height: 1.2; font-weight: 560; letter-spacing: -.015em; white-space: nowrap; box-shadow: 0 26px 40px -22px #0B0420; }
+.next .podium-you { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 7px; width: calc(var(--w) * 3); padding: 10px 16px 11px; margin: 0; border-radius: 4px 4px 18px 18px; background: #FFFFFF; color: #2A1560; font-size: clamp(12.5px, 4.3cqw, 17px); line-height: 1.2; font-weight: 560; letter-spacing: -.015em; white-space: nowrap; box-shadow: 0 26px 40px -22px #0B0420; }
 .podium-you svg { flex: none; width: 1.4em; height: 1.4em; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .podium-you b { margin-right: 3px; color: var(--ink); font-weight: 680; }
 /* Swimming: each of them stands in the water. */
@@ -160,15 +160,15 @@
 .burst i { position: absolute; border-radius: 2px; opacity: 0; }
 
 @media (min-width: 700px) {
-  .next .next-card.next-card--stage { grid-template: "copy art" auto "podiums art" 1fr "more art" auto "foot foot" auto / minmax(0, 1fr) minmax(0, 322px); gap: 0 clamp(20px, 3vw, 48px); align-items: start; padding-top: clamp(28px, 3vw, 42px); padding-bottom: 20px; }
+  .next .next-card.next-card--stage { grid-template: "copy art" auto "podiums art" 1fr "more art" auto "foot foot" auto / minmax(0, 1fr) minmax(0, 322px); gap: 0 clamp(20px, 3vw, 48px); align-items: start; padding-top: clamp(22px, min(3vw, 3.6svh), 42px); padding-bottom: 20px; }
   .next-card--stage .next-copy { grid-area: copy; } .podiums { grid-area: podiums; } .next-card--stage .stage-more { grid-area: more; justify-content: center; margin-top: 20px; } .next .next-card.next-card--stage .next-art { grid-area: art; align-self: center; } .stage-foot { grid-area: foot; margin-top: 20px; }
-  .next-card--stage .next-copy h4 { font-size: clamp(30px, 3.5vw, 50px); line-height: 1.06; letter-spacing: -.035em; }
-  .podiums { margin-top: 22px; align-self: end; }
+  .next-card--stage .next-copy h4 { margin-top: 0; font-size: clamp(30px, min(3.5vw, 5.2svh), 50px); line-height: 1.06; letter-spacing: -.035em; }
+  .next-card--stage .show-steps { margin-top: clamp(12px, 1.9svh, 20px); } .podiums { margin-top: clamp(10px, 1.9svh, 22px); align-self: end; }
 }
 @media (max-width: 699px) {
   .next-card--stage .podiums { order: 3; margin-top: 14px; }
   .next .next-card--stage .stage-more { order: 4; justify-content: center; margin-top: 22px; } .next .next-card.next-card--stage .next-art { order: 5; margin: 20px 0 14px; } .stage-foot { order: 6; }
-  .next .podium-you { gap: 5px; padding-inline: 11px; }
+  .next .podium-you { gap: 5px 4px; padding-inline: 8px; }
   .next-card--stage .next-copy h4 { font-size: 30px; line-height: 1.08; }
   .next .next-card--stage { --glow-at: 42%; --clear: linear-gradient(#0000 27%, #000 30% 41%, #0000 44%); }
   .podium { --w: 32.6cqw; }
