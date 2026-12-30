@@ -11,6 +11,10 @@
    🚨 Without motion, paused or without JavaScript they simply sit and stand there. */
 .hero-app { --cell: clamp(156px, min(14.6vw, 24.4svh), 228px); }
 .hero-phone { z-index: 1; }
+/* The same phone, drawn sharp while you fly into it (dive.js). */
+.hero-dive { position: absolute; z-index: 1; display: none; pointer-events: none; }
+.has-dive .hero-dive { display: block; }
+.has-dive .hero-phone { visibility: hidden; }
 .mate {
   position: absolute; left: 50%; top: 0; z-index: 2; width: var(--cell); aspect-ratio: 100 / 97; margin: 0 0 0 calc(var(--cell) / -2); padding: 0;
   border: 0; background: none; color: inherit; font: inherit; visibility: hidden; pointer-events: none; -webkit-tap-highlight-color: transparent;

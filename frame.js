@@ -42,8 +42,7 @@
     const parts = [...document.querySelectorAll('main > :not(.hero)')];
     for (const part of parts) far.observe(part);
 
-    /* And put away what is far off screen (founder, 30 Dec 2026: "improve scrolling for hero
-       page at the start to make it smoother"). Measured: while you scrolled through the
+    /* And put away what is far off screen (founder, 30 Dec 2026). Measured: while you scrolled through the
        opening, two thirds of what the browser did in a frame was going over the rest of this
        long page again, screens away. A part that is far keeps its exact height and its place
        in the page, in Find and for screen readers; the browser only stops drawing it

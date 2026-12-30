@@ -14,7 +14,7 @@
 
   /* ── What an answer uses ──────────────────────────────────────────────── */
   {
-    const mix = $('.mix'), ways = $$('.mix-ways button'), parts = $$('.mix-in li'), ask = $('.mix-ask'), q = $('.mix-q'), says = $('.mix-says'), friend = $('.mix-pal'), lines = $$('.mix-wires path');
+    const mix = document.querySelector('.mix'), $ = s => mix.querySelector(s), $$ = s => [...mix.querySelectorAll(s)], ways = $$('.mix-ways button'), parts = $$('.mix-in li'), ask = $('.mix-ask'), q = $('.mix-q'), says = $('.mix-says'), friend = $('.mix-pal'), lines = $$('.mix-wires path');
     const dots = parts.map((_, i) => { const d = document.createElement('i'); d.className = 'mix-dot'; d.setAttribute('aria-hidden', 'true'); d.style.setProperty('--i', i % 3); mix.append(d); return d; });
     const wire = () => {
       const o = mix.getBoundingClientRect(), m = friend.getBoundingClientRect(), to = [m.left + m.width / 2 - o.left, m.top + m.height * .5 - o.top];
@@ -54,7 +54,7 @@
   }
 
   /* ── The devices ──────────────────────────────────────────────────────── */
-  const sync = $('.sync'), devices = $$('.sync-device'), tiles = $$('.sync-reads li'), says = $('.sync-says'), wires = $('.sync-wires'), bigs = $$('.sync-big img'), phone = $('.sync-phone');
+  const sync = $('.sync'), devices = $$('.sync-device'), tiles = $$('.sync-reads li'), says = $('.sync-says'), wires = $('.sync-wires'), bigs = $$('.sync-big img'), phone = $('.sync .calm-phone');
   let runs = 0;
   /* Numbers count up to what the page already says. */
   const count = b => {

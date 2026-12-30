@@ -7,8 +7,7 @@
    its bottom and looks about; a while later, or when you tap it, it goes again. The others
    watch it, look at your pointer, kick their feet, wave and laugh. All of it is one clock:
    every companion is a small story (a generator) that is given the time that has passed.
-   Smooth (founder, 30 Dec 2026: "make the characters animation on there smooth and doesn't
-   look lagged"): they were played from few drawings, so a wave changed nine times a second
+   Smooth (founder, 30 Dec 2026): they were played from few drawings, so a wave changed nine times a second
    and a turning head jumped nine degrees at a time, at any frame rate. Now every movement is
    a clip with the drawings in between (img/cast, cast.json says where each one lies), drawn
    on a small canvas of its own; the page itself only moves that canvas.
@@ -77,8 +76,9 @@
   const places = () => {
     const wide = Math.min(ph + C * 1.12, half - C * .3);
     pep.x = spot; bis.x = small ? -Math.min(ph + C * .36, half - C * .27) : -wide - C * .12; spark.x = Math.min(ph + C * 1.42, half - C * .26);
+    /* (On a small screen Frost looks out from behind the phone's top, but never up over the buttons.) */
     bis.d = .3; spark.d = -.5; frost.d = -1;
-    frost.at0 = small ? -ph + C * .02 : -ph - C * .06; frost.x = frost.at0; frost.up = small ? 1.15 : 0; frost.r = small ? -16 : -9; frost.z = 0;
+    frost.at0 = small ? -ph + C * .02 : -ph - C * .06; frost.x = frost.at0; frost.up = small ? Math.max(.3, Math.min(1.15, (floor + 14) / C - .81)) : 0; frost.r = small ? -16 : -9; frost.z = 0;
   };
   const still = () => {
     places();

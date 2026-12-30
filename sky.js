@@ -1,5 +1,4 @@
-/* THE SKY OF THE OPENING, DRAWN IN ONE GO (founder, 30 Dec 2026: "improve scrolling for hero
-   page at the start to make it smoother").
+/* THE SKY OF THE OPENING, DRAWN IN ONE GO (founder, 30 Dec 2026).
    Measured before this file: the sky, three banks of cloud and the marble arch were five
    pictures the size of the screen or more, and every frame of the scroll made them larger, so
    the browser drew all of them again at the new size, piece by piece (about 1,100 pieces a

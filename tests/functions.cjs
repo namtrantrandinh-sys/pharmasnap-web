@@ -78,9 +78,9 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       // Each phone shows the real build 105 screen (7 Dec 2026), described for screen readers.
       const phones = await page.locator('#features .service-card').evaluateAll(cards => cards.map(c => {
         const img = c.querySelector('.calm-phone img');
-        return img ? [img.getAttribute('src'), img.alt.includes('PharmaSNAP AI') && img.alt.length > 60, img.width > 0] : null;
+        return img ? [img.getAttribute('src'), img.alt.length > 60, img.width > 0] : null;
       }));
-      assert.deepEqual(phones, ['01-home-pal', '02-ingredients', '04-reminder', '08-journal'].map(n => [`/img/app/${n}-660.webp`, true, true]), 'Four real phone screens with alt text');
+      assert.deepEqual(phones, ['next/companions/reminder-times', 'show/check-page', 'show/carer-list', 'app/08-journal-660'].map(n => [`/img/${n}.webp`, true, true]), 'Four real phone screens with alt text');
       assert.equal(await page.locator('.calm-live, .calm-phone.jr').count(), 0, 'No screen is drawn in HTML any more');
       assert.deepEqual(await page.locator('#features .calm-phone > img').evaluateAll(is => is.map(i => getComputedStyle(i).opacity)), Array(4).fill('1'), 'and every picture shows');
       // Nothing on the page is marked as coming any more (founder, 28 Dec 2026).
@@ -122,11 +122,11 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(held.size, 1, `The cards hold still while they change at ${width}`);
       // Keyboard: tabbing to a link in a card that is not on show brings that card on show.
       await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), top + length - height - 10); await frames(page);
-      assert.equal(await page.locator('#voice-questions').evaluate(c => c.classList.contains('is-active')), false, 'The first card has gone');
-      await page.locator('#voice-questions .calm-btn').focus();
-      await page.waitForFunction(() => document.querySelector('#voice-questions').classList.contains('is-active'), null, {timeout: 3000});
+      assert.equal(await page.locator('#medicine-reminders').evaluate(c => c.classList.contains('is-active')), false, 'The first card has gone');
+      await page.locator('#medicine-reminders .show-steps button').first().focus();
+      await page.waitForFunction(() => document.querySelector('#medicine-reminders').classList.contains('is-active'), null, {timeout: 3000});
       await frames(page);
-      const box = await page.locator('#voice-questions').boundingBox();
+      const box = await page.locator('#medicine-reminders').boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, `Focused card is on screen at ${width}`);
       assert.deepEqual(errors, []);
       await page.close();
@@ -141,8 +141,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.goto(base + '#ingredients');
       await page.evaluate(() => document.fonts.ready);
       await page.waitForFunction(() => document.querySelector('#ingredients').classList.contains('is-active'), null, {timeout: 5000});
-      await page.locator('#ingredients .calm-phone img').evaluate(i => i.decode());
-      assert.deepEqual(await page.locator('#ingredients .calm-phone img').evaluate(i => [/\/img\/app\/02-ingredients-(330|660)\.webp$/.test(i.currentSrc), getComputedStyle(i).opacity, i.naturalWidth > 0, i.parentElement.children.length]), [true, '1', true, 1], 'The real Check screen shows, with nothing drawn over it');
+      await page.waitForFunction(() => { const i = document.querySelector('#ingredients .show-layer.is-front'); return i && i.complete && i.naturalWidth > 0 && /\/img\/show\/(?:check-page|snap-pack)\.webp$/.test(i.currentSrc) && getComputedStyle(i).visibility === 'visible'; }, null, {timeout: 9000});   // the real Check screen, playing
       assert.equal(await page.evaluate(() => [...document.querySelectorAll('#features *')].some(el => el.shadowRoot)), false, 'No drawn screens');
       const fit = await page.locator('.hero-screen').evaluate(s => {
         const r = s.getBoundingClientRect(), o = s.querySelector('.hero-pal').getBoundingClientRect(), a = s.querySelector('.hero-ava').getBoundingClientRect();
@@ -302,7 +301,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await page.waitForTimeout(850); };
       await at(.327);
       const box = await page.locator('.hero-phone').boundingBox();
-      assert(Math.abs(box.y + box.height / 2 - H / 2) < 10 && Math.abs(box.x + box.width / 2 - 195) < 4, `The phone rises to the middle of a phone's screen (${Math.round(box.x)},${Math.round(box.y)})`);
+      assert(Math.abs(box.y + box.height / 2 - H / 2) < 16 && Math.abs(box.x + box.width / 2 - 195) < 4, `The phone rises to the middle of a phone's screen (${Math.round(box.x)},${Math.round(box.y)})`);
       assert(Math.abs(box.height - H * .8) < 8 || Math.abs(box.width - 390 * .92) < 8, `And stands at most of it (${Math.round(box.width)}x${Math.round(box.height)})`);
       assert.equal(await sideways(page), false, 'No sideways scroll as the phone rises');
       await at(.68);

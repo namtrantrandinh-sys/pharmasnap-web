@@ -1,8 +1,8 @@
 /* ══ GOALS, FRIENDS AND MORE ═══════════════════════════════════════════════════
    Founder, 28 Dec 2026: "update online website add in all the new features".
 
-   Between the features and "What you can photograph". Both of those meet on the
-   lavender #8587D9, so this part starts and ends on it: no seam.
+   Between the asking and the companions, which are both white: it starts and ends on white
+   (30 Dec 2026; it stood under the features before), lavender in between.
 
    🚨 PICTURES ARE THE APP'S OWN (img/next): crops of real screens, nothing drawn
       in or painted out.
@@ -14,7 +14,7 @@
       #4B4163, as on the rest of the lower page.
    🚨 MOTION is at the end, under prefers-reduced-motion: no-preference. */
 
-.next { position: relative; isolation: isolate; overflow: clip; background: #8587D9; color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
+.next { position: relative; isolation: isolate; overflow: clip; background: linear-gradient(180deg, #FFFFFF 0px, #DAD5F6 170px, #A9A8E6 340px, #8587D9 560px, #8587D9 calc(100% - 420px), #C9C4F0 calc(100% - 170px), #FFFFFF 100%); color: #22183A; font-family: var(--a-font); letter-spacing: -.012em; }
 .next h2, .next h3, .next p { margin: 0; }
 
 /* ── The titles of its parts ───────────────────────────────────────────────── */
@@ -94,15 +94,6 @@
 }
 .next .calm-phone img { border-radius: 38px 38px 0 0; }
 .next .calm-phone::after { top: 16px; width: 88px; height: 26px; }
-/* A piece of a screen, on its own. */
-.next-glimpse { width: min(100%, 330px); margin-bottom: var(--pad); padding: 7px; border-radius: 30px; background: linear-gradient(160deg, #FFFFFF 10%, #E7E9FA 90%); box-shadow: 0 0 0 1px #D4D7F3, 0 26px 44px -30px #23268A8C; }
-.next-card--half .next-glimpse { width: min(100%, 440px); }
-/* The points on their way, and under them what they brought. */
-.next-glimpse + .next-glimpse { margin-top: 0; }
-#unlock-new-things .next-art { grid-template-rows: auto 1fr; min-height: 456px; }
-#unlock-new-things .next-glimpse:first-child { margin-bottom: 14px; }
-@media (min-width: 900px) { #unlock-new-things .next-art { min-height: 400px; } #unlock-new-things .next-glimpse { width: min(100%, 286px); } }
-.next-glimpse img { display: block; width: 100%; height: auto; border-radius: 23px; }
 
 @media (min-width: 900px) {
   .next-card--wide { grid-column: span 8; }
@@ -122,22 +113,16 @@
   .next-card--half:last-child:nth-child(4) { grid-column: span 12; }
 }
 @media (max-width: 1099px) { .next-step .next-art { grid-auto-flow: row; }
-  /* One above the other, the second screen lies over the cut foot of the first. */
-  .next-step .calm-phone + .next-glimpse { z-index: 1; margin-top: -25px; } }
-@media (min-width: 600px) and (max-width: 899px) { .next-card { grid-column: span 6; } .next-card--wide, .next-step { grid-column: span 12; } .next-step .next-art { grid-auto-flow: column; } .next-step .calm-phone + .next-glimpse { margin-top: 0; } }
+}
+@media (min-width: 600px) and (max-width: 899px) { .next-card { grid-column: span 6; } .next-card--wide, .next-step { grid-column: span 12; } .next-step .next-art { grid-auto-flow: column; } }
 /* Levels: two pieces of a screen, one above the other, beside the words. */
 @media (min-width: 700px) {
   .next .next-card.next-step--full.next-card--turn { grid-column: 1 / -1; grid-template: 1fr / minmax(0, 306px) minmax(0, 1fr); gap: clamp(28px, 5vw, 76px); align-items: center; padding: clamp(28px, 3vw, 44px) clamp(28px, 4vw, 60px); }
   .next .next-card--turn.next-step--full .next-copy { padding: 0; }
-  #unlock-new-things.next-step--full .next-art { grid-auto-flow: row; grid-template-rows: auto auto; min-height: 0; }
-  #unlock-new-things.next-step--full .next-glimpse { width: 100%; }
-  #unlock-new-things.next-step--full .next-glimpse:last-child { margin-bottom: 0; }
 }
 @media (min-width: 900px) {
   .next .next-card.next-step--full { padding: clamp(28px, 3vw, 44px) clamp(28px, 4vw, 60px); }
   .next .next-step--full .next-copy { padding: 0; }
-  .next-step--full .next-glimpse { margin-bottom: 0; }
-  .next-step--full .next-glimpse + .next-glimpse { margin-top: 0; }
 }
 @media (min-width: 1100px) { .next .next-card.next-step--full.next-card--turn { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); } }
 @media (max-width: 599px) { .next-grid { display: flex; flex-direction: column; gap: 16px; } .next-card { border-radius: 26px; } }
@@ -149,3 +134,8 @@
   .next.is-moving .next-card { transition: opacity .7s ease, translate .9s cubic-bezier(.22, 1, .36, 1); }
   .next.is-moving .next-card:not(.is-in) { opacity: .35; translate: 0 26px; }
 }
+
+/* The phone of the first goal, cut by the foot of its card, just under the points. */
+.next .next-card.next-card--show .next-art.next-art--cut { --cut: min(370px, 27vw); align-self: end; align-items: start; overflow: hidden; height: calc(var(--cut) * 1.53 + 24px); margin: 0 -24px calc(-1 * clamp(28px, 3vw, 44px)); padding: 24px 24px 0; }
+.next .next-art--cut .calm-phone.show { --pw: var(--cut); border-radius: calc(var(--cut) * .165); }
+@media (max-width: 899px) { .next .next-card.next-card--show .next-art.next-art--cut { --cut: min(272px, 74vw); margin: 8px -16px 14px; -webkit-mask-image: linear-gradient(#000 95%, #0000); mask-image: linear-gradient(#000 95%, #0000); } }

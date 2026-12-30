@@ -115,7 +115,7 @@
   calm.addEventListener('change', () => { if (calm.matches) for (const h of $$('.pal-host')) { h.eyes = null; h.style.removeProperty('--mx'); h.style.removeProperty('--my'); h.classList.remove('is-blink', 'is-happy'); } wake(); });
 
   /* ── The one you pick, everywhere it stands ───────────────────────────── */
-  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), helper = $('.mix-pal'), talker = $('.whole-pal'), carded = $('.card-pal'), cardFace = $('.card-ava img');
+  const heroPal = $('.hero-pal'), stage = $('.pals-stage'), asleep = $('.night-pal'), helper = $('.mix-pal'), talker = $('.whole-pal');
   const home = $('.hero-screen > img'), homes = home && {src: home.getAttribute('src'), srcset: home.srcset, alt: home.alt};
   const nearNow = new Set();
   const near = new IntersectionObserver(list => {
@@ -140,8 +140,7 @@
       hero.style.setProperty('--glow', '#' + all.get(key).glow);
       document.dispatchEvent(new Event('pharmasnap:pal'));
     }
-    for (const h of [asleep, helper, talker, carded]) if (h && nearNow.has(h)) change(h, key);
-    if (cardFace) load(`${P}${key}-s.webp`).then(() => { if (now === key) cardFace.src = `${P}${key}-s.webp`; });
+    for (const h of [asleep, helper, talker]) if (h && nearNow.has(h)) change(h, key);
   };
 
   /* ── 1. The opening ───────────────────────────────────────────────────── */
@@ -154,15 +153,15 @@
       heroPal.classList.remove('is-hop'); void heroPal.offsetWidth; flash(heroPal, 'is-hop', 760);
     });
     /* The dive needs the big picture: fetched a moment after the page. */
-    addEventListener('load', () => setTimeout(() => { $('img', heroPal).sizes = '960px'; }, 1900), {once: true});
+    addEventListener('load', () => setTimeout(() => { if (!window.pharmaDive || !window.pharmaDive.on) $('img', heroPal).sizes = '960px'; }, 1900), {once: true}); // (dive.js brings a larger one)
   }
 
   /* ── 2. The white stage ───────────────────────────────────────────────── */
   const pal = $('.pal', stage), turned = $('.pals-turned', stage), worn = $('.pal-worn', stage), said = $('.pals-card');
   near.observe(stage); eye.observe(stage);
   if (asleep) near.observe(asleep);
-  for (const h of [helper, talker, carded]) if (h) { near.observe(h); eye.observe(h); }
-  const LEVEL = ['Earn it with goals', 'Rare. Earn it with goals', 'Legendary. Earn it with goals', 'Super rare. Earn it with goals'];
+  for (const h of [helper, talker]) if (h) { near.observe(h); eye.observe(h); }
+  const LEVEL = ['Earn it with goals', 'Very rare. Earn it with goals', 'Ultra rare. Earn it with goals', 'Legendary. Earn it with goals'];
   function card(key) {
     const p = all.get(key), dark = p.secret;
     $('.pals-name', said).textContent = dark ? 'Who is this?' : p.name; $('.pals-line', said).textContent = dark ? 'A hint: ' + p.line[0].toLowerCase() + p.line.slice(1) : p.line;

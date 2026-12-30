@@ -47,7 +47,7 @@
 .mix-dot { display: none; }
 .health .health-why { margin: clamp(40px, 7vh, 72px) 0 0; color: #1B1233; font-size: clamp(27px, 3vw, 40px); line-height: 1.1; font-weight: 560; letter-spacing: -.04em; text-align: center; text-wrap: balance; }
 .health-why + .health-facts { margin-top: clamp(18px, 3vh, 30px); }
-.part-head--sync { margin-top: clamp(64px, 12vh, 128px); }
+.part-head--sync { margin-top: clamp(30px, 5vh, 56px); }
 .part-head h3 { margin: 0 auto 14px; color: #1B1233; font-size: clamp(31px, 4.2vw, 56px); line-height: 1.05; font-weight: 560; letter-spacing: -.045em; text-wrap: balance; }
 @media (max-width: 899px) {
   .mix { grid-template-columns: minmax(0, 1fr); gap: 16px; }

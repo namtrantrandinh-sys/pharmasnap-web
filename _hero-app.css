@@ -87,6 +87,26 @@
 .hero.hero--app .hero-answer::after { background: linear-gradient(90deg, #FFC08A, #FF8A5C); }
 .hero.hero--app .lede { margin-left: auto; margin-right: auto; letter-spacing: -.01em; text-wrap: balance; }
 .hero.hero--app .ctas { justify-content: center; gap: 14px 16px; }
+/* What else it does: six small glass pictures; the lit one says its line below (hero-app.js). */
+.hero-does { --size: clamp(38px, 5.4svh, 50px); position: relative; width: fit-content; max-width: 100%; margin: 0 auto clamp(14px, 2.4svh, 26px); padding-bottom: 30px; }
+.hero-does ul { display: flex; justify-content: center; gap: clamp(2px, 1vw, 16px); margin: 0; padding: 0; list-style: none; }
+.hero-does a { display: grid; justify-items: center; gap: 6px; min-width: 58px; color: #FFFFFF; font-size: 13px; line-height: 1.2; font-weight: 580; letter-spacing: -.01em; text-decoration: none; white-space: nowrap; }
+.hero-does svg { position: relative; z-index: 1; box-sizing: border-box; width: var(--size); height: var(--size); padding: calc(var(--size) * .24); border-radius: 50%; background: #FFFFFF24; box-shadow: inset 0 0 0 1px #FFFFFF47, inset 0 1px 0 #FFFFFF80; fill: none; stroke: #FFFFFF; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hero-does a::before { content: ""; grid-area: 1 / 1; width: var(--size); height: var(--size); border-radius: 50%; background: linear-gradient(150deg, #FFA35C, #E0560A 60%, #B83A8C); box-shadow: 0 10px 24px -8px #FF7A1AB3; opacity: 0; }
+.hero-does svg { grid-area: 1 / 1; }
+.hero-does small { position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: max-content; max-width: calc(100vw - 32px); color: #FFFFFF; font-size: 15px; line-height: 20px; font-weight: 500; letter-spacing: -.01em; opacity: 0; pointer-events: none; }
+.hero-does .is-on::before, .hero-does .is-on small { opacity: 1; }
+.hero-does a:focus-visible { outline: 3px solid #FFFFFF; outline-offset: 4px; border-radius: 16px; }
+@media (max-width: 734px) {
+  /* Six in one row, as wide as the words and a little more: never wider than the screen. */
+  .hero-does { width: auto; max-width: 420px; margin-inline: max(-8px, 50% - 210px); }
+  .hero-does ul { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; }
+  .hero-does a { min-width: 0; font-size: 11.5px; letter-spacing: -.02em; } .hero-does small { font-size: 14.5px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-does a::before, .hero-does svg, .hero-does small { transition: opacity .45s ease, scale .5s cubic-bezier(.2, 1.3, .4, 1); }
+  .hero-does .is-on svg, .hero-does .is-on::before { scale: 1.1; }
+}
 .hero.hero--app .hero-copy { text-shadow: 0 1px 22px #14073366; }
 .hero.hero--app .store-badge { text-shadow: none; }
 
@@ -277,9 +297,19 @@
   .hero.hero--app .hero-headline { font-size: min(1em, 9.6vw, 62px); }
   .hero.hero--app .hero-answer { font-size: min(.55em, 5.3vw, 35px); }
   .hero.hero--app .hero-copy { padding: 0 clamp(26px, 8.6vw, 40px); }
-  /* The badge is 52px here; the film button matches it. */
-  .hero.hero--app .hero-play { height: 52px; }
+  /* The badge and the film button share one line, so that enough of the phone shows under them
+     to fly into on the screen a browser leaves on a phone (390 by 664). */
+  .hero.hero--app .ctas { flex-wrap: nowrap; justify-content: center; gap: 8px; margin-inline: -8px; }
+  .hero.hero--app .store-badge img { height: 44px; }
+  .hero.hero--app .hero-play { height: 44px; gap: 8px; padding: 0 14px 0 6px; }
+  .hero.hero--app .hero-play-disc { width: 32px; height: 32px; } .hero.hero--app .hero-play-disc svg { width: 14px; height: 14px; }
+  .hero.hero--app .hero-play-time { display: none; }
 }
+
+@media (max-width: 374px) {
+  .hero.hero--app .ctas { gap: 6px; } .hero.hero--app .hero-play { gap: 7px; padding-right: 12px; } .hero.hero--app .hero-play-label { font-size: 13.5px; } .hero.hero--app .hero-play-disc { width: 30px; height: 30px; }
+}
+@media (max-width: 345px) { .hero.hero--app .store-badge img, .hero.hero--app .hero-play { height: 40px; } .hero.hero--app .hero-play-disc { width: 27px; height: 27px; } }
 
 /* ══ MOTION (optional; everything above is the finished page) ══════════════ */
 @media (prefers-reduced-motion: no-preference) {

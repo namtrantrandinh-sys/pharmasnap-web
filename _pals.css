@@ -37,19 +37,13 @@
 .hero-pal { position: absolute; left: calc(131 / 402 * 100%); top: calc(203 / 874 * 100%); width: calc(140 / 402 * 100%); aspect-ratio: 1; margin: 0; padding: 0; border: 0; background: none; pointer-events: none; z-index: 1; -webkit-tap-highlight-color: transparent; }
 .hero--app:not(.hero--orb) .hero-pal ~ .hero-orb, .hero--orb .hero-pal, .hero--orb .hero-ava { display: none; }
 .hero-ava { position: absolute; left: calc(342 / 402 * 100%); top: calc(78.2 / 874 * 100%); width: calc(43.8 / 402 * 100%); aspect-ratio: 1; border-radius: 50%; overflow: clip; background: radial-gradient(circle at 34% 30%, #FFFFFFB3, color-mix(in srgb, var(--glow, #85C8F2) 34%, #E9E4FF) 78%); box-shadow: 0 0 0 calc(var(--hw) * .005) #FFFFFFD9, 0 calc(var(--hw) * .012) calc(var(--hw) * .03) #5A3FA640; }
-.hero-screen .hero-ava img { position: absolute; left: -8%; top: -9%; width: 116%; height: 116%; }
+.hero-screen .hero-ava img { position: absolute; left: -8%; top: -9%; width: 116%; max-width: none; height: 116%; }
 /* It stands there and looks at you (since 29 Dec 2026 the running is outside the phone,
    _cast.css); a tap makes it hop. Only the body can be tapped. */
 .hero-pal .pal::after { content: ""; position: absolute; inset: 16% 27% 25%; border-radius: 30%; pointer-events: auto; cursor: pointer; }
 .hero-screen .pal > img { width: 100%; height: 100%; }
 .hero-pal:focus-visible { outline: none; }
 .hero-pal:focus-visible .pal::after { outline: 3px solid #5B2BC4; outline-offset: 2px; }
-/* The same Home screen on the card about talking: your companion stands on it there too. */
-.card-pal { position: absolute; left: calc(2.4% + 131 / 402 * 95.2%); top: calc(1.2% + 203 / 874 * 97.6%); width: calc(140 / 402 * 95.2%); aspect-ratio: 1; }
-.card-ava { position: absolute; left: calc(2.4% + 342 / 402 * 95.2%); top: calc(1.2% + 78.2 / 874 * 97.6%); width: calc(43.8 / 402 * 95.2%); aspect-ratio: 1; border-radius: 50%; overflow: clip; background: radial-gradient(circle at 34% 30%, #FFFFFFB3, #E9E4FF 78%); box-shadow: 0 0 0 1.5px #FFFFFFD9, 0 3px 8px #5A3FA640; }
-.calm-phone :is(.card-pal, .card-ava) img { border-radius: 0; background: none; }
-.calm-phone .card-pal img { height: 100%; }
-.calm-phone .card-ava img { position: absolute; left: -8%; top: -9%; width: 116%; height: 116%; }
 .hero-tip { position: absolute; left: 50%; top: calc(100% + 4px); translate: -50% 0; margin: 0; white-space: nowrap; }
 .hero-flash { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 50%, #FFFFFF 0%, color-mix(in srgb, var(--glow, #85C8F2) 45%, #FFFFFF) 34%, color-mix(in srgb, var(--glow, #85C8F2) 62%, #FFFFFF) 72%, color-mix(in srgb, var(--glow, #85C8F2) 76%, #FFFFFF) 100%); }
 

@@ -65,7 +65,7 @@ const server=http.createServer((req,res)=>{
     page.on('pageerror',error=>errors.push(error.message));
     for(const size of [{width:1440,height:1000},{width:820,height:1000},{width:390,height:844},{width:320,height:750}]) {
       await page.setViewportSize(size);await page.goto(base);await page.locator('.hero-screen > img').evaluate(img=>img.decode());
-      assert.equal(await page.locator('.lede').textContent(),'Ask about any health concern, snap your medicines, sync your watch and keep a private journal. In your language.');
+      assert.equal(await page.locator('.lede').textContent(),'Snap a photo, or ask about any health concern, in your language.');
       const title=await page.evaluate(()=>['.hero-headline','.hero-answer'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left,r.right]}));assert(title.every(([l,r])=>l>=0&&r<=size.width),`Both title lines fit at ${size.width}: ${title}`);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
       assert.equal(await page.locator('.hero-screen > img').getAttribute('src'),'/img/app/01-home-pal-660.webp');
@@ -73,15 +73,15 @@ const server=http.createServer((req,res)=>{
       assert((await page.locator('#ingredients').textContent()).includes('do not prove absence or allergy suitability'));
       assert((await page.locator('#ingredients').textContent()).includes('If you have a severe allergy or are at risk of anaphylaxis, speak with your pharmacist or doctor before using the product.'));
       assert((await page.locator('#health-details').textContent()).includes('can use the medicines, allergies and conditions you saved'));
-      assert((await page.locator('#health').textContent()).includes('not a complete check of every interaction'));
-      assert((await page.locator('#health').textContent()).includes('with your permission'));
+      assert((await page.locator('#everything').textContent()).includes('not a complete check of every interaction'));
+      assert((await page.locator('#everything').textContent()).includes('with your permission'));
       assert((await page.locator('#medicine-reminders').textContent()).includes('your own directions'));
       assert.equal(await page.locator('#pharmacy-search').count(),0,'Old Google pharmacy search is removed');
       assert((await page.locator('#pharmacies').textContent()).includes('Across Australia'));
       // Stock and prices: one plain line by the map, never a card, a heading or the page's description.
       const line=await page.locator('#pharmacies #nearby-products').textContent();
       assert(line.includes('some pharmacies’ online stock and prices')&&line.includes('Many are not covered')&&line.includes('stock is not guaranteed'),line);
-      assert.equal((await page.locator('main').innerText()).match(/\bprices?\b/gi).length,1,'Prices are mentioned once');
+      assert.equal((await page.locator('main').textContent()).match(/\bprices?\b/gi).length,1,'Prices are mentioned once');
       assert.deepEqual(await page.evaluate(()=>[...document.querySelectorAll('h1,h2,h3,title,meta[content]')].map(e=>e.content||e.textContent).filter(t=>/price|compare|stock/i.test(t))),[],'No heading or description leads with them');
       assert.equal(await page.locator('.pfs-preview').count(),0,'The design previews have their own page');
       // App Store: every store link is the one listing, and the hero badge shows.

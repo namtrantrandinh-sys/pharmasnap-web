@@ -39,8 +39,7 @@
 //    first bit of scrolling to the last, its place another, and both follow
 //    the scroll with a little give, so the steps of a mouse wheel become a glide. The sky
 //    has no pictures left to unpack on the way.
-// Lighter frames (founder, 30 Dec 2026: "improve scrolling for hero page at the start to make
-//    it smoother"). The sky is drawn by the graphics card (sky.js; the pictures stay for
+// Lighter frames (founder, 30 Dec 2026). The sky is drawn by the graphics card (sky.js; the pictures stay for
 //    browsers without it), and nothing here is a custom property any more: a value goes
 //    straight to the one element that shows it, as a move, a size or an opacity.
 (() => {
@@ -117,6 +116,7 @@
     // and never wider than 92% of it.
     const s = Math.max(1.02, Math.min(H * .8 / h, innerWidth * .92 / phone.offsetWidth));
     way.ease = clamp((Math.log(s) / way.far - SEEN ** 3) / (SEEN - SEEN ** 3), .02, .2);
+    if (window.pharmaDive) window.pharmaDive.measure();
   }
 
   function setStage() {
@@ -176,14 +176,16 @@
       put(veil, 'translate', `0 ${(66.67 - smooth(seg(p, .85, .995)) * 100).toFixed(3)}%`);
       // The phone: its size is one curve all the way; it comes up until its own middle is in
       // the middle of the screen, and on until the companion on it is.
-      const size = Math.exp(way.far * (way.ease * t + (1 - way.ease) * t ** 3)), clear = 1 - smooth(seg(t, .56, .76));
+      const size = Math.exp(way.far * (way.ease * t + (1 - way.ease) * t ** 3)), clear = 1 - smooth(seg(t, .53, .72)), drop = smooth(seg(t, 0, .4)) * (way.mid - (1 - smooth(seg(t, .34, .76))) * size * way.drop);
       put(phone, 'scale', f4(size));
-      put(phone, 'translate', `0 ${(smooth(seg(t, 0, .4)) * (way.mid - (1 - smooth(seg(t, .34, .76))) * size * way.drop)).toFixed(2)}px`);
+      put(phone, 'translate', `0 ${drop.toFixed(2)}px`);
       light(phone, 1 - smooth(seg(t, .92, 1)));
       for (const el of shown) light(el, clear);
       if (orb === orange && orange) { const b = p > .02 ? seg(t, .8, .9) : 0; for (const i of orange.children) { put(i, 'scale', b ? `1 ${(1 - .9 * Math.min(1, 2 * b)).toFixed(3)}` : ''); put(i, 'opacity', b > .5 ? f4(2 - 2 * b) : ''); } }
       if (flash) put(flash, 'opacity', f4(smooth(seg(p, .72, .85)) * (1 - smooth(seg(p, .87, .97)))));
       if (pal) pal.classList.toggle('is-asleep', t > .82);
+      // While you fly in, the same phone is drawn anew at every size (dive.js).
+      if (window.pharmaDive) window.pharmaDive.show(p > .02 && t < 1 ? {size, y: drop, clear, light: 1 - smooth(seg(t, .92, 1)), glow: 1 - smooth(seg(p, .3, .42))} : null);
       if (hero.classList.contains('is-rising') !== p > .02) { hero.classList.toggle('is-rising', p > .02); document.dispatchEvent(new CustomEvent('pharmasnap:rise', {detail: p > .02})); }
       hero.classList.toggle('is-dived', t >= 1);
       hero.classList.toggle('is-faded', p > .17);
@@ -231,4 +233,21 @@
   });
 
   setStage();
+
+  /* What else it does: one of the six pictures is lit at a time, and says its line. It waits while
+     you point at one, while you fly in, and while the page is away or its movement is paused. */
+  const does = [...hero.querySelectorAll('.hero-does a')];
+  if (does.length) {
+    let at = 0, held = false, mine = false, seen = true;
+    const lit = i => { at = i; does.forEach((a, n) => a.classList.toggle('is-on', n === i)); };
+    does.forEach((a, i) => {
+      a.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { mine = true; lit(i); } });
+      a.addEventListener('pointerleave', () => { mine = false; });
+      a.addEventListener('focus', () => { mine = true; lit(i); }); a.addEventListener('blur', () => { mine = false; });
+    });
+    document.addEventListener('pharmasnap:hold', e => { held = e.detail; });
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(does[0]);
+    setInterval(() => { if (seen && !held && !mine && !document.hidden && !reduce.matches && !hero.classList.contains('is-rising')) lit((at + 1) % does.length); }, 2600);
+    lit(0);
+  }
 })();

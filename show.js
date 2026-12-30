@@ -2,9 +2,8 @@
    Each phone tells one short story with the app's REAL screens (img/show): a finger taps a
    button, the next page comes in, a page scrolls. Visitors take over by tapping the phone
    or a step beside it; then it waits for them, and a ring shows the button to tap next.
-   One phone at a time, the one being looked at; where three stand side by side (_whole.css)
-   they take turns, and the one you point at goes first. None while the page is out of sight
-   or its movement is paused (hold.js). Under Reduce Motion nothing plays by itself and a step
+   One phone at a time, the one being looked at. None while the page is out of sight or its
+   movement is paused (hold.js). Under Reduce Motion nothing plays by itself and a step
    simply shows its screen.
    NO CLAIMS LIVE HERE: every word is in index.html. Without this file each card has its
    first screen as a still picture and its steps as a plain list. */
@@ -26,29 +25,32 @@
   const look = y => ({do: 'look', y});
   const rest = ms => ({do: 'rest', ms});
   const SHOWS = {
-    /* The three near the top (img/show/keep-, sync-, wins-): short, because they take turns. */
-    keep: {of: 'journal', first: 'entry', steps: [     // (the photo and the cover land beside the phone: _six.css)
-      [look(0), rest(1100), tap(201, 421, 364, 62), rest(2300)],
-      [scroll('entry-down', 100, 118, 116), tap(201, 501, 364, 52), rest(2300)],
-      [swap('foot'), rest(1000), tap(201, 562, 364, 58), swap('saved'), rest(2200)],
+    talk: {first: 'done', steps: [                    // the real answer, coming up as it does in the app
+      [swap('ask'), rest(1900)],
+      [swap('one'), rest(1100), swap('two'), rest(1500), swap('done'), rest(3600)],
     ]},
-    sync: {first: 'home', steps: [
-      [rest(1500), tap(272, 797, 50, 50), push('health'), rest(2600)],
-      [tap(42, 797, 50, 50), swap('home'), rest(2600)],
+    snap: {first: 'pack', steps: [[rest(1500), tap(201, 773, 84, 84), rest(2600)]]},
+    sync: {first: 'health', steps: [                  // (its card shows the top of the phone only)
+      [swap('link'), rest(1700), tap(118, 313, 161, 36), swap('health'), rest(5200)],
     ]},
-    wins: {first: 'level', steps: [
-      [rest(2600)],
-      [swap('friends'), rest(3200)],
+    check: {first: 'page', steps: [
+      [rest(1300), tap(328, 417, 62, 44), rest(1900)],
+      [tap(109, 714, 172, 48), push('/img/show/snap-pack.webp'), rest(2800)],
+    ]},
+    friends: {first: 'board', steps: [
+      [rest(3200)],
+      [push('person'), rest(3200)],
+      [push('steps'), rest(3200)],
+      [push('choices'), rest(3200)],
     ]},
     journal: {first: 'front', steps: [
       [look(0), rest(1500), tap(275, 459, 66, 42), swap('mood'), rest(600), swap('light'), look(440), rest(1700), tap(201, 719, 356, 56), swap('mood'), rest(500), tap(201, 547, 356, 56), swap('talk-1'), look(420), rest(700), swap('talk-2'), rest(700), swap('talk-3'), rest(700), swap('talk-4'), rest(1300)],
       [tap(201, 701, 356, 56), swap('entry'), look(360), rest(900), tap(201, 421, 364, 62), rest(900), scroll('entry-down', 100, 118, 116), tap(201, 501, 364, 52), rest(1900)],
       [swap('foot'), rest(1200), tap(201, 562, 364, 58), swap('saved'), rest(2200)],
     ]},
-    goals: {first: 'mine', steps: [
-      [rest(1200), tap(201, 561, 362, 58), swap('choose'), rest(700), scroll('list', 430), rest(1200)],
-      [tap(107, 406, 174, 116), swap('number'), rest(1400), tap(158, 350, 242, 46), swap('added'), rest(1500)],
-      [scroll('today', -327), rest(500), tap(289, 645, 170, 46), swap('done'), rest(2200)],
+    goals: {first: 'before', steps: [
+      [rest(2600)],
+      [swap('after'), rest(3600)],
     ]},
     carer: {first: 'list', steps: [
       [rest(1500)],
@@ -67,7 +69,7 @@
     const show = SHOWS[phone.dataset.show];
     if (!show) return null;
     const {first, steps} = show, folder = phone.dataset.from || '/img/show/';
-    const src = frame => `${folder}${show.of || phone.dataset.show}-${frame}.webp`;
+    const src = frame => frame[0] === '/' ? frame : `${folder}${phone.dataset.show}-${frame}.webp`;   // a whole path: another story's screen
     const ends = [];
     steps.reduce((frame, acts, i) => ends[i] = acts.reduce((f, a) => a.to || f, frame), first);
 
@@ -247,7 +249,7 @@
     const go = i => (calm.matches ? jump(i) : begin(i));
     const take = i => {
       mine = true; loadAll(); want(phone); go(i);
-      if (say && items[i].dataset.say) say.textContent = items[i].dataset.say;
+      if (say && items[i]) say.textContent = items[i].dataset.say;
     };
     phone.addEventListener('click', () => take((step + 1) % steps.length));
     mark(0);

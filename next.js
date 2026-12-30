@@ -12,4 +12,7 @@
   }, {rootMargin: '0px 0px -8% 0px'});
   for (const card of sec.querySelectorAll('.next-card')) come.observe(card);
   sec.classList.add('is-moving');
+  /* The drawing of the first levels moves only while it is on the screen. */
+  const rise = sec.querySelector('.rise');
+  if (rise) new IntersectionObserver(([e]) => rise.classList.toggle('is-seen', e.isIntersecting), {threshold: .3}).observe(rise);
 })();

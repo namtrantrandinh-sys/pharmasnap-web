@@ -150,9 +150,8 @@
 /* The drifting light behind these two parts reaches past the edge: without the clip a wide
    screen could be scrolled up to 8px sideways (found 28 Dec 2026, tests/next.cjs). */
 .band.light, .band.light-cont { overflow-x: clip; }
-.band.light { background: linear-gradient(180deg, #8587D9 0px, #9D97E2 100px, #C4BCEF 280px, #E6DDF6 560px, #F6EEF7 900px, #FBF1EE 1300px); }
 /* ... and at its foot the first of the sunset, which the conversation band finishes. */
-.band.light-cont { background: linear-gradient(180deg, #FBF1EE 0%, #F6EEF8 55%, #F3EDFB calc(100% - 64px), #F5D2DF calc(100% - 32px), #F4B2A2 100%); }
+.band.light-cont { background: linear-gradient(180deg, #8587D9 0px, #9D97E2 90px, #C4BCEF 250px, #E6DDF6 480px, #F6EEF7 800px, #F6EEF8 1500px, #F3EDFB calc(100% - 64px), #F5D2DF calc(100% - 32px), #F4B2A2 100%); }
 .band.light::before, .band.light-cont::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
   background: radial-gradient(44vw 36vw at 2% 40%, #FFB27A3D, #FFB27A00 70%), radial-gradient(40vw 34vw at 99% 66%, #B98AF03D, #B98AF000 70%);
