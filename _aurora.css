@@ -162,7 +162,7 @@
 /* Band headings in the opening's type, with an orange to violet rule. */
 .head { font-weight: 560; letter-spacing: -.045em; border-top-color: #22183A24; }
 .head::before { background: linear-gradient(90deg, #E2540C, #B8307F 55%, #6B2FD0); }
-.cap h2, .cap h3, .lead, .docs-cap h3, .sum-cap h3, .t-num .w, .t-sos p, .nots li, .bubble { font-weight: 560; letter-spacing: -.02em; }
+.cap h2, .cap h3, .lead, .sum-cap h3, .t-sos p { font-weight: 560; letter-spacing: -.02em; }
 
 /* Tiles: the glass edge and a violet shadow. */
 .band.light .tile, .band.light-cont .tile { box-shadow: inset 0 0 0 1px #FFFFFFB3, inset 0 1px 0 #FFFFFF, 0 44px 84px -58px #3A1A7A99, 0 12px 28px -20px #3A1A7A40; }
@@ -174,13 +174,7 @@
   content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none; border-radius: inherit;
   background: linear-gradient(135deg, #FFE6D8 0%, #F9E4F1 48%, #E6E0FF 100%); mix-blend-mode: multiply;
 }
-.t-docs--illustrated { background: #F6EEF9; }
-.t-wave--illustrated { background: #FBEFEF; }
-/* The numeral in the app's orange to violet (the deep orange keeps it 3.6:1 on
-   the graded tile; the bright #E2540C measured 2.7:1). */
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .t-num .n { background: linear-gradient(180deg, #C2410C 0%, #B8307F 42%, #6B2FD0 62%, #C2410C 100%) 0 0 / 100% 200%; -webkit-background-clip: text; background-clip: text; }
-}
+
 /* Chips, pills and labels: white glass beads. */
 .chips li, .pills li, .tag { background: linear-gradient(180deg, #FFFFFF, #FFFFFFE6); box-shadow: 0 0 0 1px #E6DCF3, 0 6px 14px -10px #3A1A7A59; }
 .lang-head { color: #A3360B; }
@@ -205,17 +199,13 @@
 .dark .cap h3 { color: #F5EEFF; }
 .dark .cap p { color: #C9BDE6; }
 .dark .t-map { box-shadow: var(--a-night-rim), 0 44px 90px -54px #000000CC; }
-.bubble { background: #3A2668; box-shadow: inset 0 1px 0 #FFFFFF26, 0 16px 30px -20px #000000B3; }
+
 .me .spine { stroke: #4A3A70; }
 .me .dot { stroke: #8A7AB0; }
 .me .card { fill: #33205C; }
 .me .bar1 { fill: #6A5A90; }
 .me .bar2 { fill: #4B3B72; }
-.roads-minor path { stroke: #2F1F52; }
-.roads-main path { stroke: #402D6A; }
-.park { fill: #2B1B4C; }
-.pin-g path { fill: #8A7AB0; }
-.t-sos .sos-ico { background: #FF8A4C24; color: #FFA36B; }
+
 .t-sos p { color: #F5EEFF; }
 /* The emergency numbers: light peach on the night tile, underlined (8.7:1 at the tile's lighter top). */
 .t-sos a { color: #FFB27A; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }

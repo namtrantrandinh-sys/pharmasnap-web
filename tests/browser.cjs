@@ -16,7 +16,7 @@ require('./emergency-copy.cjs').check(fs.readFileSync(path.join(root, 'index.htm
   assert.deepEqual(spoken,['en','vi','zh','es','ko','hi','fil','it','ar','fr','de','el','pt','ru','ja','th','tr','ta','id','ne','ur','fa','pl','uk']);
   assert.deepEqual(screen,['pa','bn','km','my','si','sm']);
   assert.equal(new Set([...spoken,...screen]).size,30);
-  assert.equal(Number(page.match(/id="languages">\s*<h2><span class="n">(\d+)/)[1]),spoken.length);
+  assert.equal(Number(page.match(/id="languages">[\s\S]*?<h2><span class="n">(\d+)/)[1]),spoken.length);
   assert(!/and \d+ more/.test(page),'No "and N more": every language is listed');
 }
 const output = process.env.PHARMASNAP_SCREENSHOTS_DIR;
@@ -111,7 +111,7 @@ const server=http.createServer((req,res)=>{
         await moving.waitForFunction(()=>document.getAnimations().filter(a=>['m2-enter','m2-pop','m2-art'].includes(a.animationName)).every(a=>a.playState==='finished'),null,{timeout:5000});
         assert.equal(await moving.locator('.hero--illustrated .lede').evaluate(el=>getComputedStyle(el).opacity),'1');
         await playBesideBadge(moving,size,' after the opening');
-        for(const sel of ['.mix','.lang-lists','.service-card','.t-lineup','.docs-lens-host','.t-map','.closing']) {
+        for(const sel of ['.mix','.lang-lists','.service-card','.shots','.wont','.docs-lens-host','.t-map','.closing']) {
           await moving.locator(sel).first().scrollIntoViewIfNeeded();
           assert.equal(await moving.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,`No sideways scroll with motion at ${sel} ${size.width}`);
         }
@@ -119,10 +119,10 @@ const server=http.createServer((req,res)=>{
       // Lower page, interactive (motion.js): language buttons, spotlight, magnifier, sparks.
       const pageErrors=[];moving.on('pageerror',e=>pageErrors.push(String(e)));
       await moving.goto(base);
-      await moving.locator('.t-lineup').scrollIntoViewIfNeeded();
-      const lineupBox=await moving.locator('.t-lineup').boundingBox();
+      await moving.locator('.shots-row').scrollIntoViewIfNeeded();
+      const lineupBox=await moving.locator('.shots-row').boundingBox();
       await moving.mouse.move(lineupBox.x+lineupBox.width*.62,lineupBox.y+lineupBox.height*.5,{steps:5});
-      await moving.waitForFunction(()=>document.querySelector('.labels li:nth-child(3)').classList.contains('is-on'),null,{timeout:3000});
+      await moving.waitForFunction(()=>document.querySelector('.shots-row li:nth-child(3)').classList.contains('is-on'),null,{timeout:3000});
       await moving.locator('.docs-lens-host').scrollIntoViewIfNeeded();
       const docsBox=await moving.locator('.docs-lens-host img').boundingBox();
       await moving.mouse.move(docsBox.x+docsBox.width*.4,docsBox.y+docsBox.height*.4,{steps:5});
@@ -164,7 +164,7 @@ const server=http.createServer((req,res)=>{
     await page.locator('.lang-lists').scrollIntoViewIfNeeded();
     await page.getByRole('button',{name:'Español'}).click();
     assert.equal(await page.locator('.lang-say-text').textContent(),'Hola');
-    assert.equal(await page.locator('.spark, .glare, .spot, .ripple, .closing h2 .w').count(),0,'No interactive motion under Reduce Motion');
+    assert.equal(await page.locator('.spark, .glare, .closing h2 .w').count(),0,'No interactive motion under Reduce Motion');
     // The opening stays simple (round 6): the title, one line, two buttons and the app.
     assert.equal(await page.locator('.hero-highlights, .hero-kicker, .hero-methods, .hero-explore, .hero-scroll-hint').count(),0,'Nothing else in the opening');
     assert.equal(await page.locator('.hero-copy .ctas > a').count(),2,'Two buttons in the opening');

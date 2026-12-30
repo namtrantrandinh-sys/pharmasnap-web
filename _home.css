@@ -214,29 +214,14 @@ p { text-wrap: pretty; }
   white-space: nowrap;
 }
 
-/* 1. Lineup. The render's empty floor and sky are cropped (2048x900 window),
-   the caption sits on the sky, and each label hangs on a hairline under its
-   object. --x is the measured centre of each object. */
-.t-lineup { aspect-ratio: 2048 / 900; background: #EFEFEF; }
-.t-lineup .ph { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
-.t-lineup .lead { position: absolute; top: 0; left: 0; z-index: 2; padding: var(--pad); }
 .labels { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 1; }
 .labels li { position: absolute; left: var(--x); top: 74.5%; transform: translateX(-50%); padding-top: 16px; }
-.crop { display: none; }
+
 .tag { position: relative; display: inline-block; font-size: 19px; padding: 10px 18px; box-shadow: 0 0 0 1px var(--hair), 0 6px 16px -10px rgba(0, 0, 0, .25); }
 .tag::before { content: ""; position: absolute; bottom: 100%; left: 50%; width: 1px; height: 16px; background: #AEAEB2; }
 
-/* 2. Health documents. Drawn pages sit to the right; the words sit left,
-   centred on the tile. The drawing's box matches the tile's 2.8:1 height. */
-.t-docs { aspect-ratio: 2.8 / 1; display: flex; align-items: center; }
-.docs-cap { position: relative; z-index: 2; max-width: 46%; padding: 0 var(--pad); }
-.docs-cap h3 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: 0; }
-.docs-cap p { margin: 14px 0 0; font-size: 24px; line-height: 1.33; letter-spacing: .009em; color: var(--ink2); }
 .docs { position: absolute; right: 3%; bottom: 0; width: 52%; height: auto; overflow: visible; }
 
-/* 2b. Put it all together. The drawing sits left and the words right, the
-   mirror of the documents tile above it, so the two read as a pair. */
-.t-sum { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 10fr); align-items: center; }
 .sum { display: block; width: 100%; height: auto; padding: 28px 0 28px 20px; overflow: visible; }
 .sum-cap { padding: var(--pad) var(--pad) var(--pad) 8px; }
 .sum-cap h3 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: 0; }
@@ -250,66 +235,16 @@ p { text-wrap: pretty; }
 .sum-list li:last-child { border-bottom: 1px solid var(--hair); }
 .sum-list svg { flex: none; width: 28px; height: 28px; fill: none; stroke: var(--brand-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
-/* 3. The numeral. Orange gradient text; every stop keeps 3:1 or better on the
-   tile (large text: #D95B0E is 3.3:1 on #ECECF0), with a solid fallback and a
-   forced-colours reset. The tile takes the wave render's ground beside it. */
-.t-num { display: flex; flex-direction: column; padding: var(--pad); background: #ECECF0; }
-.t-num h2 { margin: 0; font-weight: 600; }
-.t-num .n {
-  display: block; width: fit-content; font-size: 240px; line-height: .82; font-weight: 700; letter-spacing: -.045em;
-  color: #B84A0D; padding-bottom: .04em;
-}
-@supports ((-webkit-background-clip: text) or (background-clip: text)) {
-  .t-num .n {
-    background: linear-gradient(180deg, #D95B0E 0%, #A8440C 50%, #D95B0E 100%) 0 0 / 100% 200%;
-    -webkit-background-clip: text; background-clip: text;
-    -webkit-text-fill-color: transparent; color: transparent;
-  }
-}
-@media (forced-colors: active) { .t-num .n { background: none; -webkit-text-fill-color: CanvasText; color: CanvasText; } }
-.t-num .w { display: block; margin-top: 20px; font-size: 40px; line-height: 1.1; letter-spacing: 0; }
 /* The spoken voice, drawn: fills the space between the promise and its reason. */
 .voice-line { display: block; width: 100%; height: 72px; margin: auto 0; padding: 12px 0; box-sizing: content-box; }
-.t-num p { margin: 0; max-width: 20em; font-size: 21px; line-height: 1.381; letter-spacing: .011em; color: var(--ink2); }
 
-/* 4. Wave + native scripts. object-fit crops only empty ground (the wave sits at 28 to 72% height). */
-.t-wave { display: flex; flex-direction: column; background: #ECECF0; }
-.t-wave .ph {
-  width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover;
-  -webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent); mask-image: linear-gradient(to bottom, #000 85%, transparent);
-}
 .chips { list-style: none; margin: auto 0 0; padding: 4px var(--pad) var(--pad); display: flex; flex-wrap: wrap; gap: 8px; }
 .chips .and { background: none; box-shadow: none; color: var(--ink2); padding-inline: 6px; }
 
-/* 5. Cabinet. Title and labels on top, the organiser fills the rest of the row. */
-.t-cab { display: flex; flex-direction: column; background: #EDEDED; }
 .pills { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .pills li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 11px; }
 .pills svg { flex: none; fill: none; stroke: var(--brand-ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-/* The render's upper rows sit a few levels darker than the tile, so the top
-   edge is feathered or it shows as a line. */
-.t-cab .ph {
-  flex: 1 1 0; min-height: 0; width: 100%; height: 0; object-fit: cover; object-position: 50% 58%;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 24%); mask-image: linear-gradient(to bottom, transparent, #000 24%);
-}
 
-/* 6. Sources. The frame holds photo, thread and chip, so the drawn ring stays on
-   the capsule and the thread ends exactly on the chip's top edge (81%).
-   The leaflets render is levelled to the cabinet's neutral grey beside it.
-   place-self: stretch is load-bearing: a grid item with an aspect ratio does
-   not stretch by default, so a taller cabinet would leave a notch under it.
-   Both axes, or the stretched height widens the tile past its columns. */
-.t-src { aspect-ratio: 1 / 1; place-self: stretch; background: #EFEFEF; }
-.t-src .cap { position: absolute; top: 0; left: 0; right: 0; }
-.t-src .frame { position: absolute; right: 0; bottom: 0; width: 92%; aspect-ratio: 1 / 1; }
-.t-src .ph {
-  width: 100%; height: 100%;
-  /* feather the two edges that do not meet the tile's edge */
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%), linear-gradient(to bottom, transparent, #000 10%);
-  -webkit-mask-composite: source-in;
-          mask-image: linear-gradient(to right, transparent, #000 10%), linear-gradient(to bottom, transparent, #000 10%);
-          mask-composite: intersect;
-}
 .thread { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .thread .ring { fill: none; stroke: var(--brand); stroke-width: .5; }
 .thread .line { fill: none; stroke: var(--brand); stroke-width: .5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
@@ -326,29 +261,10 @@ p { text-wrap: pretty; }
 }
 .chip-src svg { color: var(--brand-ink); flex: none; }
 
-/* 7. Limits: the tablets photo and the list share one tile on the photo's ground. */
-.t-lim { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); min-height: 480px; background: #EBEBED; }
-.lim-ph { position: relative; min-height: 0; }
-.lim-ph .ph {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%;
-  -webkit-mask-image: linear-gradient(to left, transparent, #000 12%); mask-image: linear-gradient(to left, transparent, #000 12%);
-}
-.lim-txt { display: flex; flex-direction: column; padding: var(--pad) var(--pad) var(--pad) 12px; }
-.lim-txt h2 { margin: 0 0 20px; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: 0; }
-.nots { list-style: none; margin: 0; padding: 0; }
-.nots li {
-  display: flex; align-items: center; gap: 16px; padding: 16px 0;
-  border-bottom: 1px solid rgba(0, 0, 0, .1);
-  font-size: 24px; line-height: 1.16667; font-weight: 600; letter-spacing: .009em; text-wrap: balance;
-}
-.nots svg { flex: none; width: 34px; height: 34px; fill: none; stroke: var(--ink); stroke-width: 1.7; stroke-linecap: round; }
-.lim-p { margin: auto 0 0; padding-top: 24px; font-size: 21px; line-height: 1.381; letter-spacing: .011em; color: var(--ink2); }
-.lim-p b { color: var(--ink); font-weight: 600; white-space: nowrap; }
-
 /* ── Dark band tiles (drawn only) ─────────────────────────────────────────── */
 /* Ask. The app's original orb is used as an unmodified image asset; its aura
    and movement live outside the image so the sphere itself is never restyled. */
-.t-ask { display: flex; flex-direction: column; min-height: 620px; container-type: inline-size; }
+
 .ask { margin: auto 0; padding: 18px var(--pad) var(--pad); }
 .ask-orb {
   position: relative; isolation: isolate; width: min(210px, 58%); aspect-ratio: 1;
@@ -359,21 +275,11 @@ p { text-wrap: pretty; }
   position: absolute; z-index: 0; inset: -18%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255, 111, 31, .28) 0 32%, rgba(255, 90, 10, .12) 48%, transparent 72%);
 }
-.bubble {
-  display: inline-block; margin: 0 0 28px; max-width: 12em;
-  padding: .61em .78em; border-radius: 32px 32px 32px 8px;
-  background: #2E2C2B; color: #FFFFFF;
-  font-size: 36px; line-height: 1.11; font-weight: 600; letter-spacing: .002em;
-  /* "What is paracetamol" is 9.3em wide; with padding the bubble needs about
-     11.4em, so size the text to the tile and it keeps two even lines. */
-  font-size: clamp(26px, calc((100cqi - 2 * var(--pad)) / 11.4), 36px);
-}
+
 .voice { display: flex; align-items: center; gap: 18px; }
 .mic { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; box-shadow: 0 0 0 8px rgba(242, 107, 29, .16); }
 .bars { flex: 1 1 auto; min-width: 0; max-width: 286px; height: 64px; fill: var(--brand); overflow: visible; }
 
-/* My health: a timeline of four records joined to an answer bubble. */
-.t-me { display: flex; flex-direction: column; min-height: 500px; }
 .me-box { flex: 1 1 auto; display: flex; align-items: center; padding: 20px var(--pad) var(--pad); }
 .me { display: block; width: 100%; height: auto; overflow: visible; }
 .me .spine { fill: none; stroke: #3B3937; stroke-width: 2; }
@@ -387,26 +293,16 @@ p { text-wrap: pretty; }
 .t-map { display: flex; flex-direction: column; min-height: 550px; }  /* the glow is the SVG's own gradient */
 .dark .t-map { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .t-map .cap .map-fine { max-width: 44em; margin-top: 10px; font-size: 15px; line-height: 1.45; letter-spacing: 0; text-wrap: pretty; }
-.map-box {
-  position: relative; flex: 1 1 auto; min-height: 280px; margin-top: 12px;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%); mask-image: linear-gradient(to bottom, transparent, #000 16%);
-}
+
 .map { position: absolute; inset: 0; width: 100%; height: 100%; }
-.roads-minor path { fill: none; stroke: #2C2A29; stroke-width: 5; }
-.roads-main path { fill: none; stroke: #3B3937; stroke-width: 13; stroke-linecap: round; }
-.park { fill: #282625; }
+
 .you .halo { fill: rgba(255, 255, 255, .14); }
 .you circle:last-child { fill: #FFFFFF; stroke: var(--night-tile); stroke-width: 3; }
-.pin-g path { fill: #6E6C6A; }
-.pin-g circle { fill: var(--night-tile); }
-.pin-near path { fill: var(--brand); }
-.pulse { fill: none; stroke: var(--brand); stroke-width: 2; opacity: .55; }
 
 /* Emergency strip */
 /* Emergency: a square tile beside the map, the icon at the top and the promise at the foot. */
 .t-sos { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; padding: var(--pad); min-height: 500px; }
-.sos-ico { flex: none; width: 72px; height: 72px; border-radius: 20px; display: grid; place-items: center; color: var(--brand); background: rgba(242, 107, 29, .14); }
-.sos-ico svg { width: 34px; height: 34px; }
+
 .t-sos .sos-sub { margin-top: 14px; max-width: 22em; font-size: 21px; line-height: 1.381; font-weight: 400; letter-spacing: .011em; color: var(--night-ink2); }
 .t-sos p { margin: 0; max-width: 11em; font-size: 40px; line-height: 1.1; font-weight: 600; letter-spacing: 0; color: #F5F5F7; text-wrap: balance; }
 
@@ -445,37 +341,24 @@ p { text-wrap: pretty; }
   .cap h2, .cap h3, .lead { font-size: 26px; line-height: 1.15; }
   .cap p { font-size: 19px; }
   .tag { font-size: 16px; padding: 9px 14px; }
-  .docs-cap h3 { font-size: 30px; }
-  .docs-cap p { font-size: 19px; margin-top: 10px; }
+
   .sum-cap h3 { font-size: 30px; }
   .sum-cap p { font-size: 19px; margin-top: 10px; }
   .sum-list { margin-top: 18px; }
   .sum-list li { font-size: 17px; padding: 10px 0; gap: 12px; }
   .sum-list svg { width: 24px; height: 24px; }
-  .t-num .n { font-size: 180px; }
-  .t-num .w { font-size: 30px; }
-  .t-num p { font-size: 19px; }
+
   .voice-line { height: 56px; }
   .chips li, .pills li { font-size: 15px; }
   .chips li { padding: 10px 14px; }
   .pills li { padding: 8px 13px 8px 9px; }
-  /* Cabinet and sources share the row evenly; limits keeps the full width. */
-  .bento > .t-cab, .bento > .t-src { grid-column: span 6; }
-  .t-src { aspect-ratio: 10 / 11; }
-  .t-lim { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: 0; }
-  /* At half width the organiser would be cropped at both ends: show all of it. */
-  .t-cab .ph { flex: none; height: auto; margin-top: auto; }
-  .lim-txt h2 { font-size: 32px; }
-  .nots li { font-size: 21px; padding: 13px 0; gap: 14px; }
-  .nots svg { width: 28px; height: 28px; }
-  .lim-p { font-size: 19px; }
-  .t-ask { min-height: 580px; }
-  .t-map, .t-me, .t-sos { min-height: 460px; }
+
+  .t-map, .t-sos { min-height: 460px; }
   .head-sub { font-size: 24px; margin: -20px 0 40px; }
-  .bubble { font-size: 24px; padding: 18px 22px; }
+  
   .t-sos p { font-size: 26px; }
   .t-sos .sos-sub { font-size: 17px; margin-top: 10px; }
-  .sos-ico { width: 60px; height: 60px; border-radius: 17px; }
+  
   .closing { padding: 96px 0 104px; }
   .closing h2 { font-size: 48px; }
 }
@@ -507,77 +390,40 @@ p { text-wrap: pretty; }
   .cap h2, .cap h3, .lead { font-size: 24px; line-height: 1.1667; }
   .cap p { font-size: 17px; margin-top: 6px; }
 
-  /* Lineup: the wide render would leave each object about 50px tall, so the
-     same render is shown as four crops, one object in each, labelled below.
-     Each object still appears once. The <img> stays for its alt text. */
-  .t-lineup { aspect-ratio: auto; }
-  .t-lineup .lead { position: static; padding: var(--pad) var(--pad) 4px; }
-  .t-lineup .ph { width: 1px; height: 1px; inset: auto; top: 0; left: 0; clip-path: inset(50%); }
   .labels { position: static; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 6px; padding: 0 10px 24px; }
   .labels li { position: static; transform: none; display: flex; flex-direction: column; align-items: center; padding: 0; }
-  .crop {
-    display: block; width: 100%; aspect-ratio: 1 / 1;
-    background: url(/img/lineup-2k.webp) no-repeat;
-    background-image: -webkit-image-set(url(/img/lineup-1k.webp) 1x, url(/img/lineup-2k.webp) 2x);
-    background-image: image-set(url(/img/lineup-1k.webp) 1x, url(/img/lineup-2k.webp) 2x);
-    background-size: var(--z, 400%) auto; background-position: var(--p) var(--py, 52%);
-    /* The objects' floor shadows run into each other, so each crop is feathered
-       on all four sides (--f at the sides): no rectangle and no hard seam. Each
-       window keeps its whole object inside the feather. */
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--f, 8%), #000 calc(100% - var(--f, 8%)), transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
-    -webkit-mask-composite: source-in;
-            mask-image: linear-gradient(to right, transparent, #000 var(--f, 8%), #000 calc(100% - var(--f, 8%)), transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
-            mask-composite: intersect;
-  }
+  
   .tag { margin-top: 14px; font-size: 15px; padding: 8px 13px; }
   .tag::before { height: 14px; }
 
-  .t-docs { aspect-ratio: auto; flex-direction: column; align-items: stretch; }
-  .docs-cap { max-width: none; padding: var(--pad) var(--pad) 0; }
-  .docs-cap h3 { font-size: 24px; line-height: 1.1667; }
-  .docs-cap p { font-size: 17px; margin-top: 6px; }
   .docs { position: static; width: 100%; margin: 4px 0 -6px; }
-  .t-sum { grid-template-columns: minmax(0, 1fr); }
+  
   .sum-cap { order: -1; padding: var(--pad) var(--pad) 0; }
   .sum-cap h3 { font-size: 24px; line-height: 1.1667; }
   .sum-cap p { font-size: 17px; margin-top: 6px; }
   .sum { padding: 8px 4px 12px; }
 
-  .t-num .n { font-size: 150px; }
-  .t-num .w { font-size: 28px; margin-top: 14px; }
   .voice-line { height: 48px; padding: 18px 0; }
-  .t-num p { font-size: 17px; }
 
   .chips { gap: 6px; }
   .chips li { padding: 9px 13px; }
 
-  .t-cab .ph { flex: none; height: auto; aspect-ratio: 2048 / 1000; margin-top: 4px; }
   .pills { margin-top: 14px; gap: 6px; }
   .pills li { font-size: 14px; padding: 7px 12px 7px 8px; gap: 6px; }
   .pills svg { width: 18px; height: 18px; }
 
   .chip-src { font-size: 14px; padding: 8px 13px 8px 10px; }
 
-  .t-lim { grid-template-columns: minmax(0, 1fr); min-height: 0; }
-  .lim-ph { aspect-ratio: 4 / 3; }
-  .lim-ph .ph { -webkit-mask-image: linear-gradient(to top, transparent, #000 14%); mask-image: linear-gradient(to top, transparent, #000 14%); }
-  .lim-txt { padding: 8px var(--pad) var(--pad); }
-  .lim-txt h2 { font-size: 28px; margin-bottom: 8px; }
-  .nots li { font-size: 19px; gap: 14px; }
-  .nots svg { width: 26px; height: 26px; }
-  .lim-p { font-size: 17px; padding-top: 20px; }
-
-  .t-ask, .t-map, .t-me { min-height: 0; }
+  .t-map { min-height: 0; }
   .ask-orb { width: min(180px, 54%); margin-bottom: 8px; }
   .head-sub { font-size: 19px; line-height: 1.32; margin: -12px 0 28px; }
   .me-box { padding: 12px 16px 20px; }
   .ask { padding-top: 24px; }
-  .bubble { font-size: 22px; padding: 16px 20px; border-radius: 24px 24px 24px 6px; margin-bottom: 22px; }
+  
   .mic { width: 48px; height: 48px; }
-  .map-box { flex: none; min-height: 0; aspect-ratio: 720 / 420; margin-top: 4px; }
+  
   .t-sos { flex-direction: row; justify-content: flex-start; align-items: flex-start; gap: 14px; padding: 20px var(--pad); min-height: 0; }
-  .sos-ico { width: 44px; height: 44px; border-radius: 13px; }
-  .sos-ico svg { width: 26px; height: 26px; }
+
   .t-sos p { max-width: none; font-size: 19px; line-height: 1.26; padding-top: 2px; }
   .t-sos .sos-sub { font-size: 15px; margin-top: 4px; padding-top: 0; }
   .closing { padding: 72px 0 80px; }
@@ -590,8 +436,7 @@ p { text-wrap: pretty; }
    and" on one line, the lineup labels keep clear space between them, and
    the cabinet labels stay on two rows. */
 @media (min-width: 735px) and (max-width: 800px) {
-  .docs-cap { max-width: 50%; }
-  .docs-cap h3 { font-size: 26px; }
+
   .tag { font-size: 15px; padding: 8px 12px; }
   .pills li { font-size: 14px; padding: 7px 12px 7px 8px; gap: 6px; }
   .pills svg { width: 18px; height: 18px; }
@@ -661,13 +506,10 @@ p { text-wrap: pretty; }
       animation-range: entry 0% entry 120px;
     }
     @media (min-width: 735px) {
-      .bento > .t-wave, .bento > .t-src, .bento > .t-map { animation-range: entry 32px entry 152px; }
+      .bento > .t-map { animation-range: entry 32px entry 152px; }
     }
     @keyframes rise { 0% { opacity: .4; translate: 0 30px; } 60% { opacity: 1; } 100% { opacity: 1; translate: none; } }
 
-    /* Photos settle from 1.08 to 1 inside their clipped tiles. The lineup and
-       sources photos stay put so their labels and ring stay on target. */
-    .t-wave .ph, .t-cab .ph, .lim-ph .ph, .t-src .frame { animation: settle linear both; animation-timeline: --t; animation-range: entry 0% entry 100%; }
     @keyframes settle { from { scale: 1.08; } to { scale: 1; } }
 
     /* Labels (and the sources chip) sit inside a tile that is already fading
@@ -706,9 +548,6 @@ p { text-wrap: pretty; }
     .me .answer { transform-box: fill-box; transform-origin: 0% 50%; animation: pop linear both; animation-timeline: --t; animation-range: entry 60% entry 100%; }
     @keyframes pop { 0% { scale: .6; opacity: .4; } 60% { opacity: 1; } 100% { scale: 1; opacity: 1; } }
 
-    /* Numeral: the orange sweeps through the gradient as it arrives; the voice
-       line swells from a murmur. */
-    .t-num .n { animation: sweep linear both; animation-timeline: --t; animation-range: entry 0% entry 100%; }
     @keyframes sweep { from { background-position: 0 100%; } to { background-position: 0 0; } }
     .voice-line path { transform-box: fill-box; transform-origin: 50% 50%; animation: swell linear both; animation-timeline: --t; animation-range: entry 20% entry 100%; }
     @keyframes swell { from { scale: 1 .3; } to { scale: 1 1; } }
@@ -729,13 +568,8 @@ p { text-wrap: pretty; }
     @keyframes talk-b { 0% { scale: 1 1; } 25% { scale: 1 .45; } 50% { scale: 1 .9; } 75% { scale: 1 .5; } 100% { scale: 1 1; } }
     @keyframes talk-c { 0% { scale: 1 .6; } 35% { scale: 1 .85; } 60% { scale: 1 .4; } 85% { scale: 1 1; } 100% { scale: 1 .8; } }
 
-    /* Map: pins drop in from .4, the nearest one last, then its ring opens. */
-    .pin-g, .pin-near { animation: drop linear both; animation-timeline: --t; animation-range: entry 20% entry 70%; }
-    .pin-g.p2 { animation-range: entry 30% entry 80%; }
-    .pin-g.p3 { animation-range: entry 40% entry 90%; }
-    .pin-near { animation-range: entry 50% entry 100%; }
     @keyframes drop { from { opacity: .4; translate: 0 -14px; } to { opacity: 1; translate: none; } }
-    .pulse { transform-box: fill-box; transform-origin: center; animation: pulse linear both; animation-timeline: --t; animation-range: entry 60% cover 55%; }
+    
     @keyframes pulse { from { scale: .5; opacity: .9; } to { scale: 1.5; opacity: .3; } }
 
     /* Closing: the mark and line rise once, from .4. */
@@ -750,3 +584,5 @@ p { text-wrap: pretty; }
 /* Far off screen, a part of the page holds its animations still (frame.js adds
    .is-resting more than a screen away; site scroll fix, 7 Dec 2026). */
 .is-resting, .is-resting *, .is-resting *::before, .is-resting *::after { animation-play-state: paused !important; }
+/* Far off screen: not drawn at all, at its exact height (frame.js). */
+.is-put-away { content-visibility: auto; contain-intrinsic-size: auto none auto var(--tall); box-sizing: border-box; height: var(--tall); }

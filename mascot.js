@@ -141,9 +141,8 @@
   }
 
   /* Scrolling with the pointer still: a glance up or down, then back. The scroll
-     position is read with the other scripts' reads (frame.js), not in the scroll
-     event: read there, it made the browser restyle the page in the middle of the
-     frame (site scroll fix, 7 Dec 2026). */
+     position is read as the scroll arrives, at the start of the frame, when nothing has
+     been written yet; the look follows with the other scripts' writes (frame.js). */
   let dy = 0;
   const readScroll = () => { dy = scrollY - lastY; lastY = scrollY; };
   const glanceNow = () => {
@@ -154,7 +153,7 @@
   };
   const nextFrame = window.pharmaFrame || ((r, w) => requestAnimationFrame(() => { r(); w(); }));
   addEventListener('scroll', () => {
-    if (awake() && now() - moved >= QUIET) nextFrame(readScroll, glanceNow);
+    if (awake() && now() - moved >= QUIET) { readScroll(); nextFrame(null, glanceNow); }
   }, {passive: true});
 
   const lookAround = () => {

@@ -20,7 +20,7 @@
    With motion it also adds .is-stage: the opening then holds
    the screen for a stretch of scrolling while the words step back, you fly through
    the arch and the clouds, the sky clears to the features' pastel morning and melts
-   into their lavender (custom properties --h-*, written per frame).
+   into their lavender (hero-app.js, one value to one element).
    Round 8 (4 Dec 2026, "the scrolling hero page should bring the phone up and centre
    it like the reference zooming into it unto it transparent goes into the next phase
    of the website"): while the stage holds, the phone rises to the middle of the
@@ -62,6 +62,9 @@
   -webkit-mask-image: linear-gradient(180deg, #000 82%, #0000 100%); mask-image: linear-gradient(180deg, #000 82%, #0000 100%);
 }
 .hero-arch img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--vp); }
+/* sky.js draws the same five pictures on the graphics card; they are hidden then. */
+.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.has-gl .hero-clouds > picture { visibility: hidden; }
 /* A soft violet shade behind the words. */
 .hero-scrim { position: absolute; inset: 0; background: radial-gradient(54% 46% at 50% 30%, #14073366 0%, #14073340 45%, #14073300 100%); }
 /* The pastel morning and the lavender only appear while the opening holds the screen. */
@@ -296,18 +299,12 @@
   @keyframes hero-drift { from { transform: translateX(-1.4%) scale(1); } to { transform: translateX(1.4%) scale(1.05); } }
   .hero.hero--app.is-away :is(.hero-cloud, .hero-cloud img, .hero-arch) { animation-play-state: paused; }
 
-  /* As the opening scrolls away (phones, tablets, short screens), the arch and the
-     clouds come closer: hero-app.js writes --hp, 0 to 1. */
-  .hero.hero--app:not(.is-stage) .hero-arch { scale: calc(1 + var(--hp, 0) * .1); }
-  .hero.hero--app:not(.is-stage) .hero-cloud--sky { translate: 0 calc(var(--hp, 0) * 10%); }
-  .hero.hero--app:not(.is-stage) .hero-cloud--far { translate: 0 calc(var(--hp, 0) * 6%); scale: calc(1 + var(--hp, 0) * .06); }
-  .hero.hero--app:not(.is-stage) .hero-cloud--mid { translate: 0 calc(var(--hp, 0) * 2%); scale: calc(1 + var(--hp, 0) * .18); }
-  .hero.hero--app:not(.is-stage) .hero-cloud--near { translate: 0 calc(var(--hp, 0) * -4%); scale: calc(1 + var(--hp, 0) * .34); }
+  .hero.has-gl :is(.hero-cloud, .hero-cloud img, .hero-arch) { animation: none; }
 
   /* ── The full-screen opening (.is-stage, desktop) ───────────────────────
      The section is a screen plus a stretch of scrolling; its stage stays put. */
-  .hero.hero--app.is-stage { height: calc(100vh + 165vh); height: calc(100svh + 165svh); }
-  @media (max-width: 1068px) { .hero.hero--app.is-stage { height: calc(100vh + 165vh); height: calc(100vh + 165svh); } }
+  .hero.hero--app.is-stage { height: calc(100vh + 200vh); height: calc(100svh + 200svh); }
+  @media (max-width: 1068px) { .hero.hero--app.is-stage { height: calc(100vh + 190vh); height: calc(100vh + 190svh); } }
   .hero.is-stage .hero-stage { position: sticky; top: 0; }
   .hero.is-stage .hero-pastel, .hero.is-stage .hero-veil { display: block; position: absolute; }
   /* Round 9 (founder, 5 Dec 2026: "zooming fix for the clouds it becomes squares and
@@ -315,7 +312,7 @@
      size it was first drawn, so a cloud bank scaled up as you fly in showed its
      pixels as squares. Without it the banks are redrawn sharp as they grow, from
      pictures big enough for that (img/clouds, up to 3840 wide). */
-  .hero.is-stage :is(.hero-cloud, .hero-arch) { will-change: opacity; }
+  .hero.is-stage:not(.has-gl) :is(.hero-cloud, .hero-arch) { will-change: opacity; }
 
   /* The film button: it lifts a little under the pointer; the base pulse ring
      around the play disc stays off, for calm. */
@@ -327,29 +324,22 @@
   .hero-orb i { animation: hero-orb-blink 5.2s 1.8s infinite; }
   @keyframes hero-orb-blink { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
 
-  /* 1. The words step back (--h-out). */
-  .hero.is-stage .hero-scene > .wrap { opacity: calc(1 - var(--h-out, 0)); translate: 0 calc(var(--h-out, 0) * -7vh); }
-  .hero.is-stage .hero-scrim { opacity: calc(1 - var(--h-out, 0)); }
+  /* 1. The words step back (hero-app.js moves them, and everything below). Only the move is
+     hinted: hinting the opacity would take the sky away from behind the glass button. */
+  .hero.is-stage .hero-scene > .wrap { will-change: translate; }
   .hero.is-stage.is-faded :is(.hero-copy, .hero-app) { pointer-events: none; }
 
   /* 1b. ONE MOVEMENT INTO THE PHONE (founder, 29 Dec 2026: "needs to be a smooth
      transition when moving in towards the phone"). The phone comes up to the middle and
      grows, and goes on growing around the companion on its screen until you are through:
-     hero-app.js writes where it is (--h-y) and how big (--h-s) for every frame, one curve
-     with no stop in it. Its screen clears to the sky on the way (--h-open) and its frame
-     flies past you (--h-clear). The frame is drawn round the screen (a spread shadow, so it
-     follows the corners), not under it, so the cleared screen is a window onto the sky.
-     Only opacity is hinted, as on the clouds: a transform hint keeps the phone's pixels at
-     the size it was first drawn, so it would turn soft and square as it fills the screen. */
+     hero-app.js writes where it is and how big for every frame, one curve with no stop in
+     it. Its screen clears to the sky on the way and its frame flies past you. The frame is
+     drawn round the screen (a spread shadow, so it follows the corners), not under it, so
+     the cleared screen is a window onto the sky.
+     Only opacity is hinted: a transform hint keeps the phone's pixels at the size it was
+     first drawn, so it would turn soft and square as it fills the screen. */
   .hero.is-stage .hero-media { position: relative; z-index: 3; }
-  .hero.is-stage .hero-phone {
-    background: none;
-    transform-origin: 50% var(--orb-o, 50%);
-    translate: 0 calc(var(--h-y, 0) * 1px);
-    scale: var(--h-s, 1);
-    opacity: calc(1 - var(--h-clear, 0));
-    will-change: opacity;
-  }
+  .hero.is-stage .hero-phone { background: none; transform-origin: 50% var(--orb-o, 50%); will-change: opacity; }
   /* Its soft shadow and orange glow fade as the dive starts (7 Dec 2026): grown up to 30
      times with the phone, their blur was redrawn every frame. */
   .hero.is-stage .hero-phone { transition: box-shadow .35s ease; }
@@ -358,44 +348,38 @@
     content: ""; position: absolute; inset: calc(var(--hw) * .03); border-radius: calc(var(--hw) * .148); pointer-events: none;
     box-shadow: 0 0 0 calc(var(--hw) * .03 + 1px) #0F0C16, inset 0 0 0 1px #FFFFFF14;
   }
-  /* The screen clears to the sky around the orb, which stays; it closes its eyes as it
-     fills the screen, then they fade (--h-blink: shut by .5, gone by 1), and you pass
-     through it as the phone fades (--h-clear). */
-  .hero.is-stage .hero-screen > img { opacity: calc(1 - var(--h-open, 0)); }
-  .hero.is-stage .hero-screen { background-color: rgb(251 250 255 / calc(1 - var(--h-open, 0))); }
-  .hero.is-stage.is-rising .hero-orb i { animation: none; scale: 1 calc(1 - .9 * min(1, 2 * var(--h-blink, 0))); opacity: calc(2 - 2 * var(--h-blink, 0)); }
+  /* The screen clears to the sky around the companion, which stays; it closes its eyes as it
+     fills the screen, and you pass through it as the phone fades. */
+  .hero.is-stage.is-rising .hero-screen { background: none; }
+  .hero.is-stage.is-rising .hero-orb i { animation: none; }
   .hero.is-stage.is-rising .hero-app { pointer-events: none; }
+  /* As the words fade, the glass button has nothing behind it to blur any more (their fading
+     cuts it off from the sky), so it stops trying. */
+  .hero.is-stage.is-rising .hero-play { -webkit-backdrop-filter: none; backdrop-filter: none; }
   .hero.is-stage.is-dived .hero-media { visibility: hidden; }
 
-  /* 2. You fly through the arch (--h-arch: its size as the camera nears it, from
-     the vanishing point; --h-arch-gone once it is past) and on into the sunset:
-     each cloud bank grows and passes, the nearest first (--h-zoom, --h-near,
-     --h-mid, --h-far). */
-  .hero.is-stage .hero-arch { scale: var(--h-arch, 1); opacity: calc(1 - var(--h-arch-gone, 0)); }
+  /* 2. You fly through the arch (its size as the camera nears it, from the vanishing
+     point) and on into the sunset: each cloud bank grows and passes, the nearest first. */
   .hero.is-stage :is(.hero-cloud--sky, .hero-cloud--far) { transform-origin: 50% 46%; }
   .hero.is-stage :is(.hero-cloud--mid, .hero-cloud--near) { transform-origin: 50% 58%; }
-  .hero.is-stage .hero-cloud--sky { scale: calc(1 + var(--h-zoom, 0) * .35); }
-  .hero.is-stage .hero-cloud--far { scale: calc(1 + var(--h-zoom, 0) * .9); opacity: calc(1 - var(--h-far, 0)); }
-  .hero.is-stage .hero-cloud--mid { scale: calc(1 + var(--h-zoom, 0) * 1.9); opacity: calc(1 - var(--h-mid, 0)); }
-  .hero.is-stage .hero-cloud--near { scale: calc(1 + var(--h-zoom, 0) * 3.2); opacity: calc(1 - var(--h-near, 0)); }
   .hero.is-stage.is-through .hero-arch { visibility: hidden; }
   .hero.is-stage.is-dawn .hero-clouds { visibility: hidden; }
 
-  /* 3. The sky clears to a pastel morning (--h-dusk). A plain gradient: the cloud pictures
+  /* 3. The sky clears to a pastel morning . A plain gradient: the cloud pictures
      that stood here were unpacked in one go as they appeared, and the scroll stood still
      for a second (measured 29 Dec 2026). */
   .hero.is-stage .hero-pastel {
-    inset: 0; opacity: var(--h-dusk, 0);
+    inset: 0; opacity: 0; will-change: opacity;
     background: linear-gradient(180deg, #C9B8F2 0%, #E3C4EE 22%, #F8D3DF 46%, #FFE3D0 70%, #FFF3EA 100%);
   }
   .hero.is-stage:not(.is-dusk) .hero-pastel { visibility: hidden; }
-  /* 4. White rises and fills the screen (--h-veil), the colour the next part begins in
+  /* 4. White rises and fills the screen , the colour the next part begins in
      (since 28 Dec 2026 the companions on white, or the health part in the page without
      them), so the opening hands over without a seam. */
   .hero.is-stage .hero-veil {
     left: 0; right: 0; top: 0; height: 150%;
     background: linear-gradient(180deg, #FFFFFF00 0%, #FFFFFFB3 18%, #FFFFFF 33.4%, #FFFFFF 100%);
-    translate: 0 calc(66.67% - var(--h-veil, 0) * 100%);
+    translate: 0 66.67%; will-change: translate;
   }
   .hero.is-stage:not(.is-veiled) .hero-veil { visibility: hidden; }
 }
@@ -411,7 +395,6 @@
 .hold-all--hero path { fill: currentColor; }
 .hold-all--hero .hold-go, .is-held .hold-all--hero .hold-stop { display: none; }
 .is-held .hold-all--hero .hold-go { display: block; }
-.hero.is-stage .hold-all--hero { opacity: calc(1 - var(--h-out, 0)); }
 .hero.is-stage.is-faded .hold-all--hero { visibility: hidden; }
 @media (max-width: 734px) { .hold-all--hero { right: 8px; bottom: 14px; width: 40px; height: 40px; } }
 @media (max-width: 360px) { .hold-all--hero { right: 5px; width: 38px; height: 38px; } }

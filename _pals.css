@@ -157,8 +157,7 @@
   /* The dive (hero-app.js): it gets up and stands in its place as the phone rises, shuts its
      eyes as it fills the screen, and you come out in the light of its own colour. */
   .hero.is-stage.is-rising .hero-pal { opacity: 1; }
-  .hero.is-stage .hero-ava { opacity: calc(1 - var(--h-open, 0)); }
-  .hero.is-stage .hero-flash { opacity: var(--h-flash, 0); }
+  .hero.is-stage .hero-flash { will-change: opacity; }
   .hero.is-stage:not(.is-through) .hero-flash, .hero.is-stage.is-away .hero-flash { visibility: hidden; }
 
   /* The stage. */

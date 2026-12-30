@@ -2,8 +2,9 @@
    Each phone tells one short story with the app's REAL screens (img/show): a finger taps a
    button, the next page comes in, a page scrolls. Visitors take over by tapping the phone
    or a step beside it; then it waits for them, and a ring shows the button to tap next.
-   One phone at a time, the one being looked at; none while the page is out of sight or its
-   movement is paused (hold.js). Under Reduce Motion nothing plays by itself and a step
+   One phone at a time, the one being looked at; where three stand side by side (_whole.css)
+   they take turns, and the one you point at goes first. None while the page is out of sight
+   or its movement is paused (hold.js). Under Reduce Motion nothing plays by itself and a step
    simply shows its screen.
    NO CLAIMS LIVE HERE: every word is in index.html. Without this file each card has its
    first screen as a still picture and its steps as a plain list. */
@@ -25,9 +26,23 @@
   const look = y => ({do: 'look', y});
   const rest = ms => ({do: 'rest', ms});
   const SHOWS = {
+    /* The three near the top (img/show/keep-, sync-, wins-): short, because they take turns. */
+    keep: {of: 'journal', first: 'entry', steps: [     // (the photo and the cover land beside the phone: _six.css)
+      [look(0), rest(1100), tap(201, 421, 364, 62), rest(2300)],
+      [scroll('entry-down', 100, 118, 116), tap(201, 501, 364, 52), rest(2300)],
+      [swap('foot'), rest(1000), tap(201, 562, 364, 58), swap('saved'), rest(2200)],
+    ]},
+    sync: {first: 'home', steps: [
+      [rest(1500), tap(272, 797, 50, 50), push('health'), rest(2600)],
+      [tap(42, 797, 50, 50), swap('home'), rest(2600)],
+    ]},
+    wins: {first: 'level', steps: [
+      [rest(2600)],
+      [swap('friends'), rest(3200)],
+    ]},
     journal: {first: 'front', steps: [
       [look(0), rest(1500), tap(275, 459, 66, 42), swap('mood'), rest(600), swap('light'), look(440), rest(1700), tap(201, 719, 356, 56), swap('mood'), rest(500), tap(201, 547, 356, 56), swap('talk-1'), look(420), rest(700), swap('talk-2'), rest(700), swap('talk-3'), rest(700), swap('talk-4'), rest(1300)],
-      [tap(201, 701, 356, 56), swap('entry'), look(360), rest(1700), scroll('entry-down', 100, 118, 116), rest(1700)],
+      [tap(201, 701, 356, 56), swap('entry'), look(360), rest(900), tap(201, 421, 364, 62), rest(900), scroll('entry-down', 100, 118, 116), tap(201, 501, 364, 52), rest(1900)],
       [swap('foot'), rest(1200), tap(201, 562, 364, 58), swap('saved'), rest(2200)],
     ]},
     goals: {first: 'mine', steps: [
@@ -52,7 +67,7 @@
     const show = SHOWS[phone.dataset.show];
     if (!show) return null;
     const {first, steps} = show, folder = phone.dataset.from || '/img/show/';
-    const src = frame => `${folder}${phone.dataset.show}-${frame}.webp`;
+    const src = frame => `${folder}${show.of || phone.dataset.show}-${frame}.webp`;
     const ends = [];
     steps.reduce((frame, acts, i) => ends[i] = acts.reduce((f, a) => a.to || f, frame), first);
 
@@ -218,8 +233,8 @@
         for (const a of steps[i]) await acts[a.do](now, a);
         done = true;
         if (mine) { hint(i + 1); return; }
-        if (i === steps.length - 1 && ++rounds === 2) return;   // twice through is enough: then it stands still
-        if (live) begin((i + 1) % steps.length);
+        if (i === steps.length - 1) { rounds++; choose(); }     // the one beside it may be next
+        if (live && rounds < 2 && now === turn) begin((i + 1) % steps.length);   // twice through is enough: then it stands still
       } catch (error) { if (error !== STOP) throw error; }
     };
     const jump = async i => {                          // Reduce Motion: the step's last screen, at once
@@ -231,7 +246,7 @@
     };
     const go = i => (calm.matches ? jump(i) : begin(i));
     const take = i => {
-      mine = true; loadAll(); go(i);
+      mine = true; loadAll(); want(phone); go(i);
       if (say && items[i].dataset.say) say.textContent = items[i].dataset.say;
     };
     phone.addEventListener('click', () => take((step + 1) % steps.length));
@@ -239,22 +254,29 @@
 
     return {
       phone, card, ratio: 0, middle: 0, loadAll,
+      get rounds() { return rounds; }, get taken() { return mine; },
+      again() { if (rounds < 2) return; rounds = 0; if (live && !mine) begin(0); },
       start() { if (live || calm.matches) return; live = true; if (!mine && rounds < 2) { loadAll(); begin(done ? (step + 1) % steps.length : step); } },
       stop() { if (!live) return; live = false; if (!mine) { halt(); ring.classList.remove('is-on'); front.classList.add('is-front'); } },
       left() { mine = false; rounds = 0; },
     };
   };
 
+  /* wanted: the phone the visitor tapped or points at. */
+  let wanted = null;
+  const want = phone => { wanted = phone; choose(); };
   const shows = phones.map(make).filter(Boolean);
   /* The features' deck keeps all its cards in one place and shows one of them. */
   const seen = s => { const deck = s.card.closest('.is-pinned'); return !deck || s.card.classList.contains('is-active'); };
   let held = document.documentElement.classList.contains('is-held'), playing = null;
+  /* The one tapped or pointed at, else the one most in view, else the one nearest the middle;
+     side by side, the one that has played less. */
+  const before = (a, b) => (a.phone === wanted || b.phone === wanted ? a.phone === wanted
+    : Math.abs(a.ratio - b.ratio) > .1 ? a.ratio > b.ratio
+    : Math.abs(a.middle - b.middle) > 8 ? a.middle < b.middle : a.rounds < b.rounds);
   const choose = () => {
     let best = null;
-    if (!held && !document.hidden) for (const s of shows) {
-      if (s.ratio < .45 || !seen(s)) continue;
-      if (!best || s.ratio > best.ratio + .1 || (s.ratio > best.ratio - .1 && s.middle < best.middle)) best = s;
-    }
+    if (!held && !document.hidden) for (const s of shows) if (s.ratio >= .45 && seen(s) && (!best || before(s, best))) best = s;
     if (best === playing) return;
     if (playing) playing.stop();
     playing = best;
@@ -265,8 +287,9 @@
     for (const e of entries) {
       const s = of.get(e.target);
       s.ratio = e.isIntersecting ? e.intersectionRatio : 0;
-      s.middle = Math.abs(e.boundingClientRect.top + e.boundingClientRect.height / 2 - innerHeight / 2);
-      if (!s.ratio) s.left();
+      const box = s.phone.parentElement.getBoundingClientRect();   // (the phone itself glides, where its card cuts it)
+      s.middle = Math.abs(box.top + box.height / 2 - innerHeight / 2);
+      if (!s.ratio) { s.left(); if (wanted === s.phone) wanted = null; }
     }
     choose();
   }, {threshold: [0, .2, .45, .6, .75, .9, 1]});
@@ -275,6 +298,10 @@
   }, {rootMargin: '70% 0px'});
   for (const s of shows) {
     watch.observe(s.phone); near.observe(s.phone);
+    if (s.card.matches('.whole-tile')) {
+      s.card.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && wanted !== s.phone) { s.again(); want(s.phone); } });
+      s.card.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && wanted === s.phone && !s.taken) want(null); });
+    }
     if (s.card.closest('#features')) new MutationObserver(choose).observe(s.card, {attributes: true, attributeFilter: ['class']});
   }
   document.addEventListener('visibilitychange', choose);

@@ -7,12 +7,17 @@
    its bottom and looks about; a while later, or when you tap it, it goes again. The others
    watch it, look at your pointer, kick their feet, wave and laugh. All of it is one clock:
    every companion is a small story (a generator) that is given the time that has passed.
+   Smooth (founder, 30 Dec 2026: "make the characters animation on there smooth and doesn't
+   look lagged"): they were played from few drawings, so a wave changed nine times a second
+   and a turning head jumped nine degrees at a time, at any frame rate. Now every movement is
+   a clip with the drawings in between (img/cast, cast.json says where each one lies), drawn
+   on a small canvas of its own; the page itself only moves that canvas.
    It stops off screen, behind the film, in a hidden tab, once you have scrolled into the
    phone, and with "Pause the movement". Reduce Motion: they sit and stand still. */
 (() => {
   const hero = document.querySelector('.hero--app'), app = hero && hero.querySelector('.hero-app'), phone = hero && hero.querySelector('.hero-phone');
-  const $ = s => app.querySelector(s);
-  if (!app || !$('.mate--peppermint') || !('IntersectionObserver' in window)) return;
+  const $ = s => app.querySelector(s), frame = window.pharmaFrame;
+  if (!app || !$('.mate--peppermint') || !frame || !('IntersectionObserver' in window)) return;
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), stage = hero.querySelector('.hero-stage');
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v)), mix = (a, b, u) => a + (b - a) * u, soft = u => u * u * (3 - 2 * u);
   const some = (a, b) => a + Math.random() * (b - a);
@@ -21,7 +26,7 @@
   let C = 200, half = 700, ph = 126, floor = 400, small = false, spot = 0;
   const measure = () => {
     app.style.removeProperty('--cell');
-    C = Math.round($('.mate').offsetWidth) || 200; app.style.setProperty('--cell', C + 'px');
+    C = Math.round($('.mate').offsetWidth) || 200; app.style.setProperty('--cell', C + 'px'); dpr = Math.min(devicePixelRatio || 1, Math.max(1, (innerWidth <= 734 ? 300 : 400) / C));
     half = document.documentElement.clientWidth / 2; ph = phone.offsetWidth / 2; small = innerWidth <= 734;
     let y = 0; for (let el = app; el && el !== stage; el = el.offsetParent) y += el.offsetTop;
     /* The floor is just above the foot of the screen, or the foot of the phone if that is seen. */
@@ -29,48 +34,69 @@
     spot = Math.min(ph + C * .5, half - C * .27);
   };
 
-  /* ── One companion ────────────────────────────────────────────────────── */
-  const make = (key, turns, first, mirrored) => {
-    const el = $('.mate--' + key), body = el.querySelector('.mate-body'), face = el.querySelector('.mate-face'), shade = el.querySelector('.mate-floor');
-    /* x across, d how near (-1 behind the phone, 1 in front), z above the floor, r turned,
-       f the picture, yaw which way it looks, look 'shut' or 'smile'. */
-    const m = {key, el, x: 0, d: 0, z: 0, r: 0, sx: 1, sy: 1, k: 1, f: 0, flip: mirrored, look: '', yaw: 0, rows: turns === 13 ? 6 : 2, was: {}};
-    const set = (node, name, value) => { const id = name + (node === el ? '' : node === body ? 1 : node === face ? 2 : 3); if (m.was[id] !== value) { m.was[id] = value; node.style[name] = value; } };
-    m.face = yaw => { m.yaw = yaw; const reach = turns === 13 ? 54 : 48, i = clamp(Math.round(((m.flip ? -yaw : yaw) + reach) / (2 * reach) * (turns - 1)), 0, turns - 1); m.turn = i; m.f = first + i; };
-    m.draw = () => {
-      const near = 1 + m.d * .06;
-      set(el, 'transform', `translate(${m.x.toFixed(1)}px, ${(floor - C * .97 * .978 + m.d * C * .05).toFixed(1)}px)`);
-      set(el, 'zIndex', m.d < -.25 ? '0' : m.d > .25 ? '3' : '2');
-      set(body, 'transform', `translateY(${(-m.z * C).toFixed(1)}px) rotate(${m.r.toFixed(1)}deg) scale(${((m.flip ? -1 : 1) * m.sx * m.k * near).toFixed(3)}, ${(m.sy * m.k * near).toFixed(3)})`);
-      set(body, 'backgroundPosition', `${(m.f % 7) / 6 * 100}% ${Math.floor(m.f / 7) / (m.rows - 1) * 100}%`);
-      const on = m.look && m.f >= first && m.f < first + turns;
-      set(face, 'visibility', on ? 'inherit' : 'hidden');
-      if (on) set(face, 'backgroundPosition', `${m.turn / (turns - 1) * 100}% ${m.look === 'smile' ? 100 : 0}%`);
-      set(shade, 'transform', `scale(${(m.k * near * Math.max(.4, 1 - m.z * 1.4)).toFixed(3)})`);
-      set(shade, 'opacity', Math.max(.25, 1 - m.z * 1.8).toFixed(2));
+  /* ── One companion ────────────────────────────────────────────────────────
+     A pose lies in a cell 100 x 97, its floor 2.2% above the foot. The canvas is larger than
+     the cell, for a hop or a lean; the shadow on the floor is drawn on it too. */
+  const EDGE = {side: .17, top: .26, foot: .09}, CELL = 400;
+  const shadow = document.createElement('canvas'); shadow.width = 128; shadow.height = 32;
+  { const s = shadow.getContext('2d'), g = s.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#1D064FB8'); g.addColorStop(1, '#1D064F00'); s.scale(1, .25); s.fillStyle = g; s.fillRect(0, 0, 128, 128); }
+  let clips = {}, dpr = 1;
+  const make = (key, reach, mirrored) => {
+    const el = $('.mate--' + key), art = document.createElement('canvas'), ctx = art.getContext('2d');
+    art.className = 'mate-art'; el.prepend(art);
+    /* x across, d how near (-1 behind the phone, 1 in front), up lifted for good, z above the
+       floor, r turned, clip and at the pose, yaw which way it looks, look 'shut' or 'smile'. */
+    const m = {key, el, art, ctx, x: 0, d: 0, up: 0, z: 0, r: 0, sx: 1, sy: 1, clip: 'turn', at: 0, flip: mirrored, look: '', yaw: 0, lids: {shut: 0, smile: 0}, was: {}, drawn: ''};
+    const set = (name, value) => { if (m.was[name] !== value) { m.was[name] = value; el.style[name] = value; } };
+    m.long = clip => clips[key] && clips[key][clip] ? clips[key][clip].length : 1;
+    /* a pose of a clip, from its first (0) to its last (1) */
+    m.show = (clip, u) => { m.clip = clip; m.at = Math.round(clamp(u, 0, 1) * (m.long(clip) - 1)); };
+    m.face = yaw => { m.yaw = yaw; m.show('turn', ((m.flip ? -yaw : yaw) + reach) / (2 * reach)); };
+    m.size = () => { const w = Math.round(C * (1 + 2 * EDGE.side) * dpr), h = Math.round(C * .97 * (1 + EDGE.top + EDGE.foot) * dpr); if (art.width !== w || art.height !== h) { art.width = w; art.height = h; m.drawn = ''; } };
+    m.draw = (dt = 999) => {
+      const near = 1 + m.d * .06, sheet = m.sheet, turned = m.clip === 'turn';
+      set('transform', `translate3d(${m.x.toFixed(2)}px, ${(floor - C * .97 * .978 + m.d * C * .05 - m.up * C).toFixed(2)}px, 0)`);
+      set('zIndex', m.d < -.25 ? '0' : m.d > .25 ? '3' : '2');
+      /* the eyes close and open, and the smile comes, in a blink; not from one frame to the next */
+      for (const how of ['shut', 'smile']) { const to = turned && m.look === how ? 1 : 0, step = dt / (how === 'shut' ? 55 : 110); m.lids[how] = turned ? clamp(m.lids[how] + clamp(to - m.lids[how], -step, step), 0, 1) : 0; }
+      if (!sheet) return;
+      const sx = ((m.flip ? -1 : 1) * m.sx * near), sy = m.sy * near, id = [m.clip, m.at, m.z.toFixed(4), m.r.toFixed(2), sx.toFixed(4), sy.toFixed(4), m.lids.shut.toFixed(2), m.lids.smile.toFixed(2)].join();
+      if (id === m.drawn) return;
+      m.drawn = id;
+      const u = art.width / (1 + 2 * EDGE.side), k = u / CELL, foot = (EDGE.top + .978) * .97 * u, part = ([x, y, w, h, dx, dy]) => ctx.drawImage(sheet, x * m.k, y * m.k, w * m.k, h * m.k, (dx - CELL / 2) * k, (dy - CELL * .97 * .978) * k, w * k, h * k);
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, art.width, art.height);
+      if (!m.up) { const s = near * Math.max(.4, 1 - m.z * 1.4) * u * .52; ctx.globalAlpha = Math.max(.25, 1 - m.z * 1.8); ctx.drawImage(shadow, art.width / 2 - s / 2, foot - s * .075, s, s * .19); ctx.globalAlpha = 1; }
+      ctx.translate(art.width / 2, foot - m.z * u); ctx.rotate(m.r * Math.PI / 180); ctx.scale(sx, sy);
+      part(clips[key][m.clip][m.at]);
+      if (turned) for (const how of ['shut', 'smile']) if (m.lids[how] > 0) { ctx.globalAlpha = m.lids[how]; part(clips[key][how][m.at]); ctx.globalAlpha = 1; }
     };
     return m;
   };
-  const pep = make('peppermint', 13, 25, true), bis = make('biscuit', 9, 0, false), spark = make('spark', 9, 0, false), frost = make('frost', 9, 0, true), all = [frost, spark, bis, pep];
+  const pep = make('peppermint', 54, true), bis = make('biscuit', 48, false), spark = make('spark', 48, false), frost = make('frost', 48, true), all = [frost, spark, bis, pep];
   /* Where each belongs, and how it is when nothing moves. */
   const places = () => {
     const wide = Math.min(ph + C * 1.12, half - C * .3);
     pep.x = spot; bis.x = small ? -Math.min(ph + C * .36, half - C * .27) : -wide - C * .12; spark.x = Math.min(ph + C * 1.42, half - C * .26);
     bis.d = .3; spark.d = -.5; frost.d = -1;
-    frost.at = small ? -ph + C * .02 : -ph - C * .06; frost.x = frost.at; frost.up = small ? 1.15 : 0; frost.r = small ? -16 : -9; frost.z = frost.up;
+    frost.at0 = small ? -ph + C * .02 : -ph - C * .06; frost.x = frost.at0; frost.up = small ? 1.15 : 0; frost.r = small ? -16 : -9; frost.z = 0;
   };
   const still = () => {
     places();
-    Object.assign(pep, {d: 0, z: 0, r: 0, sx: 1, sy: 1, k: 1, flip: true, look: ''});
-    for (const m of [bis, spark, frost]) Object.assign(m, {sx: 1, sy: 1, k: 1, look: ''});
+    Object.assign(pep, {d: 0, z: 0, r: 0, sx: 1, sy: 1, flip: true, look: ''});
+    for (const m of [bis, spark, frost]) Object.assign(m, {sx: 1, sy: 1, look: ''});
     bis.z = spark.z = 0; spark.r = bis.r = 0;
     pep.face(-9); bis.face(12); spark.face(-12); frost.face(-12);
-    for (const m of all) m.draw();
+    for (const m of all) { m.size(); m.draw(); }
   };
 
   /* ── Time ─────────────────────────────────────────────────────────────── */
   function* over(ms, f) { let t = 0; while (t < ms) { t += yield; f(Math.min(1, t / ms), t); } }
   const rest = ms => over(ms, () => {});
+  /* A clip once through, or backwards; and to and fro, slowing at each end as an arm does (the
+     clips that go to and fro are drawn that way). */
+  const play = (m, clip, ms, back) => over(ms, u => m.show(clip, back ? 1 - u : u));
+  const swing = (m, clip, ms, times, from = 0, also) => over(ms * times * 2, (u, t) => { const v = (t / ms + from) % 2; m.show(clip, v > 1 ? 2 - v : v); if (also) also(t); });
+  function* turnTo(m, yaw, ms = 170) { const a = m.yaw; yield* over(ms, u => m.face(mix(a, yaw, soft(u)))); }
   const heard = {bump: 0, n: 0};
   let px = 0, movedAt = -1e9, now = 0;
   addEventListener('pointermove', e => { px = e.clientX; movedAt = performance.now(); }, {passive: true});
@@ -91,7 +117,7 @@
 
   /* ── Peppermint ───────────────────────────────────────────────────────── */
   let steps = 0;
-  const stride = go => { steps += Math.abs(go); const f = steps / (C * .74) * 12; pep.f = Math.floor(f) % 12; pep.z = Math.abs(Math.sin(f / 12 * Math.PI * 2)) * .025; pep.look = ''; };
+  const stride = go => { steps += Math.abs(go); const f = steps / (C * .74) % 1; pep.clip = 'run'; pep.at = Math.floor(f * pep.long('run')); pep.z = Math.abs(Math.sin(f * Math.PI * 2)) * .025; pep.look = ''; };
   function* run(to, pace, depth) {
     const from = pep.x, d0 = pep.d, dir = Math.sign(to - from) || 1, long = Math.abs(to - from); let gone = 0;
     pep.flip = dir < 0; pep.r = 0;
@@ -100,40 +126,36 @@
   function* lap() {
     const out = ph + C * 1.85, end = out > half - C * .3 ? half + C * .62 : out, bend = C * .2;
     /* Up it gets, and a hop. */
-    pep.look = ''; pep.f = 40; yield* over(150, u => { pep.sy = 1 - .06 * Math.sin(u * Math.PI); });
-    pep.f = 41; yield* over(120, u => { pep.z = .05 * u; });
-    yield* over(200, u => { pep.f = 12; pep.z = .05 + .1 * Math.sin(u * Math.PI) - .05 * u; }); puff(pep.x + C * .1, 1, .8);
+    pep.look = ''; if (Math.abs(pep.yaw + 16) > 3) yield* turnTo(pep, -16);
+    yield* over(470, u => { pep.show('up', u); pep.z = u > .55 ? .1 * Math.sin((u - .55) / .45 * Math.PI) : 0; }); puff(pep.x + C * .1, 1, .8);
     /* Behind the phone to the far side, round towards you, and back across in front. */
     yield* run(-end, 2.1, -1);
-    yield* over(430, (u, t) => { pep.x = -end - bend * Math.sin(u * Math.PI); pep.d = -Math.cos(u * Math.PI); const yaw = -Math.cos(u * Math.PI) * 60; pep.flip = yaw < 0; pep.f = Math.abs(yaw) > 44 ? Math.floor(t / 34) % 12 : Math.abs(yaw) > 14 ? 12 : 13; pep.z = Math.abs(Math.sin(t / 70)) * .025; });
+    yield* over(430, (u, t) => { pep.x = -end - bend * Math.sin(u * Math.PI); pep.d = -Math.cos(u * Math.PI); pep.show('front', u); pep.flip = u < .5; pep.z = Math.abs(Math.sin(t / 70)) * .025; });
     yield* run(end, 2.25, 1);
     /* Round again, away from you. */
-    yield* over(430, (u, t) => { pep.x = end + bend * Math.sin(u * Math.PI); pep.d = 1 - soft(u); const a = u * 180; pep.flip = a > 90; const b = a > 90 ? 180 - a : a; pep.f = b < 16 ? Math.floor(t / 34) % 12 : b < 44 ? 14 : b < 74 ? 15 : 16; pep.z = Math.abs(Math.sin(t / 70)) * .025; });
+    yield* over(430, (u, t) => { pep.x = end + bend * Math.sin(u * Math.PI); pep.d = 1 - soft(u); pep.show('back', u); pep.flip = u >= .5; pep.z = Math.abs(Math.sin(t / 70)) * .025; });
     pep.d = 0;
     /* It charges. The phone does not move out of the way. */
     yield* run(ph + C * .215, 3, 0);
     heard.n += 1; knock(-1);
-    pep.f = 17; pep.z = .01; yield* over(95, u => { pep.sx = 1 - .1 * Math.sin(u * Math.PI); pep.x = ph + C * (.215 - .03 * Math.sin(u * Math.PI)); });
+    pep.z = .01; yield* over(110, u => { pep.show('crash', u); pep.sx = 1 - .1 * Math.sin(u * Math.PI); pep.x = ph + C * (.215 - .03 * Math.sin(u * Math.PI)); });
     pep.sx = 1;
     const x0 = pep.x;
-    yield* over(430, u => { pep.f = u < .12 ? 18 : 19 + Math.min(3, Math.floor((u - .12) / .22)); pep.x = mix(x0, spot, 1 - (1 - u) ** 1.7); pep.z = .16 * 4 * u * (1 - u); });
+    yield* over(470, u => { pep.show('fall', u); pep.x = mix(x0, spot, 1 - (1 - u) ** 1.7); pep.z = .16 * 4 * u * (1 - u); });
     /* Down on its bottom: once hard, once softly. */
     puff(spot + C * .2, 1, 1.2); puff(spot - C * .16, -1, 1); dizzy(spot);
-    pep.f = 23; pep.z = 0; yield* over(110, u => { pep.sy = 1 - .05 * Math.sin(u * Math.PI); });
-    yield* over(230, u => { pep.f = 24; pep.sy = 1; pep.z = .06 * 4 * u * (1 - u); });
-    pep.z = 0; pep.f = 23; yield* rest(80);
-    pep.f = 24; yield* over(260, u => { pep.sy = 1 + .02 * Math.sin(u * 14) * (1 - u); });
-    pep.sy = 1; for (let i = 0; i < 4; i++) { pep.f = 38 + i % 2; yield* rest(125); }
+    yield* over(640, u => { pep.show('land', u); pep.z = u > .2 && u < .68 ? .06 * Math.sin((u - .2) / .48 * Math.PI) : 0; });
+    pep.z = 0; yield* play(pep, 'torub', 190); yield* swing(pep, 'rub', 130, 2); yield* play(pep, 'fromrub', 190); pep.face(-14);
     /* And it looks about: this way, that way, and at you. */
     yield* look(-46, 260); yield* rest(420); yield* blink(); yield* look(46, 460); yield* rest(480); yield* blink(); yield* look(-6, 330);
     pep.look = 'smile'; yield* rest(950); pep.look = '';
   }
-  function* look(yaw, ms) { const a = pep.yaw; yield* over(ms, u => pep.face(mix(a, yaw, soft(u)))); }
-  function* blink() { pep.look = 'shut'; pep.face(pep.yaw); yield* rest(130); pep.look = ''; }
+  const look = (yaw, ms) => turnTo(pep, yaw, ms);
+  function* blink() { pep.look = 'shut'; yield* rest(140); pep.look = ''; }
   /* Sitting there: your pointer, the others, a blink, a smile. */
   function* sit(ms) {
     let t = 0, aim = -8, next = 900, wink = some(1400, 2600), off = 0, long = ms;
-    pep.f = 25; pep.face(pep.yaw);
+    pep.face(pep.yaw);
     while (t < long) {
       const dt = yield; t += dt;
       if (pointing()) { aim = toward(pep, px - half); if (long < ms + 5000) long += dt * .6; } else if (t > next) { aim = Math.random() < .35 ? -6 : some(-50, 50); next = t + some(900, 2100); }
@@ -161,47 +183,56 @@
     m.look = ''; m.sy = 1;
     return heard.n !== n ? 'bump' : m.poked !== poked ? 'poke' : '';
   }
-  const jump = (m, high, ms, f) => over(ms, u => { const k = Math.sin(u * Math.PI); m.f = f; m.z = high * k; m.sy = 1 + .05 * k - (u > .88 ? .08 * Math.sin((u - .88) / .12 * Math.PI) : 0); });
-  function* waves(m, times, base = 0) { for (let i = 0; i < times * 4; i++) { m.f = [9, 10, 9, 11][i % 4]; m.r = base + Math.sin(i * 1.4) * 2; yield* rest(115); } m.r = base; }
+  const jump = (m, high, ms) => over(ms, u => { const k = Math.sin(u * Math.PI); m.z = high * k; m.sy = 1 + .05 * k - (u > .88 ? .08 * Math.sin((u - .88) / .12 * Math.PI) : 0); });
+  function* waves(m, times, base = 0) {
+    yield* turnTo(m, m.flip ? 10 : -10); yield* play(m, 'towave', 170);
+    yield* swing(m, 'wave', 215, times, .5, t => { m.r = base + Math.sin(t / 215 * Math.PI) * 1.6; });
+    m.r = base; yield* play(m, 'towave', 190, true); m.face(m.yaw);
+  }
   function* biscuit() {
     for (;;) {
       const why = yield* watch(bis, some(2200, 4600));
-      if (why) { yield* rest(why === 'bump' ? 380 : 0); for (let i = 0; i < 7; i++) { bis.f = 12 + i % 2; bis.z = i % 2 ? .02 : 0; yield* rest(140); } bis.z = 0; }
-      else for (let i = 0; i < 12; i++) { bis.f = [9, 10, 11, 10][i % 4]; yield* rest(105); }
+      if (why) yield* rest(why === 'bump' ? 380 : 0);
+      yield* turnTo(bis, 0);
+      if (why) { yield* play(bis, 'tolaugh', 150); yield* swing(bis, 'laugh', 150, 4, 0, t => { bis.z = .02 * Math.abs(Math.sin(t / 150 * Math.PI)); }); bis.z = 0; yield* play(bis, 'tolaugh', 170, true); }
+      else { yield* play(bis, 'tokick', 120); yield* swing(bis, 'kick', 230, 3); yield* play(bis, 'tokick', 140, true); }
+      bis.face(0);
     }
   }
   function* sparky() {
     for (;;) {
       const why = yield* watch(spark, some(3000, 6000));
-      if (why === 'bump') { spark.f = 13; yield* over(620, u => { spark.z = u < .3 ? .05 * Math.sin(u / .3 * Math.PI) : 0; }); yield* rest(420); yield* jump(spark, .13, 360, 12); yield* jump(spark, .1, 330, 12); }
-      else if (why) { yield* jump(spark, .16, 400, 12); yield* jump(spark, .1, 330, 12); }
-      else yield* waves(spark, 2);
-      spark.z = 0; spark.sy = 1;
+      if (!why) { yield* waves(spark, 2); continue; }
+      yield* turnTo(spark, 0, 110);
+      if (why === 'bump') { yield* over(120, u => { spark.show('gasp', u); spark.z = .05 * Math.sin(u * Math.PI); }); yield* rest(760); yield* play(spark, 'gasp', 110, true); }
+      yield* play(spark, 'cheer', 130); yield* jump(spark, .15, 400); yield* jump(spark, .1, 340); spark.z = 0; spark.sy = 1;
+      yield* play(spark, 'cheer', 170, true); spark.face(0);
     }
   }
   function* frosty() {
     /* Behind the phone, out for a look, and quickly back when there is a bang. */
-    const hide = () => frost.at + C * .42, base = frost.r;
-    const slide = (to, ms) => { const a = frost.x; return over(ms, u => { frost.x = mix(a, to, 1 - (1 - u) ** 3); }); };
+    const hide = () => frost.at0 + C * .42, base = frost.r;
+    const slide = (to, ms) => { const a = frost.x; return over(ms, u => { frost.x = mix(a, to, u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2); }); };
     for (;;) {
       const why = yield* watch(frost, some(3200, 5200));
-      if (why === 'bump') { frost.f = 13; yield* rest(160); yield* slide(hide(), 200); yield* rest(1300); frost.face(-24); yield* slide(frost.at, 620); }
-      else { frost.r = base; yield* waves(frost, 2, base); if (Math.random() < .4) { yield* slide(hide(), 380); yield* rest(700); frost.face(-24); yield* slide(frost.at, 480); } }
+      if (why === 'bump') { yield* turnTo(frost, 0, 90); yield* play(frost, 'gasp', 110); yield* rest(90); yield* slide(hide(), 240); yield* rest(1300); frost.face(-24); yield* slide(frost.at0, 640); }
+      else { frost.r = base; yield* waves(frost, 2, base); if (Math.random() < .4) { yield* slide(hide(), 420); yield* rest(700); frost.face(-24); yield* slide(frost.at0, 520); } }
     }
   }
 
   /* ── Going and stopping ───────────────────────────────────────────────── */
-  let stories = null, seen = false, held = false, film = false, there = false, raf = 0, last = 0;
+  let stories = null, seen = false, held = false, film = false, there = false, going = false, last = 0;
   const may = () => there && seen && !held && !film && !document.hidden && !calm.matches && !hero.classList.contains('is-faded');
   const tick = t => {
-    raf = 0;
-    if (!may()) { last = 0; return; }
+    if (!may()) { going = false; last = 0; return; }
     const dt = last ? Math.min(50, t - last) : 16; last = now = t;
-    for (const [m, s] of stories) { s.next(dt); m.draw(); }
-    raf = requestAnimationFrame(tick);
+    for (const [m, s] of stories) { s.next(dt); m.draw(dt); }
+    frame(null, tick);
   };
   const begin = () => { still(); stories = [[frost, frosty()], ...(small ? [] : [[spark, sparky()]]), [bis, biscuit()], [pep, peppermint()]]; for (const [, s] of stories) s.next(); };
-  const go = () => { if (raf || !may()) return; if (!stories) begin(); raf = requestAnimationFrame(tick); };
+  const go = () => { if (going || !may()) return; if (!stories) begin(); going = true; frame(null, tick); };
+  /* What each is doing now, for the tests. */
+  window.pharmaCast = () => Object.fromEntries(all.map(m => [m.key, {clip: m.clip, at: m.at, x: Math.round(m.x), z: +m.z.toFixed(3), r: +m.r.toFixed(2), yaw: Math.round(m.yaw), look: m.look, drawn: m.drawn, going}]));
   /* Stopped for good, not only for a moment: they sit down where they belong. */
   const settle = () => { stories = null; if (there) still(); go(); };
   new IntersectionObserver(([e]) => { seen = e.isIntersecting; go(); }).observe(app);
@@ -214,19 +245,30 @@
   addEventListener('resize', () => { clearTimeout(later); later = setTimeout(() => { if (there) { measure(); settle(); } }, 220); });
 
   pep.el.addEventListener('click', () => {
-    if (!there || calm.matches || held) { pep.look = 'smile'; pep.face(pep.yaw); pep.draw(); setTimeout(() => { pep.look = ''; pep.draw(); }, 1200); return; }
+    if (!there || calm.matches || held) { pep.look = 'smile'; pep.draw(); setTimeout(() => { pep.look = ''; pep.draw(); }, 1200); return; }
     if (again) return;
     again = true; const s = stories && stories.find(s => s[0] === pep);
-    if (s && pep.f >= 25 && pep.f < 38) { s[1] = (function* () { yield* lap(); again = false; yield* sit(some(7500, 10500)); yield* peppermint(); })(); s[1].next(); } else again = false;
+    if (s && pep.clip === 'turn') { s[1] = (function* () { yield* lap(); again = false; yield* sit(some(7500, 10500)); yield* peppermint(); })(); s[1].next(); } else again = false;
   });
   for (const m of [bis, spark, frost]) { m.poked = 0; m.el.addEventListener('click', () => { m.poked += 1; }); }
 
-  /* The pictures come after the page. Then they pop up one after another. */
-  const files = () => [pep, bis, ...(innerWidth <= 734 ? [] : [spark]), frost].flatMap(m => { const s = getComputedStyle(m.el); return ['--sheet', '--faces'].map(n => (s.getPropertyValue(n).match(/url\(["']?([^"')]+)/) || [])[1]); }).filter(Boolean);
+  /* The pictures come after the page, one after another, unpacked away from it and handed to
+     the graphics card one a frame. Then they pop up. */
   const arrive = async () => {
-    await Promise.all(files().map(src => { const i = new Image(); i.src = src; return i.decode().catch(() => {}); }));
-    measure(); there = true; still(); app.classList.add('cast-in');
-    if (!calm.matches && !hero.classList.contains('is-faded')) all.forEach((m, i) => m.el.querySelector('.mate-body').animate([{scale: .3, opacity: 0}, {scale: 1.08, opacity: 1, offset: .6}, {scale: 1, opacity: 1}], {duration: 520, delay: i * 110, easing: 'cubic-bezier(.2, 1, .4, 1)', fill: 'backwards'}));
+    const some = [pep, bis, ...(innerWidth <= 734 ? [] : [spark]), frost], few = innerWidth <= 734;
+    const get = async src => { const r = await fetch(src); if (!r.ok) throw new Error(src); return createImageBitmap(await r.blob()); };
+    try {
+      clips = await (await fetch('/img/cast/cast.json')).json();
+      await Promise.all(some.map(async m => {
+        const at = `/img/cast/${m.key}`;
+        m.k = few ? .75 : 1;
+        m.sheet = await get(`${at}${few ? '-s' : ''}.avif`).catch(() => { m.k = .75; return get(`${at}-s.webp`); });
+      }));
+    } catch { return; }
+    measure();
+    for (const m of some) { m.size(); m.draw(); await new Promise(r => requestAnimationFrame(r)); }
+    there = true; still(); app.classList.add('cast-in');
+    if (!calm.matches && !hero.classList.contains('is-faded')) all.forEach((m, i) => m.art.animate([{scale: .3, opacity: 0}, {scale: 1.08, opacity: 1, offset: .6}, {scale: 1, opacity: 1}], {duration: 520, delay: i * 110, easing: 'cubic-bezier(.2, 1, .4, 1)', fill: 'backwards'}));
     go();
   };
   if (document.readyState === 'complete') setTimeout(arrive, 500); else addEventListener('load', () => setTimeout(arrive, 500), {once: true});

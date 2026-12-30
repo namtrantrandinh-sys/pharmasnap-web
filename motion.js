@@ -11,7 +11,6 @@
   const motion = matchMedia('(prefers-reduced-motion: no-preference)').matches;
   const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const svgNS = 'http://www.w3.org/2000/svg';
   /* While the promo film is open (promo.js), every loop here stops so the film
      gets the whole screen's effort; they carry on when it closes. */
   let filmOpen = false;
@@ -52,7 +51,7 @@
   };
 
   /* 1. LANGUAGES. Each chip becomes a button; choosing one says "hello" in that
-     language over the globe. The waveform talks for the 24 read aloud and lies
+     language beside the companion. The waveform talks for the 24 read aloud and lies
      flat for the 6 shown on screen only. On screen, it steps through all 30. */
   const GREETING = {
     en: 'Hello', vi: 'Xin chào', zh: '你好', es: 'Hola', ko: '안녕하세요', hi: 'नमस्ते',
@@ -71,7 +70,7 @@
     const sayNote = document.createElement('span'); sayNote.className = 'lang-say-note';
     say.append(sayText, sayNote);
     const live = document.createElement('p'); live.className = 'sr'; live.setAttribute('aria-live', 'polite');
-    tile.append(say, live);
+    const talk = tile.querySelector('.tongues-talk'); talk.prepend(say); tile.append(live);
     const buttons = [...lists.querySelectorAll('li[lang]')].map(li => {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip-btn'; b.lang = li.lang; if (li.dir) b.dir = li.dir;
@@ -101,31 +100,24 @@
 
   if (!motion) return;
 
-  /* 2. WHAT YOU CAN PHOTOGRAPH. A spotlight moves from object to object; the
-     mouse takes it over, snapping to the nearest object. On phones the four
-     crops take turns instead. */
-  const lineup = document.querySelector('.t-lineup');
+  /* 2. WHAT YOU CAN PHOTOGRAPH. The camera's corners go from thing to thing; the
+     mouse takes them over, a tap holds them. */
+  const lineup = document.querySelector('.shots');
   if (lineup) {
-    const items = [...lineup.querySelectorAll('.labels li')];
-    const xs = items.map(li => parseFloat(li.style.getPropertyValue('--x')) || 50);
-    const spot = document.createElement('span'); spot.className = 'spot'; spot.setAttribute('aria-hidden', 'true');
-    lineup.querySelector('.labels').before(spot);
+    const items = [...lineup.querySelectorAll('.shots-row > li')];
     let at = -1;
     const focus = i => {
       if (i === at) return;
-      at = i; lineup.style.setProperty('--sx', `${xs[i]}%`); lineup.classList.add('is-spot');
+      at = i; lineup.classList.add('is-spot');
       items.forEach((li, k) => li.classList.toggle('is-on', k === i));
     };
     const cycle = every(2200, lineup, () => focus((at + 1) % items.length));
     watch(lineup, v => { if (v && at < 0) focus(0); });
-    track(lineup, x => {
-      if (innerWidth <= 734) return;
-      let best = 0;
-      xs.forEach((v, k) => { if (Math.abs(v - x * 100) < Math.abs(xs[best] - x * 100)) best = k; });
-      cycle.hold(true); focus(best);
+    items.forEach((li, k) => {
+      li.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { cycle.hold(true); focus(k); } });
+      li.addEventListener('click', () => { cycle.hold(true); focus(k); });
     });
-    lineup.addEventListener('pointerleave', () => cycle.hold(false));
-    items.forEach((li, k) => li.addEventListener('click', () => focus(k)));
+    lineup.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') cycle.hold(false); });
   }
 
   /* 3. HEALTH DOCUMENTS. A magnifier glides over the illustration; the mouse
@@ -175,38 +167,19 @@
     });
   }
 
-  /* 5. THE MAP. Ripples spread from the nearest pharmacy, pins bob, and the
-     street layers part slightly under the mouse. */
-  const map = document.querySelector('.map');
-  if (map) {
-    const pulse = map.querySelector('.pulse');
-    for (const d of [0, 1, 2]) {
-      const ring = pulse.cloneNode(false);
-      ring.setAttribute('class', 'ripple'); ring.style.animationDelay = `${d}s`;
-      pulse.before(ring);
-    }
-    map.querySelectorAll('.pin-g, .pin-near').forEach((pin, i) => {
-      const bob = document.createElementNS(svgNS, 'g');
-      bob.setAttribute('class', 'bob'); bob.style.animationDelay = `${i * .35}s`;
-      bob.append(...pin.childNodes); pin.append(bob);
-    });
-    const layer = (name, from, to) => {
-      const g = document.createElementNS(svgNS, 'g'); g.setAttribute('class', name);
-      from.before(g);
-      let n = from;
-      while (n) { const next = n.nextSibling; g.append(n); if (n === to) break; n = next; }
-    };
-    layer('layer-far', map.querySelector('.roads-minor'), map.querySelector('.park'));
-    layer('layer-near', map.querySelector('.you'), map.querySelector('.pin-near'));
-    const box = map.closest('.map-box');
-    track(box, (px, py) => { box.style.setProperty('--mx', (px * 2 - 1).toFixed(3)); box.style.setProperty('--my', (py * 2 - 1).toFixed(3)); });
-    box.addEventListener('pointerleave', () => { box.style.setProperty('--mx', 0); box.style.setProperty('--my', 0); });
+  /* 5. THE MAP. The city leans a little away from the mouse (the pins and rings are
+     styles: _six.css). */
+  const map = document.querySelector('.near-map');
+  if (map && fine) {
+    const city = map.querySelector('img');
+    track(map.closest('.tile'), (px, py) => { city.style.transform = `scale(1.02) translate(${((.5 - px) * 1.4).toFixed(2)}%, ${((.5 - py) * 1.2).toFixed(2)}%)`; });
+    map.closest('.tile').addEventListener('pointerleave', () => { city.style.transform = ''; });
   }
 
   /* 8. TILT. Tiles lean toward the mouse with a soft glare. Not the emergency
      tile, and not the two tiles that already follow the mouse. */
   if (fine) {
-    for (const t of document.querySelectorAll('.band .tile:not(.t-sos):not(.t-lineup):not(.t-docs)')) {
+    for (const t of document.querySelectorAll('.band .tile:not(.t-sos):not(.shots):not(.papers):not(.near)')) {
       const glare = document.createElement('span'); glare.className = 'glare'; glare.setAttribute('aria-hidden', 'true');
       t.append(glare); t.classList.add('is-tiltable');
       track(t, (px, py, e, r) => {

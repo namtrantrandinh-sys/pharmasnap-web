@@ -64,7 +64,7 @@ if (withThem) {
     if (p.key !== 'orb') for (const end of p.secret ? ['-q', '-qf'] : ['', '-m', '-f', '-t']) assert(fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `${p.name} has its picture ${end}`);
     if (p.secret) for (const end of ['', '-m', '-f', '-s', '-t']) assert(!fs.existsSync(path.join(root, `img/pals/${p.key}${end}.webp`)), `and ${p.key} is not shown lit anywhere: ${end}`);
   }
-  for (const key of ['peppermint', 'biscuit', 'spark', 'frost']) for (const end of ['-o', '-of', '-os', '-osf']) assert(fs.existsSync(path.join(root, `img/pals/${key}${end}.webp`)), `${key} has its poses ${end}`);
+  for (const key of ['peppermint', 'biscuit', 'spark', 'frost']) for (const end of ['.avif', '-s.avif', '-s.webp']) assert(fs.existsSync(path.join(root, `img/cast/${key}${end}`)), `${key} has its moves ${end}`);
   assert((html.match(/class="hero-pal /g) || []).length === 1 && (html.match(/class="mate mate--/g) || []).length === 4, 'One companion on the phone\'s screen, and four outside it');
   assert(/<div class="mascot" aria-hidden="true"><div class="mascot-body"><img src="\/img\/orb-mascot\.png"/.test(html), 'The corner keeps the orange orb');
   assert(/Who comes next is a surprise, and never one you already have/.test(words), 'Nobody is told they can pick which one they unlock');
@@ -97,7 +97,7 @@ assert(/Never on a board or a profile: medicines, doses, Journal, mood, chats, s
   const bare = fs.readFileSync(path.join(to, 'index.html'), 'utf8');
   assert(!/COMPANIONS O(?:N|FF)|\/next\/companions\/|\/img\/pals|01-home-pal|card-pal|_pals\.css|pals\.js"|_cast\.css|cast\.js|class="mate|is-pal|Monkey King|Smoky Shadow|surprise companion|AI companion/.test(bare), 'Nothing of the companions is left in the page made without them');
   assert(fs.readFileSync(path.join(to, 'img/og.jpg')).equals(fs.readFileSync(path.join(root, 'img/og-orb.jpg'))), 'A shared link shows the orb alone then');
-  for (const gone of ['img/pals', 'img/next/companions', 'img/app/01-home-pal-660.webp', 'pals.js', '_pals.css', 'cast.js', '_cast.css']) assert(!fs.existsSync(path.join(to, gone)), `Nor is ${gone}`);
+  for (const gone of ['img/pals', 'img/next/companions', 'img/app/01-home-pal-660.webp', 'pals.js', '_pals.css', 'cast.js', '_cast.css', 'img/cast']) assert(!fs.existsSync(path.join(to, gone)), `Nor is ${gone}`);
   for (const [, src] of bare.matchAll(/(?:src|href)="\/([^"]+)"/g)) if (/\.\w+$/.test(src.split('?')[0])) assert(fs.existsSync(path.join(to, src.split('?')[0])), `The page without them asks for nothing that is gone: ${src}`);
   for (const tag of ['div', 'section', 'li', 'ul', 'ol', 'p']) for (const [name, text] of [['with', html], ['without', bare.replace(/<!--[\s\S]*?-->/g, '')]])
     assert.equal((text.match(new RegExp(`<${tag}[ >]`, 'g')) || []).length, (text.match(new RegExp(`</${tag}>`, 'g')) || []).length, `Every <${tag}> is closed, ${name} them`);
@@ -126,7 +126,7 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({channel: 'chrome', headless: true});
   try {
     /* Side by side, so it is quicker: the still ones first, then the two that move. */
-    const early = [...whole.matchAll(/\/img\/next\/([\w\/-]+)-\d+\.webp/g)].map(m => m[1]); // the first part's own pictures come with it
+    const early = [...whole.matchAll(/\/img\/(?:next|show)\/([\w\/-]+?)(?:-\d+)?\.webp/g)].map(m => m[1]); // the first part's own pictures come with it
     const visit = async ([width, height, motion, scheme]) => {
       const at = `at ${width}, ${motion === 'reduce' ? 'Reduce Motion' : 'motion'}, ${scheme}`;
       const ctx = await browser.newContext({viewport: {width, height}, reducedMotion: motion, colorScheme: scheme, isMobile: width < 600, hasTouch: width < 600});
@@ -139,14 +139,15 @@ const server = http.createServer((req, res) => {
         /* Outside the phone one of them runs right round it, bumps into its side, lands on its bottom and looks about. */
         await page.waitForFunction(() => document.querySelector('.hero-app').classList.contains('cast-in'), null, {timeout: 15000});
         const story = await page.evaluate(() => new Promise(done => {
-          const el = document.querySelector('.mate--peppermint'), body = el.querySelector('.mate-body'), ph = document.querySelector('.hero-phone'), out = {left: false, right: false, behind: false, front: false, hit: null, sat: null, looks: []}, from = performance.now();
+          const el = document.querySelector('.mate--peppermint'), ph = document.querySelector('.hero-phone'), out = {left: false, right: false, behind: false, front: false, hit: null, sat: null, looks: []}, from = performance.now();
           const step = () => {
             const e = el.getBoundingClientRect(), g = ph.getBoundingClientRect(), x = e.left + e.width / 2, mid = g.left + g.width / 2, z = +el.style.zIndex, over = Math.abs(x - mid) < g.width / 2;
             if (x < g.left) out.left = true; if (out.left && x > g.right) out.right = true;
             if (over && z === 0) out.behind = true; if (over && z === 3) out.front = true;
             const star = document.querySelector('.cast-hit'); if (star && !out.hit) out.hit = {gap: Math.round(e.left - g.right), cell: Math.round(e.width)};
-            if (out.hit) { const [a, b] = body.style.backgroundPosition.split(' ').map(parseFloat), f = Math.round(a / 100 * 6) + Math.round(b / 100 * 5) * 7; if (f >= 25 && f <= 37) { out.sat = {outside: x > g.right, upright: Math.abs(parseFloat((body.style.transform.match(/rotate\(([-\d.]+)deg/) || [])[1])) < 2}; if (!out.looks.includes(f)) out.looks.push(f); } }
-            if (Math.min(...out.looks) <= 27 && Math.max(...out.looks) >= 35 || performance.now() - from > 24000) return done(out);
+            const me = window.pharmaCast().peppermint;
+            if (out.hit && me.clip === 'turn') { out.sat = {outside: x > g.right, upright: Math.abs(me.r) < 2}; if (!out.looks.includes(me.yaw)) out.looks.push(me.yaw); }
+            if (Math.min(...out.looks) <= -40 && Math.max(...out.looks) >= 40 || performance.now() - from > 24000) return done(out);
             requestAnimationFrame(step);
           };
           step();
@@ -154,7 +155,7 @@ const server = http.createServer((req, res) => {
         assert(story.left && story.right && story.behind && story.front, `It runs right round the phone, behind it and in front ${at}: ${JSON.stringify(story)}`);
         assert(story.hit && Math.abs(story.hit.gap) < story.hit.cell * .6, `and into its side ${at}: ${JSON.stringify(story.hit)}`);
         assert.deepEqual(story.sat, {outside: true, upright: true}, `It sits down outside the phone ${at}`);
-        assert(Math.min(...story.looks) <= 27 && Math.max(...story.looks) >= 35, `and looks both ways ${at}: ${story.looks}`);
+        assert(Math.min(...story.looks) <= -40 && Math.max(...story.looks) >= 40, `and looks both ways ${at}: ${story.looks}`);
       }
       await page.waitForTimeout(500);
       if (withThem) {
@@ -166,6 +167,7 @@ const server = http.createServer((req, res) => {
       const top = await page.locator('#goals').evaluate(e => e.getBoundingClientRect().top + scrollY), tall = await page.locator('#goals').evaluate(e => e.offsetHeight);
       for (let y = top - height; y < top + tall; y += height * .5) { await page.evaluate(v => scrollTo(0, v), y); await page.waitForTimeout(140); }
       await page.waitForTimeout(900);
+      await page.waitForFunction(() => [...document.querySelectorAll('#goals img')].every(i => !i.getAttribute('src') || i.complete && i.naturalWidth), null, {timeout: 15000}).catch(() => {}); // a busy computer takes longer; what never comes is named below
       const seen = await page.locator('#goals').evaluate(sec => ({
         dim: [...sec.querySelectorAll('.next-card')].filter(c => getComputedStyle(c).opacity !== '1').map(c => c.id),
         broken: [...sec.querySelectorAll('img')].filter(i => i.getAttribute('src') && (!i.complete || !i.naturalWidth)).map(i => i.currentSrc || i.src),
@@ -190,17 +192,18 @@ const server = http.createServer((req, res) => {
         const tap = async sel => { const r = await page.locator(sel).boundingBox(), p = [r.x + r.width / 2, r.y + r.height * .5]; await (width < 600 ? page.touchscreen.tap(...p) : page.mouse.click(...p)); };
         await tap('.hero-pal .pal'); await page.waitForTimeout(80);
         assert.deepEqual(await page.locator('.hero-pal').evaluate(h => [h.classList.contains('is-happy'), h.classList.contains('is-hop')]), [true, motion !== 'reduce'], `A tap makes the one on the phone smile, and hop when motion is welcome ${at}`);
-        /* Pausing: everything that moves by itself and never ends stops, all the way down the page. */
+        /* Pausing: everything that moves by itself and never ends stops, all the way down the page.
+           (Parts far away are put away whole by frame.js and draw nothing; each is looked at when it is near.) */
         assert.equal(await page.locator('.hold-all:visible').count(), motion === 'reduce' ? 0 : 2, `A way to pause wherever something moves by itself ${at}`);
         if (motion !== 'reduce') {
           await page.locator('.hold-all--hero').click(); await page.waitForTimeout(300);
           assert.deepEqual(await page.locator('.hold-all').evaluateAll(l => l.map(b => b.getAttribute('aria-label') || b.textContent)), ['Play the movement', 'Play the movement'], `Both buttons say what they do next ${at}`);
-          const where = () => page.locator('.mate').evaluateAll(l => l.map(m => m.style.transform + m.querySelector('.mate-body').style.cssText).join()), lying = await where(); await page.waitForTimeout(600);
+          const where = () => page.evaluate(() => JSON.stringify(Object.values(window.pharmaCast()).map(({going, ...m}) => m))), lying = await where(); await page.waitForTimeout(600);
           assert.equal(await where(), lying, `Paused, they all stay as they are ${at}`);
           const moving = new Set();
           for (let y = 0; y < pageTall; y += height * .8) {
             await page.evaluate(v => scrollTo({top: v, behavior: 'instant'}), y); await page.waitForTimeout(90);
-            for (const name of await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.timeline === document.timeline && a.effect.getTiming().iterations === Infinity).map(a => `${a.animationName} on ${a.effect.target.className || a.effect.target.tagName}${a.effect.pseudoElement || ''}`))) moving.add(name);
+            for (const name of await page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.timeline === document.timeline && a.effect.getTiming().iterations === Infinity && !a.effect.target.closest('.is-put-away')).map(a => `${a.animationName} on ${a.effect.target.className || a.effect.target.tagName}${a.effect.pseudoElement || ''}`))) moving.add(name);
           }
           assert.deepEqual([...moving], [], `Paused, nothing goes on by itself ${at}`);
           await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'})); await page.waitForTimeout(300);
@@ -210,8 +213,8 @@ const server = http.createServer((req, res) => {
         /* Scrolling into the phone: the ones outside fade with the words, and stop. */
         await page.evaluate(() => scrollTo({top: innerHeight * .5, behavior: 'instant'})); await page.waitForTimeout(900);
         if (motion !== 'reduce') {
-          const pose = () => page.locator('.mate').evaluateAll(l => l.map(m => m.style.transform + m.querySelector('.mate-body').style.cssText + (+getComputedStyle(m).opacity < .05)).join()), a = await pose(); await page.waitForTimeout(400);
-          assert(await pose() === a && a.includes('true') && !a.includes('false'), `Out of the way as you scroll in ${at}`);
+          const pose = () => page.evaluate(() => JSON.stringify(window.pharmaCast()) + [...document.querySelectorAll('.mate')].map(m => +getComputedStyle(m).opacity < .05)), a = await pose(); await page.waitForTimeout(400);
+          assert(await pose() === a && a.endsWith('true,true,true,true'), `Out of the way as you scroll in ${at}`);
         }
         const first = 'peppermint';
         await show('.pals-stage'); await page.waitForTimeout(500);

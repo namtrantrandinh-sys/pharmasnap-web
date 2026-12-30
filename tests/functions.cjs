@@ -42,9 +42,14 @@ const orb = (page, prop) => page.locator('.mascot').evaluate((m, p) => m.style.g
 const sky = page => page.locator('.calm-cloud').evaluateAll(ls => ls.map(l => ({scale: getComputedStyle(l).scale, translate: getComputedStyle(l).translate})));
 const skyLoaded = page => page.waitForFunction(() => [...document.querySelectorAll('.calm-cloud img')].every(i => i.complete && i.naturalWidth > 0), null, {timeout: 8000});
 // The phone runs off the bottom of its card, and never past its sides.
+/* How near a part of the opening's sky is: drawn by the graphics card (sky.js), or the picture in the page. */
+const layer = (page, name) => page.evaluate(n => {
+  const s = window.pharmaSky; if (s && s.on) { const [scale, , opacity = 1] = s.layers[n] || [1]; return {scale, opacity}; }
+  const c = getComputedStyle(document.querySelector(n === 'arch' ? '.hero-arch' : '.hero-cloud--' + n)); return {scale: parseFloat(c.scale) || 1, opacity: +c.opacity};
+}, name);
 const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
   const c = card.getBoundingClientRect(), p = card.querySelector('.calm-phone').getBoundingClientRect();
-  return {below: p.bottom > c.bottom + 20, inside: p.left >= c.left && p.right <= c.right && p.top >= c.top};
+  return {whole: p.bottom <= c.bottom && p.top >= c.top, inside: p.left >= c.left && p.right <= c.right};
 });
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -113,7 +118,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
         assert.equal(await sideways(page), false, `No sideways scroll at ${width} (${y})`);
       }
       assert.deepEqual(seen.filter(i => i >= 0), [0, 1, 2, 3], `All four cards, in order, at ${width}`);
-      assert.deepEqual(await phoneInCard(page, 'journal'), {below: true, inside: true}, `The phone rises out of the card's bottom edge at ${width}`);
+      assert.deepEqual(await phoneInCard(page, 'journal'), {whole: true, inside: true}, `The whole phone stands in its card at ${width}`);
       assert.equal(held.size, 1, `The cards hold still while they change at ${width}`);
       // Keyboard: tabbing to a link in a card that is not on show brings that card on show.
       await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), top + length - height - 10); await frames(page);
@@ -163,19 +168,18 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       const run = await hero.evaluate(h => h.offsetHeight - innerHeight);
       assert(run > 900, 'The opening holds for a stretch of scrolling');
       const at = async q => { await page.evaluate(y => scrollTo({top: y, behavior: 'instant'}), Math.round(run * q)); await page.waitForTimeout(850); };
-      // Each value is written on the layer that uses it (7 Dec 2026), so read it from there.
-      const v = name => hero.evaluate((h, n) => parseFloat(getComputedStyle({'--h-out': h.querySelector('.hero-scene > .wrap'), '--h-dusk': h.querySelector('.hero-pastel'), '--h-veil': h.querySelector('.hero-veil')}[n]).getPropertyValue(n)), name);
+      const v = part => hero.evaluate((h, q) => +getComputedStyle(h.querySelector(q)).opacity, part), WORDS = '.hero-scene > .wrap';
       const stageTop = () => page.locator('.hero-stage').evaluate(s => Math.round(s.getBoundingClientRect().top));
-      const nearScale = () => page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale) || 1);
+      const nearScale = () => layer(page, 'near').then(l => l.scale);
       const start = await nearScale();
       // The arch frames the first screen, and you fly through it.
       assert(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-2400.webp')), 'The wide arch');
-      const arch = () => page.locator('.hero-arch').evaluate(a => ({scale: parseFloat(getComputedStyle(a).scale) || 1, opacity: +getComputedStyle(a).opacity}));
+      const arch = () => layer(page, 'arch');
       await at(.15);
       assert((await arch()).scale > 1.1, 'The arch comes closer as you scroll');
       assert.equal(await stageTop(), 0, 'The stage holds the screen');
-      const out = await v('--h-out');
-      assert(out > .2 && out < 1, 'The words step back as you scroll');
+      const out = await v(WORDS);
+      assert(out > .02 && out < .9, 'The words step back as you scroll');
       assert.equal(await page.locator('.hero-app').evaluate(a => getComputedStyle(a).pointerEvents), 'none', 'The rising phone takes no clicks or wheel, so the page always scrolls');
       // One movement: from the first bit of scrolling to the last it only ever gets bigger, and never waits.
       const sizes = [];
@@ -202,18 +206,18 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(Math.abs(flying.x - 720) < 3 && Math.abs(flying.y - 450) < 3, `You fly into the companion, in the middle of the screen (${Math.round(flying.x)},${Math.round(flying.y)})`);
       assert(flying.w > risen.w * 3, 'The companion grows as you fly in');
       assert(+(await page.locator('.hero-screen > img').evaluate(i => getComputedStyle(i).opacity)) < .1, 'The screen around it clears to the sky behind');
-      assert.equal(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).backgroundColor), 'rgba(251, 250, 255, 0)', 'with no screen left behind it');
+      assert.equal(await page.locator('.hero-screen').evaluate(s => getComputedStyle(s).backgroundColor), 'rgba(0, 0, 0, 0)', 'with no screen left behind it');
       await at(.8);
       const close = await orb();
       assert(close.shut, 'The companion closes its eyes as it fills the screen');
       assert(close.light > .5 && close.w > 1200 && Math.abs(close.y - 450) < 4, `and you pass into its light, still in the middle (${JSON.stringify(close)})`);
       assert.equal(await sideways(page), false, 'No sideways scroll inside the phone');
-      assert.equal(await v('--h-dusk'), 1, 'The sky has cleared to the pastel morning');
+      assert.equal(await v('.hero-pastel'), 1, 'The sky has cleared to the pastel morning');
       assert.equal(await page.locator('.hero-pastel img').count(), 0, 'which has no pictures to unpack on the way');
       await at(.92);
       assert.equal(await page.locator('.hero-media').evaluate(m => getComputedStyle(m).visibility), 'hidden', 'Through the phone, it is gone');
       await at(1);
-      assert.equal(await v('--h-veil'), 1, 'White fills the screen');
+      assert.equal(await v('.hero-veil'), 1, 'White fills the screen');
       assert.equal((await orb()).light, 0, 'and its light has gone');
       assert.equal(await page.locator('#everything').evaluate(f => /rgb\(255, 255, 255\) [\d.]+[a-z]+\)$/.test(getComputedStyle(f).backgroundImage)), true, 'The main functions stand on the same white');
       assert(await page.locator('#whole-title').evaluate(t => t.getBoundingClientRect().bottom < innerHeight), 'and are there as the white is: no empty screen between');
@@ -225,7 +229,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert(await page.evaluate(() => !!document.activeElement.closest('.hero-copy')), 'Tab reaches the words');
       await page.waitForFunction(() => scrollY < 2, null, {timeout: 3000});
       await page.waitForTimeout(850);
-      assert.equal(await v('--h-out'), 0, 'The words are back in plain view');
+      assert.equal(await v(WORDS), 1, 'The words are back in plain view');
       assert.deepEqual(errors, []);
       await page.close();
     }
@@ -260,12 +264,12 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       await page.locator('#medicine-reminders').scrollIntoViewIfNeeded();
       await page.waitForFunction(() => document.querySelector('#medicine-reminders').classList.contains('is-in'), null, {timeout: 3000});
       assert.equal(await sideways(page), false);
-      assert.deepEqual(await phoneInCard(page, 'medicine-reminders'), {below: true, inside: true}, 'The phone rises out of the card on a phone');
+      assert.deepEqual(await phoneInCard(page, 'medicine-reminders'), {whole: true, inside: true}, 'The whole phone stands in its card on a phone');
       await page.waitForFunction(() => { const i = document.querySelector('#medicine-reminders .calm-phone img'); return i.complete && i.naturalWidth > 0; }, null, {timeout: 5000});
-      // The real Journal screen on a phone: its picture rises out of the card like the others.
+      // The real Journal screen on a phone: whole in its card, like the others.
       await page.evaluate(() => document.querySelector('#journal').scrollIntoView({block: 'center', behavior: 'instant'}));
       await page.waitForFunction(() => document.querySelector('#journal').classList.contains('is-in'), null, {timeout: 3000});
-      assert.deepEqual(await phoneInCard(page, 'journal'), {below: true, inside: true}, 'The Journal phone rises out of its card on a phone');
+      assert.deepEqual(await phoneInCard(page, 'journal'), {whole: true, inside: true}, 'The whole Journal phone stands in its card on a phone');
       await page.waitForFunction(() => { const i = document.querySelector('#journal .calm-phone img'); return i.complete && i.naturalWidth > 0 && i.currentSrc.includes('/img/app/08-journal-'); }, null, {timeout: 5000});
       await page.evaluate(() => scrollTo({top: 0, behavior: 'instant'}));
       // The opening hears it is back on screen a frame or two after the jump (its observer), then settles.
@@ -278,7 +282,7 @@ const phoneInCard = (page, id) => page.locator(`#${id}`).evaluate(card => {
       assert.equal(await page.locator('.hero-arch img').evaluate(i => i.currentSrc.endsWith('/img/clouds/hero-arch-t-1100.webp')), true, 'The long phone arch');
       await page.evaluate(() => scrollTo({top: 500, behavior: 'instant'}));
       await page.waitForTimeout(700);
-      assert(await page.locator('.hero-cloud--near').evaluate(l => parseFloat(getComputedStyle(l).scale)) > 1.05, 'The opening clouds come closer as it scrolls away');
+      assert((await layer(page, 'near')).scale > 1.05, 'The opening clouds come closer as it scrolls away');
       await page.close();
     }
     // Round 8 on a phone: the opening holds the screen, the phone rises to the middle and you fly
