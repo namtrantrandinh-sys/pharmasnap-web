@@ -47,14 +47,17 @@ assert.deepEqual([...whole.matchAll(/<h3[^>]*>([^<]+)<\/h3>/g)].map(m => m[1]), 
   const at = story.map(h => heads.findIndex(x => x.replace(' .', '.') === h));
   assert(at.every((n, i) => n >= 0 && (!i || n > at[i - 1])), `Every part of the story is there, in order: ${at}`);
   assert.equal(new Set(heads).size, heads.length, 'and no heading is there twice');
-  for (const line of ['Ask about your own health', 'You’re 3rd of 5 this week', 'You’re 7th of 96 this week', 'You’re 58th of 412 this week', 'All-time achievements', 'Your achievements stay', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
+  for (const line of ['Ask about your own health', 'You’re 3rd of 5 this week', 'You’re 23rd of 61', 'You’re 58th of 412', 'Each activity has its own ranking.', 'Walking and running, stairs climbed, strength, yoga and pilates, hiking, dancing and rowing have their own ranking too. Some need a watch.', 'All-time achievements', 'Your achievements stay', 'Points add up, today and for all time', 'Level up, and unlock someone new', 'Share your wins', 'up to 4 photos, or a PDF of up to 6 pages', ...withThem ? ['100 levels bring the other 46', 'What you unlock is saved on your phone only, so on a new phone you begin again.'] : [], 'shows them side by side with the medicines you take.']) assert(words.includes(line), `It says: ${line}`);
 }
 for (const [, to] of whole.matchAll(/href="#([^"]+)"/g)) assert(html.includes(` id="${to}"`), `Its link goes somewhere: #${to}`);
 assert(/30 languages/.test(html) && !/\b(?:any|every|all) languages?\b/i.test(spoken), 'It says how many languages, never "any"');
 assert(/PharmaSNAP provides information, not medical advice\. AI can make mistakes\. Ask a pharmacist or doctor about a treatment decision\./.test(everything) && (everything.match(/not medical advice/g) || []).length === 2, 'What it is, and what it is not: once in the page, once in its last line');
 assert(/PharmaSNAP uses AI from Anthropic, OpenAI and Microsoft Azure\. <a href="\/privacy">/.test(html) && /It describes\. A doctor or pharmacist decides\./.test(everything), 'Whose AI it is, and who decides');
 /* Fewer words (founder, 30 Dec 2026: "combine or remove duplicates"): it was 2,029. */
-assert(everything.split(/\s+/).length < 1700, `The page stays short: ${everything.split(/\s+/).length} words`);
+{ /* (The list of 15 rankings is hidden: the stage shows one of them at a time.) */
+  const count = text => text.replace(/<[^>]+>/g, ' ').trim().split(/\s+/).length, all = count(everything) - count(html.match(/<ul class="ranks" hidden>[\s\S]*?<\/ul>/)[0]);
+  assert(all < 1700, `The page stays short: ${all} words`);
+}
 const cards = goals.split(/(?=<li class="next-card)/).slice(1).map(c => [c, '', (c.match(/ id="([^"]+)"/) || [])[1]]);
 assert.equal(cards.length, 2, `All the cards are there (${cards.length})`);
 for (const [card, , id] of cards) assert(/<img [^>]*alt="[^"]{12,}"|role="img" aria-label="[^"]{40,}"/.test(card), `${id} has a described picture`);

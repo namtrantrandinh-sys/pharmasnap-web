@@ -22,7 +22,7 @@ for (const {name, from, img, alt} of phones) {
   if (silent.includes(name)) { assert.equal(steps.length, 0, `${name} plays without steps`); assert.equal(show.steps.length, 1); } else
   assert.equal(steps.length, show.steps.length, `${name}: a line for each step, and what its screen shows`);
   assert(alt.length > 40, `${name}: its first picture is described`);
-  const frames = [show.first, ...show.steps.flat().filter(a => a.to).map(a => a.to)];
+  const frames = [show.first, ...(show.more || []), ...show.steps.flat().filter(a => a.to).map(a => a.to)];
   for (const frame of frames) {
     const file = path.join(root, at0(name, from, frame)); used.add(file);
     assert(fs.existsSync(file), `${name}: its screen is there: ${frame}`);

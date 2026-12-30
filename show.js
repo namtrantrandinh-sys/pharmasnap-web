@@ -24,6 +24,8 @@
   const scroll = (to, by, top = 56, foot = 0) => ({do: 'scroll', to, by, top, foot});
   const look = y => ({do: 'look', y});
   const rest = ms => ({do: 'rest', ms});
+  /* The rankings the story doesn't play by itself: they come when somebody picks that activity. */
+  const MORE = ['cycling-friends', 'swimming-friends', 'points-friends', 'steps-australia', 'swimming-australia', 'points-australia', 'steps-world', 'running-world'];
   const SHOWS = {
     talk: {first: 'friend', steps: [                  // two real answers, coming up as they do in the app
       [swap('friend-ask'), rest(1500), swap('friend-one'), rest(1500), swap('friend'), rest(3800)],
@@ -37,11 +39,11 @@
       [rest(1300), tap(328, 417, 62, 44), rest(1900)],
       [tap(109, 714, 172, 48), push('/img/show/snap-pack.webp'), rest(2800)],
     ]},
-    friends: {first: 'podium', steps: [
-      [rest(3400), push('steps'), rest(3000)],
-      [swap('podium'), rest(250), tap(201, 192, 112, 42), swap('podium-australia'), rest(4200)],
-      [tap(320, 192, 112, 42), swap('podium-world'), rest(4200)],
-      [swap('podium'), rest(700), tap(202, 407, 108, 184), push('person'), rest(3000)],
+    friends: {first: 'steps-friends', more: MORE, steps: [   // (an activity and where: rank.js shows the same on the stage)
+      [rest(5200), swap('running-friends'), rest(5200)],
+      [tap(201, 211, 112, 42), swap('running-australia'), rest(4000), swap('cycling-australia'), rest(4000)],
+      [tap(320, 211, 112, 42), swap('cycling-world'), rest(2800), swap('swimming-world'), rest(4000), swap('points-world'), rest(4000)],
+      [swap('steps-friends'), rest(900), tap(202, 391, 108, 184), push('person'), rest(3000)],
       [push('card'), rest(3200)],
       [push('choices'), rest(3200)],
     ]},
@@ -124,6 +126,7 @@
       await load(frame); check(mine);
       back.src = src(frame);
       await back.decode().catch(() => {}); check(mine);
+      phone.dispatchEvent(new CustomEvent('show:frame', {detail: frame}));   // rank.js listens
     };
     const turnOver = frame => {
       [front, back] = [back, front];
@@ -203,8 +206,8 @@
 
     /* ── The steps beside the phone, and the ring on the button to tap next. ── */
     const card = phone.closest('li, article') || phone.parentElement;
-    const list = card.querySelector('.show-steps');
-    const items = list ? [...list.children] : [];
+    const lists = [...card.querySelectorAll('.show-steps')], list = lists[0];
+    const items = lists.flatMap(l => [...l.children]);
     const buttons = items.map((li, i) => {
       const b = document.createElement('button');
       b.type = 'button';
@@ -221,7 +224,7 @@
     for (const how of card.querySelectorAll('.show-how')) how.hidden = false;
     const say = list ? el('show-say', list.parentElement, 'p') : null;
     if (say) say.setAttribute('aria-live', 'polite');
-    const mark = i => { step = i; buttons.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); phone.dispatchEvent(new CustomEvent('show:step', {detail: items[i] && items[i].dataset.scene})); };   // rank.js listens
+    const mark = i => { step = i; buttons.forEach((b, n) => n === i ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current')); };
     const hint = i => {
       const next = steps[i] && steps[i].find(a => a.do === 'tap');
       ring.classList.toggle('is-on', !!next);
@@ -257,6 +260,12 @@
       if (say && items[i]) say.textContent = items[i].dataset.say;
     };
     phone.addEventListener('click', () => take((step + 1) % steps.length));
+    phone.addEventListener('show:to', async e => {     // rank.js: the visitor picks an activity
+      const {to, step: i, words} = e.detail;
+      mine = true; loadAll(); want(phone); halt(); ring.classList.remove('is-on'); mark(i); done = true;
+      if (say) say.textContent = words;
+      try { await acts.swap(turn, {to, ms: calm.matches ? 1 : 240}); } catch (error) { if (error !== STOP) throw error; }
+    });
     mark(0);
 
     return {
